@@ -33,8 +33,8 @@ On a server, both the server and every player need the mod.
 Friends who join your world get the packs from it. Consoles cannot open the file themselves, but they can join a world
 hosted on a phone or PC, or a Realm that has the add-on.
 
-The Bedrock version is new. Its rules were tested on the official Bedrock server, but its looks and sounds have not been
-checked on every device yet. If something looks wrong, please open an issue.
+The Bedrock version is new. Its rules were tested on the official Bedrock server, but its textures, particles and sounds
+have not been checked on a phone, PC or console yet. If something looks wrong, please open an issue.
 
 ## Before you start
 
