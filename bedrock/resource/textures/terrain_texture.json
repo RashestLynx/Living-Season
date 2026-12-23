@@ -54,6 +54,24 @@
     },
     "ls_thin_ice_3": {
       "textures": "textures/blocks/ls_thin_ice_3"
+    },
+    "ls_faded_grass_top": {
+      "textures": "textures/blocks/ls_faded_grass_top"
+    },
+    "ls_faded_grass_side": {
+      "textures": "textures/blocks/ls_faded_grass_side"
+    },
+    "ls_leaf_pile_1": {
+      "textures": "textures/blocks/ls_leaf_pile_1"
+    },
+    "ls_leaf_pile_2": {
+      "textures": "textures/blocks/ls_leaf_pile_2"
+    },
+    "ls_leaf_pile_3": {
+      "textures": "textures/blocks/ls_leaf_pile_3"
+    },
+    "ls_leaf_pile_4": {
+      "textures": "textures/blocks/ls_leaf_pile_4"
     }
   }
 }

@@ -70,7 +70,7 @@ function snow(p, x, y, z, clock) {
 }
 
 function leaves(p, x, z, clock, blow) {
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 9; i++) {
     const cx = Math.floor(x + rand(22)), cz = Math.floor(z + rand(22)), c = col(cx, cz);
     if (c.g === NONE || c.top !== LEAF) continue;
     const l = clock.local(c.g);

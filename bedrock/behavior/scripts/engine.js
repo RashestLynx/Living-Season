@@ -2,7 +2,7 @@ import { world, system } from "@minecraft/server";
 import { config, loadConfig, saveConfig, START_YEAR } from "./config.js";
 import { Clock, now, noise, clamp, wrap } from "./clock.js";
 import * as W from "./world.js";
-import { col, typeAt, perm, NONE, AIR, GRASS, DRY, FLOOD, PILE, rnd, some } from "./world.js";
+import { col, block, typeAt, perm, NONE, AIR, GRASS, DRY, FLOOD, PILE, SNOW, rnd, some } from "./world.js";
 import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
@@ -361,9 +361,9 @@ export function visit(clock, x, z, boost, weather, storm) {
   const c = col(x, z), g = c.g;
   if (g === NONE || g <= -64) return;
   const climate = W.climate(x, g, z);
-  if (!(climate & 3)) return;
+  if (!(climate & 3)) return stray(x, c, boost, z);
   const d = Snow.depth(x, g, z), freezing = clock.freezing(g);
-  // Straw never goes under the snow: the rains of fall have greened it by then.
+  // Straw never goes under the snow: the rains of fall have faded it by then.
   if (d === 0 && c.low === DRY && freezing) yellow(clock, x, c.bare, z, c.low);
   if (freezing || climate & 2) {
     if (storm && weather > 0) {
@@ -403,12 +403,30 @@ export function visit(clock, x, z, boost, weather, storm) {
   Regrow.grow(clock, x, z, boost);
 }
 
-/** Bare grass turns to straw in a drought and greens up again after it. */
+/** Snow that slid or blew into land without seasons lies on warm ground, and melts there whatever the time of year. */
+function stray(x, c, boost, z) {
+  if (boost <= 0) return;
+  for (const y of c.bare < c.g ? [c.g, c.bare] : [c.g]) {
+    if (typeAt(x, y, z) !== SNOW) continue;
+    const d = Snow.depth(x, y, z);
+    Snow.setDepth(x, y, z, Math.max(0, d - some(0.45 * boost)));
+  }
+}
+
+/** Bare grass turns to straw in a drought, fades to olive in fall, and greens up again after either. */
 function yellow(clock, x, bare, z, low) {
   if (low !== GRASS && low !== DRY) return;
   const dry = clock.drought() > noise(x >> 1, 9, z >> 1) * 0.55 + noise(x, 11, z) * 0.35 + 0.05;
-  if (dry === (low === DRY)) return;
-  W.put(x, bare - 1, z, perm(dry ? DRY : GRASS));
+  // Under a new spring green grass stays green: only what faded in fall still has to recover.
+  const faded = !dry && (clock.local(bare) >= 2 || low === DRY) && clock.leafTurn(bare) > noise(x >> 1, 13, z >> 1) * 0.5 + noise(x, 15, z) * 0.35 + 0.05;
+  if (!dry && !faded) {
+    if (low === GRASS) return;
+    W.put(x, bare - 1, z, perm(GRASS));
+  } else {
+    const look = dry ? 0 : 1;
+    if (low === DRY && block(x, bare - 1, z)?.permutation.getState("ls:faded") === look) return;
+    W.put(x, bare - 1, z, perm(DRY, { "ls:faded": look }));
+  }
   W.forget(x, z);
 }
 

@@ -5,6 +5,12 @@
       "identifier": "ls:dry_grass",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "ls:faded": [
+          0,
+          1
+        ]
       }
     },
     "components": {
@@ -40,6 +46,27 @@
       "minecraft:loot": "loot_tables/blocks/ls_dirt.json",
       "minecraft:map_color": "#c4b05c"
     },
-    "permutations": []
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:faded') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_faded_grass_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_faded_grass_top",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "ls_dirt",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:map_color": "#948a3c"
+        }
+      }
+    ]
   }
 }

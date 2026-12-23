@@ -227,6 +227,23 @@ export function logNear(x, y, z) {
   }
 }
 
+/** Where the logs are in a box. */
+export function logsIn(x0, y0, z0, x1, y1, z1) {
+  try {
+    return [...dim.getBlocks(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), { includeTypes: logTypes }, true).getBlockLocationIterator()];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function leafNear(x, y, z, r) {
+  try {
+    return dim.containsBlock(new BlockVolume({ x: x - r, y: y - 1, z: z - r }, { x: x + r, y: y + 3, z: z + r }), { includeTypes: leafTypes }, true);
+  } catch (e) {
+    return true;
+  }
+}
+
 export function trunkIn(x0, y0, z0, x1, y1, z1) {
   try {
     return dim.containsBlock(new BlockVolume({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }), { includeTypes: logTypes }, true);

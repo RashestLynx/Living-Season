@@ -63,6 +63,14 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   later(3, () => Fire.ignite(Math.floor(x), Math.floor(z), 2));
 });
 
+/** Straw and faded grass are still grass: a tool or a plant turns the block back so it can do its work. */
+world.beforeEvents.playerInteractWithBlock.subscribe(({ block, itemStack }) => {
+  const id = itemStack?.typeId;
+  if (!id || block.typeId !== W.DRY || !(W.isPlant(id) || /_hoe$|_shovel$|sapling|propagule|azalea$|bone_meal/.test(id))) return;
+  const { x, y, z } = block;
+  later(0, () => W.typeAt(x, y, z) === W.DRY && W.put(x, y, z, W.perm(W.GRASS)));
+});
+
 /** Anything built or dug changes what the seasons see there. */
 world.afterEvents.playerPlaceBlock.subscribe(({ block }) => W.forgetNear(block.x, block.z, 2));
 world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => {

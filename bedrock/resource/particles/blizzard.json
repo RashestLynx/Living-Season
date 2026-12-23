@@ -38,7 +38,7 @@
       "minecraft:particle_appearance_billboard": {
         "size": [
           "0.16 + v.particle_random_2 * 0.2",
-          "0.03"
+          "0.02"
         ],
         "facing_camera_mode": "lookat_direction",
         "uv": {

@@ -5,7 +5,7 @@
   "name": "Living Seasons tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.livingseasons.test.VideoClaimsTest", "dev.livingseasons.test.WarmArmorTest", "dev.livingseasons.test.WeatherTest"],
+    "fabric-gametest": ["dev.livingseasons.test.VideoClaimsTest", "dev.livingseasons.test.WarmArmorTest", "dev.livingseasons.test.WeatherTest", "dev.livingseasons.test.StraySnowTest"],
     "fabric-client-gametest": ["dev.livingseasons.test.ScreenshotTest"]
   },
   "depends": { "living_seasons": "*" }

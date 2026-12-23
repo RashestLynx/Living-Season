@@ -9,9 +9,9 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.1+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.1+mc1.21.11.jar)** |
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.2+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.2+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.2.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.2.0-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.3.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.3.0-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -36,8 +36,8 @@ packs for the new ones. The calendar and your settings stay.
 Friends who join your world get the packs from it. Consoles cannot open the file themselves, but they can join a world
 hosted on a phone or PC, or a Realm that has the add-on.
 
-The Bedrock version is new. Its rules were tested on the official Bedrock server, but its textures, particles and sounds
-have not been checked on a phone, PC or console yet. If something looks wrong, please open an issue.
+The Bedrock version is new. It has been played and checked on a Windows PC, but not on a phone or console yet. If
+something looks wrong, please open an issue.
 
 ## Before you start
 
@@ -96,7 +96,7 @@ Inside any building you take no damage and warm up again in 15 seconds. Beside a
 takes 5. A torch in your hand also lights the way.
 
 On Bedrock, a normal torch only fits the main hand. Turn it into a **Hand Torch** by putting it alone in a crafting grid,
-and it goes in the other hand too. The flames show just above the hotbar.
+and it goes in the other hand too.
 
 ### Warm armor
 

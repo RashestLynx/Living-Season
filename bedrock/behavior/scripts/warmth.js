@@ -113,19 +113,27 @@ function cold(p, me, tick) {
   show(p, me);
 }
 
-/** Ten little flames above the hunger bar, shown only while you are cold. */
+/**
+ * Ten little flames above the hunger bar, shown only while you are cold. Our ui/hud_screen.json knows these texts and
+ * draws them there as a picture. A space at the end moves them up a row, clear of air bubbles or the hearts of a mount.
+ */
 function show(p, me) {
   const on = me.left < 1;
   if (on) {
     const halves = Math.ceil(me.left * 20);
     let bar = "";
     for (let i = 9; i >= 0; i--) bar += i * 2 + 1 < halves ? FULL : i * 2 + 1 === halves ? HALF : EMPTY;
-    p.onScreenDisplay.setActionBar(bar);
+    p.onScreenDisplay.setActionBar(rowTaken(p) ? bar + " " : bar);
   } else if (me.shown) {
     p.onScreenDisplay.setActionBar(" ");
     p.setDynamicProperty("ls:warmth", undefined);
   }
   me.shown = on;
+}
+
+function rowTaken(p) {
+  const air = p.getComponent("minecraft:breathable");
+  return !!p.getComponent("minecraft:riding") || (!!air && air.airSupply < air.totalSupply);
 }
 
 // ---------------------------------------------------------------- the light of a torch in your hand

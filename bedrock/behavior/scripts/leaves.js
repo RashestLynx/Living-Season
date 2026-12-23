@@ -94,18 +94,24 @@ export function regrow(clock, x, z, boost) {
   if (any) W.forget(x, z);
 }
 
-/** A fallen leaf rides the wind until something shelters it. In the open most simply blow away. */
+/** Some leaves ride the wind until a wall shelters them. The rest settle in heaps around the tree. */
 function blow(clock, x, z) {
-  const to = shelter(clock, x, z) > 0 ? undefined : lee(clock, x, z, 32, true);
-  if (to) return addPile(to[0], to[2], 2);
-  const c = col(x, z);
-  if (rnd(12) === 0 && pileAt(x, c.bare, z) < 2 && !W.isLog(c.low)) addPile(x, z, 1);
+  if (rnd(5) > 1 && shelter(clock, x, z) <= 0) {
+    const to = lee(clock, x, z, 32, true);
+    if (to) return addPile(to[0], to[2], 2);
+  }
+  const cx = x + Math.round(clock.windX * Math.random() * 2 + rnd(3) - 1), cz = z + Math.round(clock.windZ * Math.random() * 2 + rnd(3) - 1);
+  const c = col(cx, cz);
+  if (c.bare !== NONE && pileAt(cx, c.bare, cz) < heap(cx, cz) && !W.isLog(c.low)) addPile(cx, cz, 2);
 }
+
+/** How deep leaves lie in the open: patchy, from a thin cover to heaps deep enough to land in. */
+const heap = (x, z) => 1 + Math.floor(noise(x >> 1, 7, z >> 1) * 6);
 
 /** Wind picks loose piles up again and carries them to the nearest wall. */
 export function sweep(clock, x, g, z) {
   const have = pileAt(x, g, z);
-  if (have === 0 || shelter(clock, x, z) > 0) return;
+  if (have <= heap(x, z) || shelter(clock, x, z) > 0) return;
   const to = lee(clock, x, z, 24, true);
   if (!to) return;
   setPile(x, g, z, have, have - 1);
@@ -150,7 +156,7 @@ function setPile(x, g, z, old, want) {
     if (n > 0) {
       if (was.typeId !== PILE && was.typeId !== AIR && !W.isTuft(was.typeId)) continue;
       if (W.isTuft(was.typeId)) cover(was);
-      W.put(x, g + i, z, perm(PILE, { "ls:layers": n }));
+      W.put(x, g + i, z, perm(PILE, { "ls:layers": n, "ls:tint": colour(x, g + i, z, 0) }));
     } else if (was.typeId === PILE) W.clear(x, g + i, z);
   }
   if (want === 0) restorePlants(x, z);

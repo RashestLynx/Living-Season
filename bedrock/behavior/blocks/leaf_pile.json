@@ -16,6 +16,12 @@
           6,
           7,
           8
+        ],
+        "ls:tint": [
+          1,
+          2,
+          3,
+          4
         ]
       }
     },
@@ -23,19 +29,19 @@
       "minecraft:geometry": "geometry.ls.layer_1",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ls_leaf_pile",
+          "texture": "ls_leaf_pile_1",
           "render_method": "opaque"
         },
         "up": {
-          "texture": "ls_leaf_pile",
+          "texture": "ls_leaf_pile_1",
           "render_method": "opaque"
         },
         "down": {
-          "texture": "ls_leaf_pile",
+          "texture": "ls_leaf_pile_1",
           "render_method": "opaque"
         },
         "side": {
-          "texture": "ls_leaf_pile",
+          "texture": "ls_leaf_pile_1",
           "render_method": "opaque"
         }
       },
@@ -206,6 +212,75 @@
           },
           "minecraft:collision_box": false,
           "minecraft:light_dampening": 15
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaf_pile_2",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_leaf_pile_2",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "ls_leaf_pile_2",
+              "render_method": "opaque"
+            },
+            "side": {
+              "texture": "ls_leaf_pile_2",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaf_pile_3",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_leaf_pile_3",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "ls_leaf_pile_3",
+              "render_method": "opaque"
+            },
+            "side": {
+              "texture": "ls_leaf_pile_3",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaf_pile_4",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_leaf_pile_4",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "ls_leaf_pile_4",
+              "render_method": "opaque"
+            },
+            "side": {
+              "texture": "ls_leaf_pile_4",
+              "render_method": "opaque"
+            }
+          }
         }
       }
     ]

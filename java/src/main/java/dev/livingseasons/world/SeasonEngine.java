@@ -304,13 +304,40 @@ public class SeasonEngine {
 		visit(level, SeasonClock.current, chunk, x, z, boost, boost, level.isRaining());
 	}
 
+	/** Snow that slid or blew over the border into land without seasons lies on warm ground, and melts whatever the time of year. */
+	private static void stray(ServerLevel level, LevelChunk chunk, int x, int g, int z, double boost) {
+		int floor = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+		for (int y = g; ; y = floor) {
+			int d = SnowPhysics.depth(level, x, y, z);
+			// Snow far from any border was put there by somebody.
+			if (d > 0 && nearSeasons(level, x, y, z)) {
+				double rate = 0.45 * boost;
+				int layers = (int) rate + (level.random.nextDouble() < rate - (int) rate ? 1 : 0);
+				if (layers > 0) SnowPhysics.setDepth(level, x, y, z, Math.max(0, d - layers));
+			}
+			if (floor >= y) return;
+		}
+	}
+
+	private static boolean nearSeasons(ServerLevel level, int x, int y, int z) {
+		for (int r = 8; r <= 24; r += 8) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+			if (dx == 0 && dz == 0) continue;
+			BlockPos p = new BlockPos(x + dx * r, y, z + dz * r);
+			if (level.hasChunkAt(p) && Seasonal.is(level.getBiome(p).value())) return true;
+		}
+		return false;
+	}
+
 	/** boost scales the slow work of the season, weather the snowfall and drifting. Zero skips either. */
 	static void visit(ServerLevel level, SeasonClock clock, LevelChunk chunk, int x, int z, double boost, double weather, boolean storm) {
 		int g = SnowPhysics.ground(level, x, z);
 		if (g == SnowPhysics.NONE || g <= level.getMinY()) return;
 		BlockPos at = new BlockPos(x, g, z);
 		Biome biome = level.getBiome(at).value();
-		if (!Seasonal.is(biome)) return;
+		if (!Seasonal.is(biome)) {
+			if (boost > 0) stray(level, chunk, x, g, z, boost);
+			return;
+		}
 		var random = level.random;
 		boolean alwaysCold = biome.coldEnoughToSnow(at, level.getSeaLevel());
 		int d = SnowPhysics.depth(level, x, g, z);
