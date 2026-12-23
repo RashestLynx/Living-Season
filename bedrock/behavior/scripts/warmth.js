@@ -123,7 +123,7 @@ function show(p, me) {
     const halves = Math.ceil(me.left * 20);
     let bar = "";
     for (let i = 9; i >= 0; i--) bar += i * 2 + 1 < halves ? FULL : i * 2 + 1 === halves ? HALF : EMPTY;
-    p.onScreenDisplay.setActionBar(rowTaken(p) ? bar + " " : bar);
+    p.onScreenDisplay.setActionBar(rowTaken(p, me) ? bar + " " : bar);
   } else if (me.shown) {
     p.onScreenDisplay.setActionBar(" ");
     p.setDynamicProperty("ls:warmth", undefined);
@@ -131,9 +131,12 @@ function show(p, me) {
   me.shown = on;
 }
 
-function rowTaken(p) {
-  const air = p.getComponent("minecraft:breathable");
-  return !!p.getComponent("minecraft:riding") || (!!air && air.airSupply < air.totalSupply);
+/** The game counts air left and air in all in different units, so full is the most we have seen. */
+function rowTaken(p, me) {
+  if (p.getComponent("minecraft:riding")) return true;
+  const { x, y, z } = eyeOf(p), air = p.getComponent("minecraft:breathable")?.airSupply ?? 0;
+  me.air = Math.max(me.air ?? 0, air);
+  return W.isWater(W.typeAt(x, y, z)) || air < me.air;
 }
 
 // ---------------------------------------------------------------- the light of a torch in your hand

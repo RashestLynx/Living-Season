@@ -11,7 +11,7 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 |---|---|---|
 | **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.2+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.2+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.3.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.3.0-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.3.1-bedrock.mcaddon](../../raw/main/download/living-seasons-1.3.1-bedrock.mcaddon)** |
 
 ## Install (Java)
 
