@@ -37,7 +37,7 @@ public class VideoClaimsTest {
 	private int queued;
 	private double worst, houseBefore;
 	private long lastTick;
-	private int stage, wait, burnable, floodPeak, leavesBefore, logsBefore;
+	private int stage, wait, crowns, burnable, floodPeak, leavesBefore, logsBefore;
 	private long started;
 
 	private void check(boolean ok, String claim, Object seen) {
@@ -58,6 +58,7 @@ public class VideoClaimsTest {
 				queued -= 5;
 				return;
 			}
+			if (stage == 19 && wait % 10 == 0) crowns = Math.max(crowns, s.count(b -> b.is(Blocks.FIRE)));
 			if (wait-- > 0) return;
 			if (!step(helper)) return;
 			if (failed.isEmpty()) helper.succeed();
@@ -130,6 +131,8 @@ public class VideoClaimsTest {
 				int leaves = leavesBefore;
 				int left = s.count(b -> b.getBlock() instanceof LeavesBlock);
 				check(left < leaves * 0.4, "leaves drop", leaves + " -> " + left);
+				int under = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x <= -17, z -> z >= -15 && z <= 8), deep = s.count(b -> b.is(ModBlocks.LEAF_PILE) && b.getValue(dev.livingseasons.block.LeafPileBlock.LAYERS) >= 4, x -> x <= -17, z -> z >= -15 && z <= 8);
+				check(under > 250 && deep > 40, "leaves heap up under the trees", under + " piles, " + deep + " deep enough to land in");
 				int lee = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x > 7 && x < 16, z -> z >= -11 && z <= -1);
 				int windward = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x < -7 && x > -16, z -> z >= -11 && z <= -1);
 				check(lee > 10 && lee > windward * 3, "wind piles them behind every wall", "lee " + lee + ", windward " + windward);
@@ -291,6 +294,7 @@ public class VideoClaimsTest {
 				for (int x = -11; x <= 11; x++) for (int z = -15; z <= 4; z++) if ((Math.abs(x) >= 9 || z <= -13 || z >= 2) && s.depth(x, z) == 0) s.set(x, 0, z, ModBlocks.FLOODWATER.defaultBlockState());
 				burnable = s.count(b -> b.is(Blocks.GRASS_BLOCK), x -> true, z -> z < 28);
 				check(Wildfire.ignite(level, s.ox - 40, s.oz + 8, 2), "one lightning strike sends fire running", "caught");
+				crowns = 0;
 				wait = 90;
 			}
 			case 19 -> {
@@ -299,6 +303,7 @@ public class VideoClaimsTest {
 					east = Math.max(east, x + 40);
 					west = Math.max(west, -40 - x);
 				}
+				check(crowns > 20, "leaves catch fire", crowns + " flames in the treetops at once");
 				check(east > west + 3, "fire runs with the wind", east + " blocks downwind, " + west + " upwind");
 				wait = 1500;
 			}
@@ -331,7 +336,7 @@ public class VideoClaimsTest {
 				}
 				int across = s.count(b -> b.is(ModBlocks.BURNED_GROUND), x -> true, z -> z > 40);
 				int inside = s.count(b -> b.is(ModBlocks.BURNED_GROUND), x -> Math.abs(x) <= 7, z -> z >= -11 && z <= 1);
-				check(path > 300 && burned > path * 0.75 && across == 0 && inside == 0, "until it hits water: my pond", burned + " of " + path + " reachable burned, " + across + " across the river, " + inside + " inside the pond");
+				check(path > 300 && burned > path * 0.95 && across == 0 && inside == 0, "until it hits water: my pond", burned + " of " + path + " reachable burned, " + across + " across the river, " + inside + " inside the pond");
 				check(s.count(b -> b.is(Blocks.MANGROVE_STAIRS)) == 150, "the house survives", s.count(b -> b.is(Blocks.MANGROVE_STAIRS)) + " roof stairs");
 				logsBefore = s.count(b -> b.is(BlockTags.LOGS));
 				year(1.95);

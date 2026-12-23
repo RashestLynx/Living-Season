@@ -65,20 +65,30 @@ public class FallLeaves {
 		return false;
 	}
 
-	/** A fallen leaf rides the wind until something shelters it. In the open most simply blow away. */
+	/** Some leaves ride the wind until a wall shelters them. The rest settle in heaps around the tree. */
 	public static void blow(ServerLevel level, SeasonClock clock, int x, int z) {
-		BlockPos to = SnowPhysics.shelter(level, clock, x, z) > 0 ? null : SnowPhysics.lee(level, clock, x, z, 32, true);
-		if (to != null) add(level, to.getX(), to.getZ(), 2);
-		else if (level.random.nextInt(12) == 0) {
-			BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-			if (pile(level, x, p.getY(), z) < 2 && !level.getBlockState(p.below()).is(BlockTags.LOGS)) add(level, x, z, 1);
+		var random = level.random;
+		if (random.nextInt(5) > 1 && SnowPhysics.shelter(level, clock, x, z) <= 0) {
+			BlockPos to = SnowPhysics.lee(level, clock, x, z, 32, true);
+			if (to != null) {
+				add(level, to.getX(), to.getZ(), 2);
+				return;
+			}
 		}
+		int cx = x + (int) Math.round(clock.windX() * random.nextDouble() * 2 + random.nextInt(3) - 1), cz = z + (int) Math.round(clock.windZ() * random.nextDouble() * 2 + random.nextInt(3) - 1);
+		int g = ground(level, cx, cz);
+		if (g != SnowPhysics.NONE && pile(level, cx, g, cz) < heap(cx, cz) && !level.getBlockState(new BlockPos(cx, g - 1, cz)).is(BlockTags.LOGS)) add(level, cx, cz, 2);
+	}
+
+	/** How deep leaves lie in the open: patchy, from a thin cover to heaps deep enough to land in. */
+	private static int heap(int x, int z) {
+		return 1 + (int) (SeasonClock.noise(x >> 1, 7, z >> 1) * 6);
 	}
 
 	/** Wind picks loose piles up again and carries them to the nearest wall. */
 	public static void sweep(ServerLevel level, SeasonClock clock, int x, int g, int z) {
 		int have = pile(level, x, g, z);
-		if (have == 0 || SnowPhysics.shelter(level, clock, x, z) > 0) return;
+		if (have <= heap(x, z) || SnowPhysics.shelter(level, clock, x, z) > 0) return;
 		BlockPos to = SnowPhysics.lee(level, clock, x, z, 24, true);
 		if (to == null) return;
 		set(level, x, g, z, have, have - 1);

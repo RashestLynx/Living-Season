@@ -28,3 +28,6 @@ tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
 
 // The screenshot test runs under slow software rendering, where the test harness's packet bookkeeping gives up.
 loom.runs.named('clientGameTest') { property 'fabric.client.gametest.disableNetworkSynchronizer', 'true' }
+
+// Every run starts in a fresh world: ice and ponds left over from the last one would fail the next.
+tasks.named('runGameTest') { doFirst { delete layout.buildDirectory.dir('run/gameTest/world') } }

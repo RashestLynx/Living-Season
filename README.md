@@ -9,7 +9,7 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.0+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)** |
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.1+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.1+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
 | **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.2.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.2.0-bedrock.mcaddon)** |
 
@@ -46,8 +46,9 @@ only to land nobody has explored yet, so a new world shows the mod at its best.
 
 ## What happens in a year
 
-**Fall** starts at the top of the mountain and rolls down. Leaves turn, drop, ride the wind and pile up behind walls,
-deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and azalea end up bare. Spruce stays green.
+**Fall** starts at the top of the mountain and rolls down. Leaves turn, drop, ride the wind and pile up under
+the trees and behind walls, deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and azalea end
+up bare. Spruce stays green.
 
 **Winter** snow keeps stacking past one layer.
 - Too steep a pile slides, and wind strips one side of a wall bare while it buries the other.
@@ -59,8 +60,8 @@ deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and az
 **Spring** sun melts the open ground first, and shadows keep their snow for weeks longer. The meltwater runs downhill,
 fills hollows and floods farms. Leaves grow back where they were.
 
-**Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that runs with the wind and
-stops at water. Burned ground grows trees fastest.
+**Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that takes
+nearly everything, runs fastest with the wind, and stops at water. Burned ground grows trees fastest.
 
 ## Weather and wind
 
@@ -203,5 +204,6 @@ The mod ends up in `java/build/libs`.
 
 ## Good to know
 
-Inspired by the video "I added seasons to Minecraft" by @offthescaler. This is an unofficial fan mod, not made or approved
+Inspired by the video ["I added seasons to Minecraft"](https://youtube.com/shorts/375YfC_kcas) by Off The Scale
+([@offthescaler](https://www.youtube.com/@offthescaler)). This is an unofficial fan mod, not made or approved
 by Mojang or Microsoft.

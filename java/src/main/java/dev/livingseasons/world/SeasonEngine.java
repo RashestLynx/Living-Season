@@ -92,6 +92,7 @@ public class SeasonEngine {
 		overworld = null;
 		LATER.clear();
 		Avalanche.clear();
+		Wildfire.clear();
 		Meltwater.clear();
 		SnowPhysics.clear();
 		CatchUp.clear();
