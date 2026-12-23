@@ -1,0 +1,58 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:wildfire",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:age": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.flames",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_wildfire",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          1,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 15,
+      "minecraft:replaceable": {},
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:map_color": "#ff5500",
+      "minecraft:tick": {
+        "interval_range": [
+          6,
+          14
+        ],
+        "looping": true
+      },
+      "ls:wildfire": {}
+    },
+    "permutations": []
+  }
+}

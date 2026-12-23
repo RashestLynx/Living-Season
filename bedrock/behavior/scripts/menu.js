@@ -1,0 +1,136 @@
+import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, PlayerPermissionLevel, Player, system } from "@minecraft/server";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { config } from "./config.js";
+import { clamp, SEASONS } from "./clock.js";
+import * as Engine from "./engine.js";
+import * as Avalanche from "./avalanche.js";
+
+/** Settings and controls, all inside the game: type /seasons. Works without cheats for whoever runs the world. */
+const YEARS = [12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280];
+const SPEEDS = [0, 1, 2, 5, 10, 50, 100, 500];
+const COMPASS = ["east", "south", "west", "north"];
+const SWITCHES = [
+  ["timePassesWhileAway", "Time passes while you are away"],
+  ["leavesFall", "Falling leaves"],
+  ["roofsCollapse", "Roofs break"],
+  ["avalanches", "Avalanches"],
+  ["blizzards", "Blizzards"],
+  ["floods", "Spring floods"],
+  ["wildfires", "Wildfires"],
+];
+
+function real(minutes) {
+  if (minutes < 60) return `${Math.round(minutes)} min`;
+  if (minutes < 48 * 60) {
+    const m = Math.round(minutes);
+    return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`;
+  }
+  const days = minutes / 1440;
+  return days < 10 && Math.abs(days - Math.round(days)) > 0.05 ? `${days.toFixed(1)} days` : `${Math.round(days)} days`;
+}
+
+const inCharge = (p) => p.playerPermissionLevel === PlayerPermissionLevel.Operator || p.commandPermissionLevel >= CommandPermissionLevel.GameDirectors;
+
+export async function open(player) {
+  if (!inCharge(player)) return player.sendMessage(Engine.status(player));
+  const form = new ActionFormData().title("Living Seasons").body(Engine.status(player))
+    .button("Settings").button("Change the season").button("Change the weather").button("Change the speed").button("Set off an avalanche here").button("Close");
+  const { canceled, selection } = await form.show(player);
+  if (!canceled) await [settings, season, weather, speed, avalanche][selection]?.(player);
+}
+
+async function settings(player) {
+  let at = 0;
+  YEARS.forEach((d, i) => {
+    if (Math.abs(d - config.daysPerYear) < Math.abs(YEARS[at] - config.daysPerYear)) at = i;
+  });
+  const form = new ModalFormData().title("Living Seasons")
+    .dropdown("How long a season lasts, in real time", YEARS.map((d) => `${real((d / 4) * 20)} (${Math.round(d / 4)} Minecraft days)`), { defaultValueIndex: at });
+  for (const [key, label] of SWITCHES) form.toggle(label, { defaultValue: config[key] });
+  form.submitButton("Save");
+  const { canceled, formValues } = await form.show(player);
+  if (canceled) return;
+  const [length, ...on] = formValues, changes = {};
+  if (length !== at) changes.daysPerYear = YEARS[length];
+  SWITCHES.forEach(([key], i) => (changes[key] = on[i]));
+  Engine.configure(changes);
+  player.sendMessage("Settings saved.");
+}
+
+async function season(player) {
+  const { canceled, formValues } = await new ModalFormData().title("Change the season").dropdown("Jump ahead to", SEASONS).slider("How far into it (percent)", 0, 95, { valueStep: 5, defaultValue: 50 }).submitButton("Go").show(player);
+  if (canceled) return;
+  Engine.setYear(formValues[0] + formValues[1] / 100);
+  player.sendMessage(`It is now ${Engine.today()}. Give the land around you a minute to catch up.`);
+}
+
+const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Blizzard (only in winter)", true, true]];
+async function weather(player) {
+  const { canceled, formValues } = await new ModalFormData().title("Change the weather").dropdown("Weather", SKIES.map((s) => s[0])).dropdown("Wind blowing toward the", ["(leave it)", ...COMPASS]).submitButton("Go").show(player);
+  if (canceled) return;
+  if (formValues[1] > 0) Engine.setWind((formValues[1] - 1) * 90);
+  Engine.setStorm(SKIES[formValues[0]][1], SKIES[formValues[0]][2]);
+}
+
+async function speed(player) {
+  const { canceled, formValues } = await new ModalFormData().title("Change the speed").dropdown("How fast the seasons go", SPEEDS.map((s) => (s === 0 ? "Paused" : s === 1 ? "Normal" : `${s} times faster`)), { defaultValueIndex: Math.max(0, SPEEDS.indexOf(Engine.getSpeed())) }).submitButton("Go").show(player);
+  if (!canceled) Engine.setSpeed(SPEEDS[formValues[0]]);
+}
+
+function avalanche(player) {
+  const { x, z } = player.location;
+  player.sendMessage(Avalanche.trigger(Math.floor(x), Math.floor(z)) ? "The slope lets go!" : `Nothing moves. It needs a treeless slope with at least ${Avalanche.LOADED} layers of snow.`);
+}
+
+export function registerCommands(registry) {
+  const { Any, GameDirectors } = CommandPermissionLevel, { Enum, Float } = CustomCommandParamType;
+  registry.registerEnum("ls:season", SEASONS.map((s) => s.toLowerCase()));
+  registry.registerEnum("ls:sky", ["clear", "storm", "blizzard"]);
+  registry.registerEnum("ls:direction", COMPASS);
+  const add = (name, description, permissionLevel, mandatoryParameters, optionalParameters, run) =>
+    registry.registerCommand({ name: "ls:" + name, description, permissionLevel, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
+      const who = origin.sourceEntity ?? origin.initiator;
+      system.run(() => {
+        const said = run(who instanceof Player ? who : undefined, ...args);
+        if (typeof said !== "string") return;
+        if (who instanceof Player) who.sendMessage(said);
+        else console.log(said);
+      });
+      return { status: CustomCommandStatus.Success };
+    });
+  add("seasons", "The date and weather. For operators, all settings too.", Any, [], [], (p) => {
+    if (!p) return Engine.today();
+    open(p).catch((e) => console.warn(`Living Seasons: ${e}`));
+  });
+  add("setseason", "Jump ahead to a season", GameDirectors, [{ name: "ls:season", type: Enum }], [{ name: "percent", type: Float }], (p, name, percent = 0) => {
+    Engine.setYear(SEASONS.findIndex((s) => s.toLowerCase() === name) + clamp(percent, 0, 99.9) / 100);
+    return `It is now ${Engine.today()}`;
+  });
+  add("skipdays", "Move ahead this many Minecraft days", GameDirectors, [{ name: "days", type: Float }], [], (p, days) => {
+    Engine.skip(Math.max(0, days));
+    return `It is now ${Engine.today()}`;
+  });
+  add("yearlength", "How many Minecraft days a year lasts", GameDirectors, [{ name: "days", type: Float }], [], (p, days) => {
+    Engine.configure({ daysPerYear: clamp(days, 1, 1e6) });
+    return `A season now lasts ${real((config.daysPerYear / 4) * 20)} of real time`;
+  });
+  add("seasonspeed", "Speed everything up. 0 pauses the seasons", GameDirectors, [{ name: "times", type: Float }], [], (p, times) => {
+    Engine.setSpeed(clamp(times, 0, 10000));
+    return times <= 0 ? "Seasons paused" : `Seasons now run at x${times}`;
+  });
+  add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [], (p, sky) => {
+    Engine.setStorm(sky !== "clear", sky === "blizzard");
+    return sky === "clear" ? "Skies clear" : sky === "storm" ? "A storm rolls in" : "A blizzard hits (it only bites where it is cold enough to snow)";
+  });
+  add("seasonwind", "Where the wind blows", GameDirectors, [{ name: "ls:direction", type: Enum }], [], (p, way) => {
+    Engine.setWind(COMPASS.indexOf(way) * 90);
+    return `The wind now blows toward the ${way}`;
+  });
+  add("avalanche", "Set off the slope you stand on", GameDirectors, [], [], (p) => (p ? avalanche(p) : "Only for players"));
+  add("drylightning", "Lightning ahead of you", GameDirectors, [], [], (p) => {
+    if (!p) return "Only for players";
+    const at = p.location, to = p.getViewDirection(), len = Math.hypot(to.x, to.z) || 1;
+    Engine.strike(Math.floor(at.x + (to.x / len) * 20), Math.floor(at.z + (to.z / len) * 20));
+    return "Lightning strikes";
+  });
+}

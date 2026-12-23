@@ -1,0 +1,89 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:thin_ice",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:age": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ls:cracks": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_thin_ice_0",
+          "render_method": "blend"
+        }
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:light_dampening": 1,
+      "minecraft:friction": 0.02,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.2
+      },
+      "minecraft:map_color": "#a0c4f0"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:cracks') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_thin_ice_0",
+              "render_method": "blend"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:cracks') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_thin_ice_1",
+              "render_method": "blend"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:cracks') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_thin_ice_2",
+              "render_method": "blend"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:cracks') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_thin_ice_3",
+              "render_method": "blend"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

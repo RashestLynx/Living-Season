@@ -1,0 +1,313 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:snow",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:layers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.layer_1",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_snow",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ls_snow",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "ls_snow",
+          "render_method": "opaque"
+        },
+        "side": {
+          "texture": "ls_snow",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.4,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shovel')"
+            },
+            "destroy_speed": 0.1
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.2
+      },
+      "minecraft:map_color": "#f8ffff",
+      "minecraft:friction": 0.4
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:layers') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_1",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              2,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              2,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_1.json",
+          "minecraft:replaceable": {}
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_2",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_2.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_3",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              6,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              6,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_3.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_4",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_4.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_5",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_5.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_6",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              12,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              12,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_6.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_7",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              14,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              14,
+              16
+            ]
+          },
+          "minecraft:loot": "loot_tables/blocks/ls_snow_7.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 8",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "minecraft:collision_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "minecraft:light_dampening": 15,
+          "minecraft:loot": "loot_tables/blocks/ls_snow_8.json"
+        }
+      }
+    ]
+  }
+}

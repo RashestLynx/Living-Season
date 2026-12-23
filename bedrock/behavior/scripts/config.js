@@ -1,0 +1,38 @@
+import { world } from "@minecraft/server";
+
+/** Settings, saved with the world. Change them in the game with /seasons. */
+export const DEFAULTS = {
+  /** Minecraft days in a year. A Minecraft day is 20 real minutes, so 365 is about 5 real days. */
+  daysPerYear: 365,
+  /** Keep the calendar moving on the real clock while nobody is playing. */
+  timePassesWhileAway: true,
+  leavesFall: true,
+  roofsCollapse: true,
+  avalanches: true,
+  blizzards: true,
+  floods: true,
+  wildfires: true,
+  /** Average number of dry-lightning strikes near each player during a summer drought. */
+  droughtLightningPerSummer: 1.5,
+  /** Fraction of melted layers that runs off as water instead of soaking into the ground. */
+  meltwaterRunoff: 0.3,
+  /** How many chunks around each player have seasons, and how many milliseconds a tick they may use. */
+  radius: 4,
+  msPerTick: 8,
+};
+/** Where a brand new world starts: the last days of summer. */
+export const START_YEAR = 1.9;
+
+export const config = { ...DEFAULTS };
+
+export function loadConfig() {
+  try {
+    Object.assign(config, JSON.parse(world.getDynamicProperty("config") ?? "{}"));
+  } catch (e) {
+    console.warn("Living Seasons: could not read the settings, using defaults");
+  }
+}
+
+export function saveConfig() {
+  world.setDynamicProperty("config", JSON.stringify(config));
+}

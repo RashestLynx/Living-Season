@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "ls:warm_netherite_chestplate_smithing"
+    },
+    "tags": [
+      "smithing_table"
+    ],
+    "template": "minecraft:netherite_upgrade_smithing_template",
+    "base": "ls:warm_diamond_chestplate",
+    "addition": "minecraft:netherite_ingot",
+    "result": "ls:warm_netherite_chestplate"
+  }
+}

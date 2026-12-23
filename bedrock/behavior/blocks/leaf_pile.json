@@ -1,0 +1,213 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:leaf_pile",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:layers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.layer_1",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_leaf_pile",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ls_leaf_pile",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "ls_leaf_pile",
+          "render_method": "opaque"
+        },
+        "side": {
+          "texture": "ls_leaf_pile",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.15
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.1
+      },
+      "minecraft:map_color": "#8f4a1c",
+      "minecraft:flammable": {
+        "catch_chance_modifier": 60,
+        "destroy_chance_modifier": 100
+      },
+      "minecraft:loot": "loot_tables/blocks/ls_leaf_pile.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:layers') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_1",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              2,
+              16
+            ]
+          },
+          "minecraft:collision_box": false,
+          "minecraft:replaceable": {}
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_2",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              4,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_3",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              6,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_4",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              8,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_5",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              10,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_6",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              12,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_7",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              14,
+              16
+            ]
+          },
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:layers') == 8",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              16
+            ]
+          },
+          "minecraft:collision_box": false,
+          "minecraft:light_dampening": 15
+        }
+      }
+    ]
+  }
+}

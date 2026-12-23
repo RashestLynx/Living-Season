@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "ls:blizzard"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0,
+        "fog_end": 22,
+        "fog_color": "#C9D3DC",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 0,
+        "fog_end": 22,
+        "fog_color": "#C9D3DC",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

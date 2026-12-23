@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ls:warm_leather_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "warm_boots",
+    "unlock": [
+      {
+        "item": "minecraft:leather"
+      }
+    ],
+    "pattern": [
+      "W W",
+      "X X",
+      "X X"
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:leather"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "result": {
+      "item": "ls:warm_leather_boots"
+    }
+  }
+}

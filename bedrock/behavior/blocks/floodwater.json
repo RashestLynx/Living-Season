@@ -1,0 +1,122 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:floodwater",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:depth": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.layer_1",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_water",
+          "render_method": "blend",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        },
+        "up": {
+          "texture": "ls_water",
+          "render_method": "blend",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        },
+        "down": {
+          "texture": "ls_water",
+          "render_method": "blend",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        },
+        "side": {
+          "texture": "ls_water",
+          "render_method": "blend",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:light_dampening": 1,
+      "minecraft:replaceable": {},
+      "minecraft:map_color": "#3f76e4",
+      "minecraft:destructible_by_mining": false
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:depth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_1",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_2",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_3",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_4",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_5",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_6",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.layer_7",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      },
+      {
+        "condition": "q.block_state('ls:depth') == 8",
+        "components": {
+          "minecraft:geometry": "minecraft:geometry.full_block",
+          "minecraft:selection_box": false,
+          "minecraft:collision_box": false
+        }
+      }
+    ]
+  }
+}

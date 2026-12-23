@@ -1,0 +1,81 @@
+{
+  "resource_pack_name": "living_seasons",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ls_warm_leather_helmet": {
+      "textures": "textures/items/ls_warm_leather_helmet"
+    },
+    "ls_warm_leather_chestplate": {
+      "textures": "textures/items/ls_warm_leather_chestplate"
+    },
+    "ls_warm_leather_leggings": {
+      "textures": "textures/items/ls_warm_leather_leggings"
+    },
+    "ls_warm_leather_boots": {
+      "textures": "textures/items/ls_warm_leather_boots"
+    },
+    "ls_warm_copper_helmet": {
+      "textures": "textures/items/ls_warm_copper_helmet"
+    },
+    "ls_warm_copper_chestplate": {
+      "textures": "textures/items/ls_warm_copper_chestplate"
+    },
+    "ls_warm_copper_leggings": {
+      "textures": "textures/items/ls_warm_copper_leggings"
+    },
+    "ls_warm_copper_boots": {
+      "textures": "textures/items/ls_warm_copper_boots"
+    },
+    "ls_warm_iron_helmet": {
+      "textures": "textures/items/ls_warm_iron_helmet"
+    },
+    "ls_warm_iron_chestplate": {
+      "textures": "textures/items/ls_warm_iron_chestplate"
+    },
+    "ls_warm_iron_leggings": {
+      "textures": "textures/items/ls_warm_iron_leggings"
+    },
+    "ls_warm_iron_boots": {
+      "textures": "textures/items/ls_warm_iron_boots"
+    },
+    "ls_warm_golden_helmet": {
+      "textures": "textures/items/ls_warm_golden_helmet"
+    },
+    "ls_warm_golden_chestplate": {
+      "textures": "textures/items/ls_warm_golden_chestplate"
+    },
+    "ls_warm_golden_leggings": {
+      "textures": "textures/items/ls_warm_golden_leggings"
+    },
+    "ls_warm_golden_boots": {
+      "textures": "textures/items/ls_warm_golden_boots"
+    },
+    "ls_warm_diamond_helmet": {
+      "textures": "textures/items/ls_warm_diamond_helmet"
+    },
+    "ls_warm_diamond_chestplate": {
+      "textures": "textures/items/ls_warm_diamond_chestplate"
+    },
+    "ls_warm_diamond_leggings": {
+      "textures": "textures/items/ls_warm_diamond_leggings"
+    },
+    "ls_warm_diamond_boots": {
+      "textures": "textures/items/ls_warm_diamond_boots"
+    },
+    "ls_warm_netherite_helmet": {
+      "textures": "textures/items/ls_warm_netherite_helmet"
+    },
+    "ls_warm_netherite_chestplate": {
+      "textures": "textures/items/ls_warm_netherite_chestplate"
+    },
+    "ls_warm_netherite_leggings": {
+      "textures": "textures/items/ls_warm_netherite_leggings"
+    },
+    "ls_warm_netherite_boots": {
+      "textures": "textures/items/ls_warm_netherite_boots"
+    },
+    "ls_hand_torch": {
+      "textures": "textures/items/ls_hand_torch"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ls:hand_torch",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ls_hand_torch",
+      "minecraft:display_name": {
+        "value": "item.ls:hand_torch"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:allow_off_hand": {
+        "value": true
+      },
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:block_placer": {
+        "block": "minecraft:torch"
+      }
+    }
+  }
+}

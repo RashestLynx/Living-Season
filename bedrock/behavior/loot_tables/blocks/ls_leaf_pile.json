@@ -1,0 +1,21 @@
+{
+  "pools": [
+    {
+      "rolls": {
+        "min": 0,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "item",
+          "name": "minecraft:stick",
+          "weight": 1
+        },
+        {
+          "type": "empty",
+          "weight": 6
+        }
+      ]
+    }
+  ]
+}

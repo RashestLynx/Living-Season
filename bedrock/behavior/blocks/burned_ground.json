@@ -1,0 +1,59 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:burned_ground",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:fertile": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_burned_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ls_burned_ground",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "ls_dirt",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.9,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shovel')"
+            },
+            "destroy_speed": 0.2
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.6
+      },
+      "minecraft:loot": "loot_tables/blocks/ls_dirt.json",
+      "minecraft:map_color": "#2c2622",
+      "minecraft:tick": {
+        "interval_range": [
+          80,
+          300
+        ],
+        "looping": true
+      },
+      "ls:smoulder": {}
+    },
+    "permutations": []
+  }
+}

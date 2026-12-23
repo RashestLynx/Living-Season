@@ -11,7 +11,7 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 |---|---|---|
 | **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.0+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Phones, tablets, Windows, and consoles through a shared world or Realm | Still being made. The link will be here when it is ready |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.1.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.1.0-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -21,10 +21,25 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
    On Windows, press Win+R and type `%appdata%\.minecraft\mods`. If the folder is not there, make it.
 4. Start Minecraft with the **Fabric 1.21.11** profile.
 
+On a server, both the server and every player need the mod.
+
+## Install (Bedrock)
+
+1. Download the `.mcaddon` file above and open it. Minecraft starts and imports it.
+2. Make a new world, or edit one you have. Under **Behavior Packs**, activate **Living Seasons**.
+   Under **Resource Packs**, check that **Living Seasons Resources** is active too.
+3. Play, and type `/seasons` for the menu. No experiments or cheats are needed.
+
+Friends who join your world get the packs from it. Consoles cannot open the file themselves, but they can join a world
+hosted on a phone or PC, or a Realm that has the add-on.
+
+The Bedrock version is new. Its rules were tested on the official Bedrock server, but its looks and sounds have not been
+checked on every device yet. If something looks wrong, please open an issue.
+
+## Before you start
+
 Back up any world you care about first: this mod breaks roofs, floods fields and burns forests. Spruce trees are added
 only to land nobody has explored yet, so a new world shows the mod at its best.
-
-On a server, both the server and every player need the mod.
 
 ## What happens in a year
 
@@ -76,6 +91,9 @@ hunger bar that burn down first. When they are gone you lose half a heart a seco
 Inside any building you take no damage and warm up again in 15 seconds. Beside a campfire, fire, lava or lit furnace it
 takes 5. A torch in your hand also lights the way.
 
+On Bedrock, a normal torch only fits the main hand. Turn it into a **Hand Torch** by putting it alone in a crafting grid,
+and it goes in the other hand too. The flames show just above the hotbar.
+
 ### Warm armor
 
 ![Warm armor in leather, copper, iron, gold and diamond](docs/warm-armor.jpg)
@@ -115,14 +133,16 @@ months. When you come back the land around you catches up, nearest first. New wo
 
 ## Settings
 
-Press Esc, then **Seasons...**. Changes apply at once: how long a season lasts, whether time passes while you are away,
+On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
 and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires.
 
 ![The settings screen](docs/settings.jpg)
 
-The same settings are in `config/living_seasons.json`. On a server, use the commands below or that file.
+On Java the same settings are in `config/living_seasons.json`. On a server, use the commands below or that file.
 
 ## Commands
+
+### Java
 
 Everything except `/seasons` needs cheats or operator rights.
 
@@ -140,9 +160,27 @@ Everything except `/seasons` needs cheats or operator rights.
 
 `/gamerule advance_weather false` stops the weather from changing by itself.
 
+### Bedrock
+
+`/seasons` opens a menu with everything in it. The rest are shortcuts for operators.
+
+| Command | What it does |
+|---|---|
+| `/seasons` | Date, wind, snow depth and all settings |
+| `/setseason <spring\|summer\|fall\|winter> [percent]` | Jump ahead to a season |
+| `/skipdays <days>` | Move ahead this many Minecraft days |
+| `/yearlength <days>` | Minecraft days in a year |
+| `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
+| `/seasonweather <clear\|storm\|blizzard>` | Change the weather |
+| `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
+| `/avalanche` | Set off the slope you stand on |
+| `/drylightning` | Lightning ahead of you |
+
+`/gamerule doweathercycle false` stops the weather from changing by itself.
+
 ## Build it yourself
 
-The source is in [`java`](java). You need Java 21.
+**Java:** the source is in [`java`](java). You need Java 21.
 
 ```
 cd java
@@ -151,7 +189,10 @@ cd java
 
 The mod ends up in `java/build/libs`.
 
-## Thanks
+**Bedrock:** the add-on is in [`bedrock`](bedrock). Zip the `behavior` and `resource` folders together and name the file
+`.mcaddon`.
+
+## Good to know
 
 Inspired by the video "I added seasons to Minecraft" by @offthescaler. This is an unofficial fan mod, not made or approved
 by Mojang or Microsoft.

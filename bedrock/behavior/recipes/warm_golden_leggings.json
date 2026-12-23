@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ls:warm_golden_leggings"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "group": "warm_leggings",
+    "unlock": [
+      {
+        "item": "minecraft:gold_ingot"
+      }
+    ],
+    "pattern": [
+      "XXX",
+      "XWX",
+      "XWX"
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:gold_ingot"
+      },
+      "W": {
+        "tag": "minecraft:wool"
+      }
+    },
+    "result": {
+      "item": "ls:warm_golden_leggings"
+    }
+  }
+}

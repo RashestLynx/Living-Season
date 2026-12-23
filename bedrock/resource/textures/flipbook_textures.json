@@ -1,0 +1,7 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/ls_wildfire",
+    "atlas_tile": "ls_wildfire",
+    "ticks_per_frame": 2
+  }
+]

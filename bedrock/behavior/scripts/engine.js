@@ -1,0 +1,418 @@
+import { world, system } from "@minecraft/server";
+import { config, loadConfig, saveConfig, START_YEAR } from "./config.js";
+import { Clock, now, noise, clamp, wrap } from "./clock.js";
+import * as W from "./world.js";
+import { col, typeAt, perm, NONE, AIR, GRASS, DRY, FLOOD, PILE, rnd, some } from "./world.js";
+import * as Snow from "./snow.js";
+import * as Leaves from "./leaves.js";
+import * as Ice from "./ice.js";
+import * as Water from "./water.js";
+import * as Regrow from "./regrow.js";
+import * as Fire from "./fire.js";
+import * as Avalanche from "./avalanche.js";
+import * as Weather from "./weather.js";
+
+/** Drives everything. Work is done one random column at a time, scaled so a season always gets the same amount of it. */
+const VISITS_PER_SEASON = 650;
+/** Storms work at the same pace however long the year is: about five layers per stormy Minecraft day. */
+const WEATHER_VISITS_PER_DAY = 93, WEATHER_LUMP = 3;
+/** A gap in real time this long means nobody was playing. */
+const AWAY_MS = 60000;
+const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, wet: false, thunder: false, blizzard: false, total: 0, wall: 0 };
+let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
+/** What one visit has been costing lately, in milliseconds. */
+let cost = 0.15;
+
+export function start() {
+  loadConfig();
+  W.initWorld();
+  const saved = world.getDynamicProperty("clock");
+  if (typeof saved === "string") Object.assign(state, JSON.parse(saved));
+  else state.wind = Math.random() * 360;
+  windTarget = state.wind;
+  const gone = Date.now() - state.wall;
+  publish();
+  sky();
+  if (state.wall > 0) away(gone);
+  state.wall = Date.now();
+  system.runInterval(step, 1);
+}
+
+const perTick = () => (state.speed / (config.daysPerYear * 24000)) * 4;
+
+function publish() {
+  const a = (state.wind * Math.PI) / 180;
+  now.clock = new Clock(state.year, Math.cos(a), Math.sin(a), state.blizzard);
+  now.storm = state.wet;
+  now.total = state.total;
+  now.fast = perTick() > 4 / (24000 * 8);
+}
+
+function save() {
+  world.setDynamicProperty("clock", JSON.stringify(state));
+}
+
+export function stop() {
+  save();
+  W.saveAll();
+  saveSeen(true);
+}
+
+// ---------------------------------------------------------------- controls used by the menu and the commands
+
+/** Jumps ahead to the next time it is this time of year. */
+export function setYear(y) {
+  state.total += wrap(y - state.year);
+  state.year = wrap(y);
+  jumped();
+}
+
+/** Moves the calendar on by this many Minecraft days at once. Land catches up as it is seen. */
+export function skip(days) {
+  state.year = wrap(state.year + days * 24000 * perTick());
+  state.total += days * 24000 * perTick();
+  jumped();
+}
+
+function jumped() {
+  state.storm = 0;
+  state.blizzard = false;
+  publish();
+  save();
+}
+
+function away(ms) {
+  if (!config.timePassesWhileAway || ms <= AWAY_MS || state.speed <= 0) return;
+  const days = ms / 50 / 24000;
+  skip(days);
+  const passed = Math.floor(days * state.speed);
+  if (passed < 1) return;
+  note = `While you were away ${passed === 1 ? "1 day" : passed + " days"} went by. It is now ${today()}.`;
+  noteUntil = system.currentTick + 1200;
+  for (const p of world.getAllPlayers()) greet(p);
+}
+
+export function greet(player) {
+  if (note && system.currentTick < noteUntil) player.sendMessage(note);
+}
+
+export const today = () => `${now.clock.date()}, ${now.clock.season()}`;
+
+export function configure(changes) {
+  Object.assign(config, changes);
+  saveConfig();
+  if (!config.blizzards) state.blizzard = false;
+  publish();
+}
+
+export const getSpeed = () => state.speed;
+export function setSpeed(s) {
+  state.speed = s;
+  publish();
+  save();
+}
+
+export function setWind(degrees) {
+  state.wind = ((degrees % 360) + 360) % 360;
+  windLocked = true;
+  publish();
+}
+
+export function setStorm(wet, blizzard, thunder = false) {
+  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, storm: 12000 });
+  sky();
+  publish();
+}
+
+// ---------------------------------------------------------------- weather
+
+/** Bedrock can only rain where it is warm, so in winter its own weather is kept clear and the snow is all ours. */
+function sky() {
+  const want = !state.wet || now.clock.freezing(66) ? "Clear" : state.thunder ? "Thunder" : "Rain";
+  expected = want;
+  try {
+    W.dim.setWeather(want, clamp(state.storm + 400, 400, 900000));
+  } catch (e) {
+    console.warn(`Living Seasons: could not set the weather: ${e}`);
+  }
+}
+
+/** The sky changed by itself, somebody slept through a storm, or used /weather: go along with it. */
+export function weatherChanged(to) {
+  if (to === expected) return;
+  const wet = to !== "Clear";
+  if (!wet && now.clock.freezing(66) && state.wet && expected === "Clear") return;
+  setStorm(wet, wet && now.clock.freezing(66) && rnd(5) < 2, to === "Thunder");
+  state.storm = 6000 + rnd(12000);
+}
+
+function weather() {
+  const clock = now.clock, freezing = clock.freezing(66);
+  if (state.blizzard && !freezing) state.blizzard = false;
+  if (state.wet && tick % 100 === 0 && (expected === "Clear") !== freezing) sky(); // the storm outlasted its season
+  if (!world.gameRules.doWeatherCycle) return;
+  const fresh = state.storm <= 0;
+  if (state.wet && state.storm > 200 && Weather.kind(clock) === "drought") state.storm = 200;
+  if (--state.storm > 0) return;
+  const spell = Weather.next(clock, state.wet, fresh, config.blizzards);
+  Object.assign(state, { wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
+  // The wind comes round with the weather.
+  if (!windLocked) windTarget = state.wind + (Math.random() - 0.5) * 120;
+  publish();
+  sky();
+}
+
+function droughtLightning() {
+  if (!config.wildfires || config.droughtLightningPerSummer <= 0 || now.clock.drought() < 0.8) return;
+  // The dry spell lasts roughly 0.4 of a season.
+  const chance = (config.droughtLightningPerSummer * perTick()) / 0.4;
+  for (const p of players()) {
+    if (Math.random() >= chance) continue;
+    const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 28;
+    strike(Math.floor(p.location.x + Math.cos(a) * r), Math.floor(p.location.z + Math.sin(a) * r));
+  }
+}
+
+export function strike(x, z) {
+  const g = col(x, z).g;
+  if (g !== NONE) W.dim.spawnEntity("minecraft:lightning_bolt", { x: x + 0.5, y: g, z: z + 0.5 });
+}
+
+// ---------------------------------------------------------------- the land around the players
+
+export const players = () => world.getAllPlayers().filter((p) => p.isValid && p.dimension.id === "minecraft:overworld");
+/** Extra places to keep going, for tests. */
+export const watch = [];
+
+/** Chunks that have seasons right now, and the total at which each was last up to date. */
+let near = [], behind = [];
+const seen = new Map(), unsaved = new Set();
+const REPLAY = 1.5, LATE = 0.05;
+
+function lastSeen(id) {
+  if (!seen.has(id)) seen.set(id, world.getDynamicProperty("s" + id));
+  return seen.get(id);
+}
+
+function saveSeen(all) {
+  let n = 0;
+  for (const id of unsaved) {
+    unsaved.delete(id);
+    world.setDynamicProperty("s" + id, seen.get(id));
+    if (!all && ++n >= 20) return;
+  }
+}
+
+/** Never visited: act as if the last seasons had happened to it, so land first seen in winter is snowy. */
+function firstTime() {
+  const y = state.year;
+  return state.total - (y >= 2 ? y - 2 : y < 1.2 ? y + 2 : y - 1.2);
+}
+
+function survey() {
+  const at = [...players().map((p) => p.location), ...watch], found = new Map(), r = config.radius;
+  for (const { x, z } of at) {
+    const cx = Math.floor(x) >> 4, cz = Math.floor(z) >> 4;
+    for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+      const id = `${cx + dx},${cz + dz}`, d = Math.hypot(dx, dz);
+      if (d <= r + 0.5 && !(found.get(id)?.d <= d)) found.set(id, { id, x: (cx + dx) << 4, z: (cz + dz) << 4, d });
+    }
+  }
+  near = [];
+  const late = new Map(behind.map((c) => [c.id, c]));
+  behind = [];
+  for (const c of found.values()) {
+    // A chunk can be loaded before it can be read, so look at a column in it too.
+    if (!W.dim.isChunkLoaded({ x: c.x, y: 64, z: c.z }) || W.col(c.x + 8, c.z + 8).g === W.NONE) continue;
+    const old = late.get(c.id);
+    if (old) {
+      old.d = c.d;
+      behind.push(old);
+      continue;
+    }
+    const last = lastSeen(c.id) ?? firstTime();
+    if (state.total - last > LATE) {
+      c.at = Math.max(last, state.total - REPLAY);
+      c.column = 0;
+      c.storm = true;
+      behind.push(c);
+      continue;
+    }
+    if (!seen.get(c.id) || state.total - last > LATE / 5) upToDate(c.id);
+    near.push(c);
+  }
+  behind.sort((a, b) => a.d - b.d);
+}
+
+function upToDate(id) {
+  seen.set(id, state.total);
+  unsaved.add(id);
+}
+
+export const waiting = () => behind.length;
+
+/**
+ * Land that nobody was near relives the time it missed in a few big strides, nearest first. Slower than the usual work
+ * but it only ever happens once per place.
+ */
+const STRIDE = 0.25;
+function catchUp(until) {
+  while (behind.length && Date.now() < until) {
+    const c = behind[0], length = Math.min(STRIDE, state.total - c.at);
+    const then = new Clock(state.year - (state.total - c.at - length * 0.6), now.clock.windX, now.clock.windZ, false), clock = now.clock;
+    now.replay = true;
+    now.longAgo = state.total - c.at > 0.4;
+    now.clock = then;
+    try {
+      const boost = VISITS_PER_SEASON * length;
+      for (let i = 0; i < 16; i++, c.column++) visit(then, c.x + ((c.column * 7) & 15), c.z + (((c.column >> 4) * 5) & 15), boost, boost / 3, true);
+    } finally {
+      now.replay = now.longAgo = false;
+      now.clock = clock;
+    }
+    if (c.column < 256) continue;
+    c.column = 0;
+    c.at += length;
+    if (state.total - c.at > 1e-6) continue;
+    behind.shift();
+    upToDate(c.id);
+    near.push(c);
+  }
+}
+
+function step() {
+  try {
+    advance();
+  } catch (e) {
+    console.warn(`Living Seasons: ${e} ${e.stack}`);
+  }
+}
+
+function advance() {
+  const began = Date.now(), gap = began - state.wall;
+  tick++;
+  state.wall = began;
+  if (gap > AWAY_MS) away(gap);
+  state.year = wrap(state.year + perTick());
+  state.total += perTick();
+  if (!windLocked) {
+    state.wind += clamp(windTarget - state.wind, -0.02, 0.02);
+    if (state.wind < 0 || state.wind >= 360) {
+      const whole = state.wind < 0 ? 360 : -360;
+      state.wind += whole;
+      windTarget += whole;
+    }
+  }
+  weather();
+  publish();
+  if (tick % 20 === 1) {
+    const t = world.getTimeOfDay();
+    now.day = t < 12500 || t > 23500;
+    survey();
+  }
+  if (tick % 100 === 0) save();
+  if (tick % 5 === 0) W.saveSome();
+  if (tick % 40 === 0) saveSeen(false);
+  const until = began + config.msPerTick;
+  Avalanche.tickAll(began + Math.max(config.msPerTick, 20));
+  if (Water.running()) Water.flow(until);
+  if (Leaves.leafWork()) Leaves.swapSome(250);
+  if (state.speed <= 0) return;
+  // Two thirds of the time goes to catching up while there is any to do.
+  if (behind.length) catchUp(began + Math.max(config.msPerTick * 1.6, 12));
+  droughtLightning();
+  live(until + 3);
+}
+
+/** The ordinary course of the season, on random columns near the players. */
+function live(until) {
+  if (!near.length) return;
+  const clock = now.clock;
+  carry += near.length * 256 * VISITS_PER_SEASON * perTick();
+  if (clock.freezing(320)) snowCarry += near.length * Math.max(256 * VISITS_PER_SEASON * perTick(), (256 * WEATHER_VISITS_PER_DAY * state.speed) / 24000) / WEATHER_LUMP;
+  const room = Math.max(4, (until - Date.now()) / cost);
+  const most = Math.floor(snowCarry >= 1 ? room / 2 : room);
+  const began = Date.now();
+  let done = 0;
+  const go = (wanted, season) => {
+    const n = Math.min(most, Math.floor(wanted)), boost = Math.max(1, wanted / Math.max(1, n));
+    for (let i = 0; i < n; i++) {
+      const c = near[rnd(near.length)];
+      visit(clock, c.x + rnd(16), c.z + rnd(16), season ? boost : 0, season ? 0 : boost * WEATHER_LUMP, now.storm);
+      done++;
+      if (Date.now() > until + 6) break;
+    }
+  };
+  if (carry >= 1) {
+    go(carry, true);
+    carry -= Math.floor(carry);
+  }
+  if (snowCarry >= 1) {
+    go(snowCarry, false);
+    snowCarry -= Math.floor(snowCarry);
+  }
+  if (done > 10) cost = clamp(cost * 0.95 + ((Date.now() - began) / done) * 0.05, 0.02, 2);
+}
+
+/** One column's share of the season. boost scales the slow work of the season, weather the snowfall and drifting. */
+export function visit(clock, x, z, boost, weather, storm) {
+  const c = col(x, z), g = c.g;
+  if (g === NONE || g <= -64) return;
+  const climate = W.climate(x, g, z);
+  if (!(climate & 3)) return;
+  const d = Snow.depth(x, g, z), freezing = clock.freezing(g);
+  // Straw never goes under the snow: the rains of fall have greened it by then.
+  if (d === 0 && c.low === DRY && freezing) yellow(clock, x, c.bare, z, c.low);
+  if (freezing || climate & 2) {
+    if (storm && weather > 0) {
+      // Higher ground catches more. Blizzards dump twice as much.
+      const layers = some(0.055 * (1 + clamp((g - 66) / 50, 0, 1.2)) * (clock.blizzard ? 2 : 1) * weather);
+      if (layers > 0 && d < Snow.snowfallCap(c)) Snow.snowfall(x, g, z, layers);
+    }
+    if (d > 0 && weather > 0) {
+      if (W.warm(x, z)) {
+        if (Math.random() < 0.5 * weather) Snow.setDepth(x, g, z, Math.max(0, d - 2));
+      } else if (Math.random() < (clock.blizzard ? 0.35 : storm ? 0.15 : 0.05) * weather) Snow.drift(clock, x, g, z, d);
+    }
+    if (boost <= 0) return;
+    if (freezing) Ice.freeze(x, z, boost, (climate & 4) > 0);
+    if (Water.level(x, c.bare, z) && Math.random() < 0.1 * boost) Water.dry(x, c.bare, z);
+  } else {
+    if (boost <= 0) return;
+    if (d > 0) Water.melt(clock, x, g, z, d, boost);
+    else Snow.restorePlants(x, z);
+    // Snow that fell before the leaves came back lies in full shade under the canopy.
+    if (c.bare < g) {
+      const under = Snow.depth(x, c.bare, z);
+      if (under > 0) Water.melt(clock, x, c.bare, z, under, boost);
+    }
+    if (clock.thaw(g) > 0.1) Ice.thaw(x, z, 0.05 * boost);
+    if (clock.evaporating()) Water.evaporate(x, z, boost);
+  }
+  if (g !== c.bare) Leaves.canopy(clock, x, z, boost);
+  if (clock.leavesRegrow(g)) Leaves.regrow(clock, x, z, boost);
+  if (d > 0) return;
+  const bare = col(x, z).bare, on = typeAt(x, bare, z);
+  if (on === PILE) {
+    const y = clock.local(g);
+    if (y > 2 && y < 3 && Math.random() < 0.1 * boost) Leaves.sweep(clock, x, bare, z);
+    else if (y < 2 && Math.random() < 0.05 * boost) Leaves.rot(x, bare, z);
+  } else if (on === AIR) yellow(clock, x, bare, z, c.low);
+  Regrow.grow(clock, x, z, boost);
+}
+
+/** Bare grass turns to straw in a drought and greens up again after it. */
+function yellow(clock, x, bare, z, low) {
+  if (low !== GRASS && low !== DRY) return;
+  const dry = clock.drought() > noise(x >> 1, 9, z >> 1) * 0.55 + noise(x, 11, z) * 0.35 + 0.05;
+  if (dry === (low === DRY)) return;
+  W.put(x, bare - 1, z, perm(dry ? DRY : GRASS));
+  W.forget(x, z);
+}
+
+export function status(player) {
+  const c = now.clock, { x, y, z } = player.location, bx = Math.floor(x), bz = Math.floor(z);
+  const compass = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
+  const sky = c.blizzard ? "blizzard" : !now.storm ? "clear" : c.freezing(66) ? "snowing" : state.thunder ? "thunderstorm" : "raining";
+  return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (behind.length ? ` ${behind.length} chunks are still catching up.` : "");
+}

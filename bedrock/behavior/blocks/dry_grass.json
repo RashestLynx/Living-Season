@@ -1,0 +1,45 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:dry_grass",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_dry_grass_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ls_dry_grass_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "ls_dirt",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.9,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_shovel')"
+            },
+            "destroy_speed": 0.2
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.6
+      },
+      "minecraft:loot": "loot_tables/blocks/ls_dirt.json",
+      "minecraft:map_color": "#c4b05c"
+    },
+    "permutations": []
+  }
+}

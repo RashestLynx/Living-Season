@@ -1,0 +1,265 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:leaves",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:kind": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "ls:tint": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "oak_leaves",
+          "render_method": "alpha_test",
+          "ambient_occlusion": true,
+          "tint_method": "default_foliage"
+        }
+      },
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:light_dampening": 1,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.35
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.2
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 30,
+        "destroy_chance_modifier": 60
+      },
+      "minecraft:map_color": "#a8501a"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:kind') == 0",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_0.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "oak_leaves",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "tint_method": "default_foliage"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_1.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "big_oak_leaves",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "tint_method": "default_foliage"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_2.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "birch_leaves",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true,
+              "tint_method": "birch_foliage"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_3.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "cherry_leaves",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_4.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "azalea_leaves",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_5.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "azalea_leaves_flowered",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 6",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_6.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 6 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 7",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_7.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 7 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 8",
+        "components": {
+          "minecraft:loot": "loot_tables/blocks/ls_leaves_8.json"
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 8 && q.block_state('ls:tint') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_1",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_2",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_3",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:tint') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_leaves_4",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
