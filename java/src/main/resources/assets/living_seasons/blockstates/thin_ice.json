@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "cracks=0": {
+      "model": "living_seasons:block/thin_ice_0"
+    },
+    "cracks=1": {
+      "model": "living_seasons:block/thin_ice_1"
+    },
+    "cracks=2": {
+      "model": "living_seasons:block/thin_ice_2"
+    },
+    "cracks=3": {
+      "model": "living_seasons:block/thin_ice_3"
+    }
+  }
+}

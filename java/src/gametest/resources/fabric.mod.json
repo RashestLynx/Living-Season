@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "living_seasons_test",
+  "version": "1.0.0",
+  "name": "Living Seasons tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["dev.livingseasons.test.VideoClaimsTest", "dev.livingseasons.test.WarmArmorTest", "dev.livingseasons.test.WeatherTest"],
+    "fabric-client-gametest": ["dev.livingseasons.test.ScreenshotTest"]
+  },
+  "depends": { "living_seasons": "*" }
+}

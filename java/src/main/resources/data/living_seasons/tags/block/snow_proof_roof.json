@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:iron_block",
+    "minecraft:gold_block",
+    "minecraft:diamond_block",
+    "minecraft:netherite_block",
+    "minecraft:reinforced_deepslate",
+    "minecraft:end_stone_bricks"
+  ]
+}

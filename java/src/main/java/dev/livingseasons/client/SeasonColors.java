@@ -1,0 +1,121 @@
+package dev.livingseasons.client;
+
+import dev.livingseasons.block.ModBlocks;
+import dev.livingseasons.core.SeasonClock;
+import dev.livingseasons.world.Seasonal;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+/** Colours of leaves and grass by time of year and height, and re-meshing chunks as they change. */
+public class SeasonColors {
+	private static final int RUST = 0xA8381A, ORANGE = 0xC4661C, GOLD = 0xB98E22, OLIVE = 0x85802A;
+	private static final int GRASS_FALL = 0x948A3C, GRASS_DRY = 0xBFA043, GRASS_WINTER = 0x848238;
+
+	private static final Long2IntOpenHashMap SEEN = new Long2IntOpenHashMap();
+	private static ClientLevel seenLevel;
+	private static int cursor;
+
+	public static void register() {
+		ColorProviderRegistry.BLOCK.register((s, view, pos, tint) -> leaves(view, pos, view == null || pos == null ? 0xFF48B518 : BiomeColors.getAverageFoliageColor(view, pos), false),
+			Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES);
+		ColorProviderRegistry.BLOCK.register((s, view, pos, tint) -> leaves(view, pos, 0xFF80A755, true), Blocks.BIRCH_LEAVES);
+		ColorProviderRegistry.BLOCK.register((s, view, pos, tint) -> pos == null ? ORANGE | 0xFF000000 : foliage(pos, false), ModBlocks.LEAF_PILE);
+		ColorProviderRegistry.BLOCK.register(SeasonColors::grass, Blocks.GRASS_BLOCK, Blocks.SHORT_GRASS, Blocks.FERN, Blocks.BUSH, Blocks.TALL_GRASS, Blocks.LARGE_FERN,
+			ModBlocks.SNOWY_GRASS, ModBlocks.FLOODWATER);
+	}
+
+	private static boolean seasonal(BlockPos pos) {
+		Level level = Minecraft.getInstance().level;
+		return level != null && level.dimension() == Level.OVERWORLD && Seasonal.is(level.getBiome(pos).value());
+	}
+
+	/** Whole patches share a colour, with the odd block that disagrees. */
+	private static int foliage(BlockPos pos, boolean birch) {
+		double patch = SeasonClock.noise(pos.getX() >> 2, 0, pos.getZ() >> 2) * 0.65 + SeasonClock.noise(pos.getX(), pos.getY(), pos.getZ()) * 0.35;
+		int c = birch ? (patch < 0.55 ? GOLD : patch < 0.8 ? OLIVE : ORANGE) : patch < 0.38 ? RUST : patch < 0.6 ? ORANGE : patch < 0.78 ? GOLD : OLIVE;
+		return ARGB.opaque(c);
+	}
+
+	private static int leaves(BlockAndTintGetter view, BlockPos pos, int green, boolean birch) {
+		green = ARGB.opaque(green);
+		if (view == null || pos == null) return green;
+		double turn = SeasonClock.current.leafTurn(pos.getY());
+		if (turn <= 0 || !seasonal(pos)) return green;
+		// Block by block, not a smooth fade.
+		double onset = SeasonClock.noise(pos.getX(), pos.getY(), pos.getZ()) * 0.7;
+		double amount = Math.clamp((turn - onset) / 0.3, 0, 1);
+		return amount <= 0 ? green : ARGB.srgbLerp((float) amount, green, foliage(pos, birch));
+	}
+
+	private static int grass(BlockState s, BlockAndTintGetter view, BlockPos pos, int tint) {
+		if (view == null || pos == null) return GrassColor.getDefaultColor();
+		if (s.hasProperty(DoublePlantBlock.HALF) && s.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
+		int green = ARGB.opaque(BiomeColors.getAverageGrassColor(view, pos));
+		SeasonClock clock = SeasonClock.current;
+		double turn = clock.leafTurn(pos.getY()), dry = clock.drought();
+		if (turn <= 0 && dry <= 0 || !seasonal(pos)) return green;
+		int c = green;
+		if (turn > 0) {
+			double l = clock.localYear(pos.getY());
+			int target = l > 2.8 || l < 1 ? GRASS_WINTER : GRASS_FALL;
+			c = ARGB.srgbLerp((float) turn, c, ARGB.opaque(target));
+		}
+		if (dry > 0) {
+			// Yellowing spreads in patches.
+			double patch = SeasonClock.noise(pos.getX() >> 3, 1, pos.getZ() >> 3) * 0.35 + SeasonClock.noise(pos.getX(), 2, pos.getZ()) * 0.15;
+			c = ARGB.srgbLerp((float) Math.clamp((dry - patch) / 0.5, 0, 1), c, ARGB.opaque(GRASS_DRY));
+		}
+		return c;
+	}
+
+	/** A number that changes whenever the colours at this height have visibly moved on. */
+	private static int phase(SeasonClock clock, int y) {
+		return (int) (clock.leafTurn(y) * 14) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0);
+	}
+
+	public static void refresh(Minecraft mc, ClientLevel level) {
+		if (level != seenLevel) {
+			seenLevel = level;
+			SEEN.clear();
+			cursor = 0;
+		}
+		if (level.dimension() != Level.OVERWORLD || mc.player == null) return;
+		SeasonClock clock = SeasonClock.current;
+		int radius = mc.options.getEffectiveRenderDistance(), side = radius * 2 + 1;
+		int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
+		int budget = 24;
+		// Walk the loaded area a slice at a time, re-meshing only sections whose colours changed.
+		for (int n = 0; n < Math.max(16, side * side / 20) && budget > 0; n++) {
+			cursor = (cursor + 1) % (side * side);
+			int x = cx - radius + cursor % side, z = cz - radius + cursor / side;
+			LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+			if (chunk == null) continue;
+			for (int i = 0; i < chunk.getSectionsCount(); i++) {
+				if (chunk.getSection(i).hasOnlyAir()) continue;
+				int sy = chunk.getSectionYFromSectionIndex(i);
+				if (sy < 2) continue;
+				int phase = phase(clock, sy * 16 + 8) + 1;
+				if (SEEN.put(SectionPos.asLong(x, sy, z), phase) != phase) {
+					mc.levelRenderer.setSectionDirty(x, sy, z);
+					budget--;
+				}
+			}
+		}
+		if (SEEN.size() > 60000) SEEN.clear();
+	}
+}

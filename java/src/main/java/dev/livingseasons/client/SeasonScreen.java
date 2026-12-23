@@ -1,0 +1,115 @@
+package dev.livingseasons.client;
+
+import dev.livingseasons.SeasonConfig;
+import dev.livingseasons.world.SeasonEngine;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.Consumer;
+
+/** Settings, reached from the pause menu. Everything applies at once and is saved to config/living_seasons.json. */
+public class SeasonScreen extends Screen {
+	/** Minecraft days per year the slider stops at. */
+	private static final double[] YEARS = {12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280};
+	private final Screen parent;
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+
+	public SeasonScreen(Screen parent) {
+		super(Component.translatable("living_seasons.settings"));
+		this.parent = parent;
+	}
+
+	/** Runs a change on the world's own thread, then saves it. */
+	private void change(Consumer<SeasonConfig> edit) {
+		var server = minecraft.getSingleplayerServer();
+		if (server != null) server.execute(() -> SeasonEngine.configure(edit));
+	}
+
+	@Override
+	protected void init() {
+		SeasonConfig config = SeasonConfig.INSTANCE;
+		layout.addTitleHeader(title, font);
+		GridLayout grid = layout.addToContents(new GridLayout());
+		grid.defaultCellSetting().padding(4, 4, 4, 0).alignHorizontallyCenter();
+		var rows = grid.createRowHelper(2);
+		rows.addChild(new StringWidget(Component.translatable("living_seasons.today", SeasonEngine.today()), font), 2);
+		rows.addChild(new LengthSlider(config.daysPerYear), 2);
+		rows.addChild(toggle("away", config.timePassesWhileAway, 308, (c, on) -> c.timePassesWhileAway = on), 2);
+		rows.addChild(toggle("leaves", config.leavesFall, 150, (c, on) -> c.leavesFall = on));
+		rows.addChild(toggle("roofs", config.roofsCollapse, 150, (c, on) -> c.roofsCollapse = on));
+		rows.addChild(toggle("avalanches", config.avalanches, 150, (c, on) -> c.avalanches = on));
+		rows.addChild(toggle("blizzards", config.blizzards, 150, (c, on) -> c.blizzards = on));
+		rows.addChild(toggle("floods", config.floods, 150, (c, on) -> c.floods = on));
+		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
+		layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).width(200).build());
+		layout.visitWidgets(this::addRenderableWidget);
+		repositionElements();
+	}
+
+	private interface Setter {
+		void set(SeasonConfig config, boolean on);
+	}
+
+	private CycleButton<Boolean> toggle(String key, boolean on, int width, Setter setter) {
+		return CycleButton.onOffBuilder(on)
+			.withTooltip(v -> Tooltip.create(Component.translatable("living_seasons.settings." + key + ".tip")))
+			.create(0, 0, width, 20, Component.translatable("living_seasons.settings." + key), (button, value) -> change(c -> setter.set(c, value)));
+	}
+
+	@Override
+	protected void repositionElements() {
+		layout.arrangeElements();
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.setScreen(parent);
+	}
+
+	/** "30 h 25 min", "3 days". */
+	static String real(double minutes) {
+		if (minutes < 60) return Math.round(minutes) + " min";
+		if (minutes < 48 * 60) {
+			long m = Math.round(minutes);
+			return m / 60 + " h" + (m % 60 == 0 ? "" : " " + m % 60 + " min");
+		}
+		double days = minutes / 1440;
+		return days < 10 && Math.abs(days - Math.rint(days)) > 0.05 ? "%.1f days".formatted(days) : Math.round(days) + " days";
+	}
+
+	private class LengthSlider extends AbstractSliderButton {
+		private double days;
+
+		LengthSlider(double days) {
+			super(0, 0, 308, 20, Component.empty(), 0);
+			this.days = days;
+			int near = 0;
+			for (int i = 0; i < YEARS.length; i++) if (Math.abs(YEARS[i] - days) < Math.abs(YEARS[near] - days)) near = i;
+			value = near / (YEARS.length - 1.0);
+			setTooltip(Tooltip.create(Component.translatable("living_seasons.settings.length.tip")));
+			updateMessage();
+		}
+
+		@Override
+		protected void updateMessage() {
+			setMessage(Component.translatable("living_seasons.settings.length", real(days / 4 * 20), Math.round(days / 4)));
+		}
+
+		@Override
+		protected void applyValue() {
+			int i = (int) Math.round(value * (YEARS.length - 1));
+			value = i / (YEARS.length - 1.0);
+			if (days == YEARS[i]) return;
+			days = YEARS[i];
+			change(c -> c.daysPerYear = YEARS[i]);
+		}
+	}
+}

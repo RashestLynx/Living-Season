@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "warm_helmet",
+  "key": {
+    "X": "minecraft:netherite_ingot",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "XXX",
+    "XWX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_seasons:warm_netherite_helmet"
+  }
+}

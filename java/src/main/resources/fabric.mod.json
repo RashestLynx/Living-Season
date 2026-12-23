@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "living_seasons",
+  "version": "${version}",
+  "name": "Living Seasons",
+  "description": "Seasons that change the world, not just its colours: fall rolls down the mountain, snow stacks, slides and avalanches, meltwater floods, drought burns.",
+  "authors": [
+    "Living Seasons contributors"
+  ],
+  "license": "MIT",
+  "icon": "assets/living_seasons/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.livingseasons.LivingSeasons"
+    ],
+    "client": [
+      "dev.livingseasons.client.LivingSeasonsClient"
+    ]
+  },
+  "mixins": [
+    "living_seasons.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

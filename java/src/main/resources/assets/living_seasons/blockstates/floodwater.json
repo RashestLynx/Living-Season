@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "grass=true": {
+      "model": "minecraft:block/short_grass"
+    },
+    "grass=false": {
+      "model": "minecraft:block/water"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+package dev.livingseasons;
+
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** config/living_seasons.json */
+public class SeasonConfig {
+	/** Minecraft days in a year. A Minecraft day is 20 real minutes, so 365 is about 5 real days. 26280 follows the real-life calendar. */
+	public double daysPerYear = 365;
+	/** Keep the calendar moving on the real clock while nobody is playing. */
+	public boolean timePassesWhileAway = true;
+	/** Where a brand new world starts: 0 spring, 1 summer, 2 fall, 3 winter. 1.9 = the last days of summer. */
+	public double startYear = 1.9;
+	public boolean leavesFall = true;
+	public boolean roofsCollapse = true;
+	public boolean avalanches = true;
+	public boolean blizzards = true;
+	public boolean floods = true;
+	public boolean wildfires = true;
+	/** Average number of dry-lightning strikes near each player during a summer drought. 0 disables them. */
+	public double droughtLightningPerSummer = 1.5;
+	/** Fraction of melted layers that runs off as water instead of soaking into the ground. */
+	public double meltwaterRunoff = 0.3;
+
+	public static SeasonConfig INSTANCE = new SeasonConfig();
+
+	public void save() {
+		try {
+			Files.writeString(FabricLoader.getInstance().getConfigDir().resolve("living_seasons.json"), new GsonBuilder().setPrettyPrinting().create().toJson(this));
+		} catch (Exception e) {
+			LivingSeasons.LOG.warn("Could not save settings", e);
+		}
+	}
+
+	public static void load() {
+		Path file = FabricLoader.getInstance().getConfigDir().resolve("living_seasons.json");
+		var gson = new GsonBuilder().setPrettyPrinting().create();
+		try {
+			if (Files.exists(file)) {
+				SeasonConfig read = gson.fromJson(Files.readString(file), SeasonConfig.class);
+				if (read != null) INSTANCE = read;
+			}
+			if (!(INSTANCE.daysPerYear >= 1)) INSTANCE.daysPerYear = 1;
+			Files.writeString(file, gson.toJson(INSTANCE));
+		} catch (Exception e) {
+			LivingSeasons.LOG.warn("Could not read {}, using defaults", file, e);
+			INSTANCE = new SeasonConfig();
+		}
+	}
+}

@@ -1,0 +1,57 @@
+package dev.livingseasons.client;
+
+import dev.livingseasons.LivingSeasons;
+import dev.livingseasons.block.ModBlocks;
+import dev.livingseasons.core.SeasonClock;
+import dev.livingseasons.net.SeasonPayload;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+
+public class LivingSeasonsClient implements ClientModInitializer {
+	@Override
+	public void onInitializeClient() {
+		BlockRenderLayerMap.putBlock(ModBlocks.SNOWY_GRASS, ChunkSectionLayer.CUTOUT);
+		BlockRenderLayerMap.putBlock(ModBlocks.FLOODWATER, ChunkSectionLayer.CUTOUT);
+		BlockRenderLayerMap.putBlock(ModBlocks.WILDFIRE, ChunkSectionLayer.CUTOUT);
+		BlockRenderLayerMap.putBlock(ModBlocks.THIN_ICE, ChunkSectionLayer.TRANSLUCENT);
+		SeasonColors.register();
+		WarmthBar.register();
+
+		var particles = ParticleFactoryRegistry.getInstance();
+		particles.register(LivingSeasons.DRIFTING_LEAF, SeasonParticles.Leaf::provider);
+		particles.register(LivingSeasons.SNOW_STREAK, SeasonParticles.Streak::provider);
+		particles.register(LivingSeasons.WIND_LINE, SeasonParticles.WindLine::provider);
+		particles.register(LivingSeasons.SNOW_POWDER, SeasonParticles.Powder::provider);
+
+		ClientPlayNetworking.registerGlobalReceiver(SeasonPayload.TYPE, (payload, context) -> {
+			// In singleplayer the server thread already keeps the shared clock up to date.
+			if (!Minecraft.getInstance().hasSingleplayerServer()) SeasonClock.current = payload.clock();
+		});
+		// A "Seasons" button under the pause menu. On someone else's server the settings are theirs, so it stays hidden.
+		ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+			if (!(screen instanceof PauseScreen pause) || !pause.showsPauseMenu() || !mc.hasSingleplayerServer()) return;
+			var buttons = Screens.getButtons(screen);
+			int bottom = buttons.stream().filter(b -> b instanceof Button).mapToInt(b -> b.getY() + b.getHeight()).max().orElse(height / 2);
+			buttons.add(Button.builder(Component.translatable("living_seasons.settings.button"), b -> mc.setScreen(new SeasonScreen(screen)))
+				.bounds(width / 2 - 102, Math.min(bottom + 4, height - 20), 204, 20).build());
+		});
+		ClientTickEvents.END_WORLD_TICK.register(level -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.isPaused()) return;
+			if (!mc.hasSingleplayerServer()) SeasonClock.current = SeasonClock.current.advance(1);
+			SeasonColors.refresh(mc, level);
+			Ambience.tick(mc, level);
+			WindSound.keepPlaying(mc, level);
+		});
+	}
+}

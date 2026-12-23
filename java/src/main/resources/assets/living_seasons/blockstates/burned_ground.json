@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "living_seasons:block/burned_ground",
+        "y": 0
+      },
+      {
+        "model": "living_seasons:block/burned_ground",
+        "y": 90
+      },
+      {
+        "model": "living_seasons:block/burned_ground",
+        "y": 180
+      },
+      {
+        "model": "living_seasons:block/burned_ground",
+        "y": 270
+      }
+    ]
+  }
+}

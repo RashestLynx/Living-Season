@@ -1,2 +1,153 @@
-# Living-Season
-Minecraft mod
+# Living Seasons
+
+A Minecraft mod where the seasons change the world, not just its colors. Fall rolls down the mountain, snow piles up,
+slides and breaks roofs, spring floods the valley, and summer drought catches fire.
+
+![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
+
+**For Minecraft Java Edition 1.21.11 with Fabric.** A Bedrock version is being made and is not ready yet.
+
+## [⬇ Download the mod](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)
+
+## Install
+
+1. Run the Fabric installer from [fabricmc.net/use](https://fabricmc.net/use/) and pick Minecraft **1.21.11**.
+2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for **1.21.11**. It is a helper mod this one needs.
+3. Put both the Fabric API jar and the Living Seasons jar in your `mods` folder.
+   On Windows, press Win+R and type `%appdata%\.minecraft\mods`. If the folder is not there, make it.
+4. Start Minecraft with the **Fabric 1.21.11** profile.
+
+Back up any world you care about first: this mod breaks roofs, floods fields and burns forests. Spruce trees are added
+only to land nobody has explored yet, so a new world shows the mod at its best.
+
+On a server, both the server and every player need the mod.
+
+## What happens in a year
+
+**Fall** starts at the top of the mountain and rolls down. Leaves turn, drop, ride the wind and pile up behind walls,
+deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and azalea end up bare. Spruce stays green.
+
+**Winter** snow keeps stacking past one layer.
+- Too steep a pile slides, and wind strips one side of a wall bare while it buries the other.
+- Flat roofs break under eight layers. Steep roofs dump their snow at your front door.
+- A line of torches keeps a path open.
+- Lakes freeze from the shore. Thin ice holds you if you walk and cracks if you sprint. Later it is thick enough to build on.
+- A loaded slope without trees is an avalanche waiting for one snowball.
+
+**Spring** sun melts the open ground first, and shadows keep their snow for weeks longer. The meltwater runs downhill,
+fills hollows and floods farms. Leaves grow back where they were.
+
+**Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that runs with the wind and
+stops at water. Burned ground grows trees fastest.
+
+## Weather and wind
+
+Every spell of weather is random, rolled from what suits the season.
+
+| Season | Weather |
+|---|---|
+| Spring | Showers, wet about a quarter of the time |
+| Early summer | Mostly sunny, short storms, more than half with thunder |
+| Summer drought | No rain. Dry lightning can start wildfires |
+| Fall | Wet about 40% of the time, and the windiest season |
+| Winter | Snowstorms, two in five of them blizzards |
+
+Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
+
+## Staying warm
+
+A blizzard hurts at once if you have nothing warm on. Warm armor or a torch in either hand gives you ten flames above the
+hunger bar that burn down first. When they are gone you lose half a heart a second.
+
+![Ten flames above the hunger bar during a blizzard](docs/warmth-meter.jpg)
+
+| Wearing | Lasts |
+|---|---|
+| Nothing warm (plain metal armor does not help) | 0 |
+| Torch only | 40 seconds |
+| 1 / 2 / 3 warm pieces | 39 / 55 / 92 seconds |
+| Full warm set | 5 minutes |
+| Full warm set and a torch | for good |
+
+Inside any building you take no damage and warm up again in 15 seconds. Beside a campfire, fire, lava or lit furnace it
+takes 5. A torch in your hand also lights the way.
+
+### Warm armor
+
+![Warm armor in leather, copper, iron, gold and diamond](docs/warm-armor.jpg)
+
+Made from leather, copper, iron, gold, diamond or netherite (`X`) and any wool (`W`). It protects like the plain armor of
+that material. Warm diamond pieces can also be upgraded to netherite at a smithing table.
+
+```
+Helmet   Chestplate   Leggings   Boots
+X X X    X W X        X X X      W . W
+X W X    X X X        X W X      X . X
+. . .    X X X        X W X      X . X
+```
+
+## How to keep your roof
+
+- Build it sloped, out of stairs. It sheds snow at four layers.
+- Hold a flat roof up with pillars or inner walls.
+- Put torches or lanterns on it, or shovel it off before it is eight layers deep.
+- Use iron, gold, diamond, netherite or obsidian blocks, which never break.
+- Or turn **Roofs break** off in the settings.
+
+Roofs never break while you are away from the game.
+
+## Time
+
+One Minecraft day is 20 real minutes. A year has 12 months and 365 days.
+
+| Minecraft | Real time |
+|---|---|
+| 1 month | about 10 hours |
+| 1 season | about 30 hours 25 minutes |
+| 1 year | about 5 days 2 hours |
+
+The calendar follows the real clock while you are away or paused, so a real week is about one year and four and a half
+months. When you come back the land around you catches up, nearest first. New worlds start in late August.
+
+## Settings
+
+Press Esc, then **Seasons...**. Changes apply at once: how long a season lasts, whether time passes while you are away,
+and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires.
+
+![The settings screen](docs/settings.jpg)
+
+The same settings are in `config/living_seasons.json`. On a server, use the commands below or that file.
+
+## Commands
+
+Everything except `/seasons` needs cheats or operator rights.
+
+| Command | What it does |
+|---|---|
+| `/seasons` | Date, wind and snow depth where you stand |
+| `/seasons set <spring\|summer\|fall\|winter> [percent]` | Jump ahead to a season |
+| `/seasons skip <days>` | Move ahead this many Minecraft days |
+| `/seasons yearlength <days>` | Minecraft days in a year |
+| `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
+| `/seasons weather <clear\|storm\|blizzard>` | Change the weather |
+| `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
+| `/seasons avalanche` | Set off the slope you stand on |
+| `/seasons lightning` | Lightning ahead of you |
+
+`/gamerule advance_weather false` stops the weather from changing by itself.
+
+## Build it yourself
+
+The source is in [`java`](java). You need Java 21.
+
+```
+cd java
+./gradlew build
+```
+
+The mod ends up in `java/build/libs`.
+
+## Thanks
+
+Inspired by the video "I added seasons to Minecraft" by @offthescaler. This is an unofficial fan mod, not made or approved
+by Mojang or Microsoft.

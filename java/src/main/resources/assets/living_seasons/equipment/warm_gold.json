@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "minecraft:gold"
+      },
+      {
+        "texture": "living_seasons:wool_trim"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "minecraft:gold"
+      },
+      {
+        "texture": "living_seasons:wool_trim"
+      }
+    ]
+  }
+}

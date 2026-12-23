@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "warm_leggings",
+  "key": {
+    "X": "minecraft:copper_ingot",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "XXX",
+    "XWX",
+    "XWX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_seasons:warm_copper_leggings"
+  }
+}

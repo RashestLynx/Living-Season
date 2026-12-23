@@ -1,0 +1,121 @@
+package dev.livingseasons.core;
+
+/**
+ * Immutable picture of "what time of year is it", shared by both sides.
+ *
+ * year runs 0..4: 0 = spring, 1 = summer, 2 = fall, 3 = winter.
+ * Everything that depends on altitude goes through {@link #localYear}: higher blocks are
+ * colder, so fall reaches them first and spring reaches them last.
+ */
+public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
+	public static final double SPRING = 0, SUMMER = 1, FALL = 2, WINTER = 3;
+	private static final double COLDEST = 3.5, WARMEST = 1.5;
+	/** How far (in seasons) the highest peaks run ahead of the valley. */
+	private static final double MAX_SHIFT = 0.5;
+
+	/** Latest known clock. Written by the server thread, or by the client when on a remote server. */
+	public static volatile SeasonClock current = new SeasonClock(1.6, 0, 1, 0, false);
+
+	public static double wrap(double y) {
+		y %= 4;
+		return y < 0 ? y + 4 : y;
+	}
+
+	private static final String[] MONTHS = {"March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February"};
+	private static final int[] DAYS = {31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28};
+
+	/** Calendar date, with spring starting on 1 March. */
+	public String date() {
+		int day = Math.min(364, (int) (wrap(year) / 4 * 365)), m = 0;
+		while (day >= DAYS[m]) day -= DAYS[m++];
+		return (day + 1) + " " + MONTHS[m];
+	}
+
+	public Season season() {
+		return Season.values()[(int) wrap(year)];
+	}
+
+	/** The time of year as felt at height y. */
+	public double localYear(double y) {
+		double shift = Math.clamp((y - 66) / 110.0, 0, 1) * MAX_SHIFT;
+		double yr = wrap(year);
+		if (yr >= WARMEST && yr <= COLDEST) return Math.min(yr + shift, COLDEST);
+		double sinceCold = wrap(yr - COLDEST);
+		return wrap(COLDEST + Math.max(0, sinceCold - shift));
+	}
+
+	private static double ramp(double x, double from, double to) {
+		return Math.clamp((x - from) / (to - from), 0, 1);
+	}
+
+	/** 0 = green, 1 = fully turned. */
+	public double leafTurn(double y) {
+		double l = localYear(y);
+		if (l < 0.5) return 1 - ramp(l, 0.05, 0.45);
+		return ramp(l, 2.0, 2.5);
+	}
+
+	/** Chance weight for a deciduous leaf to let go. */
+	public double leafDrop(double y) {
+		double l = localYear(y);
+		return l > 2.45 ? ramp(l, 2.45, 3.05) : 0;
+	}
+
+	public boolean leavesRegrow(double y) {
+		double l = localYear(y);
+		return l > 0.2 && l < 2.0;
+	}
+
+	/** Precipitation falls as snow and water freezes. */
+	public boolean freezing(double y) {
+		double l = localYear(y);
+		return l >= 2.88 || l < 0.02;
+	}
+
+	/** 0 = no thaw, rising to 1 as the spring sun climbs. */
+	public double thaw(double y) {
+		if (freezing(y)) return 0;
+		double l = localYear(y);
+		return l < 2 ? ramp(l, 0.0, 0.45) : 0.15;
+	}
+
+	/** Shaded snow only gives way once spring is nearly over. */
+	public boolean shadeThaws(double y) {
+		double l = localYear(y);
+		return l > 0.75 && l < 2.4;
+	}
+
+	/** Nothing grows in winter. */
+	public boolean dormant(double y) {
+		double l = localYear(y);
+		return l >= 2.88 || l < 0.12;
+	}
+
+	/** 0..1 how yellow and flammable the grass is. */
+	public double drought() {
+		double yr = wrap(year);
+		return yr > 1 && yr < 2.2 ? ramp(yr, 1.35, 1.65) * (1 - ramp(yr, 1.95, 2.15)) : 0;
+	}
+
+	public boolean evaporating() {
+		double yr = wrap(year);
+		return yr >= 1.0 && yr < 2.3;
+	}
+
+	/** Elevation of the noon sun in radians: low in winter, high in summer. The sun leans south. */
+	public double noonSun() {
+		return Math.toRadians(52 - 24 * Math.cos((wrap(year) - WARMEST) * Math.PI / 2 + Math.PI));
+	}
+
+	public SeasonClock advance(double ticks) {
+		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard);
+	}
+
+	/** Cheap deterministic noise, used so colours and drops look patchy rather than uniform. */
+	public static double noise(int x, int y, int z) {
+		long h = x * 3129871L ^ z * 116129781L ^ y * 42317861L;
+		h = h * h * 42317861L + h * 11L;
+		h ^= h >>> 31;
+		return ((h >> 16) & 0xFFFF) / 65536.0;
+	}
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "#minecraft:netherite_tool_materials",
+  "base": "living_seasons:warm_diamond_boots",
+  "result": {
+    "id": "living_seasons:warm_netherite_boots"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

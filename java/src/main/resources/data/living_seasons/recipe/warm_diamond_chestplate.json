@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "warm_chestplate",
+  "key": {
+    "X": "minecraft:diamond",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "XWX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_seasons:warm_diamond_chestplate"
+  }
+}

@@ -1,0 +1,371 @@
+package dev.livingseasons.world;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.livingseasons.LivingSeasons;
+import dev.livingseasons.SeasonConfig;
+import dev.livingseasons.block.ModBlocks;
+import dev.livingseasons.core.Season;
+import dev.livingseasons.core.SeasonClock;
+import dev.livingseasons.core.Weather;
+import dev.livingseasons.net.SeasonPayload;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Drives everything. Work is done one random column at a time, scaled so a season always gets the same amount of it. */
+public class SeasonEngine {
+	static final int VISITS_PER_SEASON = 650;
+	private static final int MAX_VISITS = 8;
+	/** Storms work at the same pace however long the year is: about five layers per stormy Minecraft day. */
+	private static final double WEATHER_VISITS_PER_DAY = 93;
+	/** A gap in real time this long means nobody was playing: paused, asleep, or an empty server. */
+	private static final long AWAY_MS = 60_000;
+
+	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall) {
+		static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.DOUBLE.fieldOf("year").forGetter(Save::year),
+			Codec.DOUBLE.fieldOf("speed").forGetter(Save::speed),
+			Codec.DOUBLE.fieldOf("wind").forGetter(Save::wind),
+			Codec.INT.fieldOf("storm").forGetter(Save::storm),
+			Codec.BOOL.fieldOf("blizzard").forGetter(Save::blizzard),
+			Codec.DOUBLE.optionalFieldOf("total", 0.0).forGetter(Save::total),
+			Codec.LONG.optionalFieldOf("wall", 0L).forGetter(Save::wall)).apply(i, Save::new));
+	}
+
+	private static final AttachmentType<Save> SAVE = AttachmentRegistry.createPersistent(LivingSeasons.id("clock"), Save.CODEC);
+
+	private record Later(long at, Runnable run) {
+	}
+
+	private static final List<Later> LATER = new ArrayList<>();
+	private static ServerLevel overworld;
+	private static double year, speed = 1, wind, windTarget;
+	/** Ticks until the weather next changes. 0 after a jump in time: roll afresh. */
+	private static int stormTimer;
+	private static boolean blizzard, windLocked;
+	private static long now;
+	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
+	private static double total;
+	/** Real time of the last tick. */
+	private static long wall;
+	private static String note;
+	private static long noteUntil;
+
+	/** Loads this class before any world does: saved data of a type nobody has registered yet is thrown away. */
+	public static void init() {
+	}
+
+	public static void start(MinecraftServer server) {
+		overworld = server.overworld();
+		Save s = overworld.getAttached(SAVE);
+		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0);
+		year = SeasonClock.wrap(s.year);
+		speed = s.speed;
+		wind = windTarget = s.wind;
+		stormTimer = s.storm;
+		blizzard = s.blizzard;
+		total = s.total;
+		now = 0;
+		note = null;
+		long gone = System.currentTimeMillis() - s.wall;
+		wall = System.currentTimeMillis();
+		publish();
+		if (s.wall > 0) away(gone);
+	}
+
+	public static void stop() {
+		overworld = null;
+		LATER.clear();
+		Avalanche.clear();
+		Meltwater.clear();
+		SnowPhysics.clear();
+		CatchUp.clear();
+	}
+
+	public static void later(int ticks, Runnable run) {
+		LATER.add(new Later(now + ticks, run));
+	}
+
+	private static double perTick() {
+		return speed / (SeasonConfig.INSTANCE.daysPerYear * 24000) * 4;
+	}
+
+	private static void publish() {
+		double a = Math.toRadians(wind);
+		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard);
+		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall));
+	}
+
+	private static void sync() {
+		publish();
+		SeasonPayload payload = SeasonPayload.of(SeasonClock.current);
+		for (ServerPlayer p : overworld.getServer().getPlayerList().getPlayers()) ServerPlayNetworking.send(p, payload);
+	}
+
+	// ---------------------------------------------------------------- controls used by the command
+
+	/** Jumps ahead to the next time it is this time of year. */
+	public static void setYear(double y) {
+		total += SeasonClock.wrap(y - year);
+		year = SeasonClock.wrap(y);
+		stormTimer = 0;
+		if (!SeasonClock.current.freezing(64)) blizzard = false;
+		sync();
+	}
+
+	/** Moves the calendar on by this many Minecraft ticks at once. Chunks catch up as they are seen. */
+	public static void skip(double ticks) {
+		year = SeasonClock.wrap(year + ticks * perTick());
+		total += ticks * perTick();
+		stormTimer = 0;
+		blizzard = false;
+		// Whole days only, so the sun is where you left it.
+		if (overworld.getGameRules().get(GameRules.ADVANCE_TIME)) overworld.setDayTime(overworld.getDayTime() + (long) (ticks / 24000) * 24000);
+		sync();
+	}
+
+	private static void away(long ms) {
+		if (!SeasonConfig.INSTANCE.timePassesWhileAway || ms <= 0 || speed <= 0) return;
+		double ticks = ms / 50.0;
+		skip(ticks);
+		LivingSeasons.LOG.info("Nobody played for {} s: the calendar moved on {} Minecraft days to {}", ms / 1000, "%.1f".formatted(ticks / 24000), today());
+		long days = (long) (ticks * speed / 24000);
+		if (days < 1) return;
+		note = "While you were away " + (days == 1 ? "1 day" : days + " days") + " went by. It is now " + today() + ".";
+		noteUntil = now + 200;
+		for (ServerPlayer p : overworld.getServer().getPlayerList().getPlayers()) greet(p);
+	}
+
+	public static void greet(ServerPlayer p) {
+		if (note != null && now <= noteUntil) p.sendSystemMessage(net.minecraft.network.chat.Component.literal(note));
+	}
+
+	public static String today() {
+		return SeasonClock.current.date() + ", " + SeasonClock.current.season().display();
+	}
+
+	static double total() {
+		return total;
+	}
+
+	/** Changes settings while the game runs. The date stays put; only the pace from here on changes. */
+	public static void configure(java.util.function.Consumer<SeasonConfig> edit) {
+		edit.accept(SeasonConfig.INSTANCE);
+		SeasonConfig.INSTANCE.save();
+		if (overworld == null) return;
+		if (!SeasonConfig.INSTANCE.blizzards) blizzard = false;
+		sync();
+	}
+
+	public static void setSpeed(double s) {
+		speed = s;
+		sync();
+	}
+
+	public static void setWind(double degrees) {
+		wind = ((degrees % 360) + 360) % 360;
+		windLocked = true;
+		sync();
+	}
+
+	public static void setStorm(ServerLevel level, boolean snow, boolean asBlizzard) {
+		blizzard = asBlizzard;
+		stormTimer = 12000;
+		level.setWeatherParameters(snow ? 0 : 12000, snow ? 12000 : 0, snow, false);
+		sync();
+	}
+
+	// ---------------------------------------------------------------- ticking
+
+	public static void tick(ServerLevel level) {
+		if (overworld != level) return;
+		now++;
+		long real = System.currentTimeMillis();
+		long gap = real - wall;
+		wall = real;
+		if (gap > AWAY_MS) away(gap);
+		if (!LATER.isEmpty()) {
+			List<Later> due = LATER.stream().filter(l -> l.at <= now).toList();
+			LATER.removeAll(due);
+			due.forEach(l -> l.run.run());
+		}
+		year = SeasonClock.wrap(year + perTick());
+		total += perTick();
+		if (!windLocked) {
+			double turn = Math.clamp(windTarget - wind, -0.02, 0.02);
+			wind += turn;
+			if (wind < 0 || wind >= 360) {
+				double whole = wind < 0 ? 360 : -360;
+				wind += whole;
+				windTarget += whole;
+			}
+		}
+		weather(level);
+		publish();
+		if (now % 20 == 0) sync();
+		Avalanche.tickAll();
+		Meltwater.tick(level);
+		CatchUp.tick(level);
+		for (ServerPlayer p : level.players()) dev.livingseasons.item.Warmth.tick(level, p);
+		droughtLightning(level);
+	}
+
+	/** Weather to suit the season, one random spell after another. See {@link Weather}. */
+	private static void weather(ServerLevel level) {
+		SeasonClock clock = SeasonClock.current;
+		if (blizzard && !clock.freezing(66)) {
+			blizzard = false;
+			sync();
+		}
+		if (!level.getGameRules().get(GameRules.ADVANCE_WEATHER)) return;
+		boolean fresh = stormTimer <= 0, driedUp = level.isRaining() && Weather.parched(clock) && stormTimer > 200;
+		if (driedUp) stormTimer = 200;
+		if (--stormTimer > 0) return;
+		Weather.Spell spell = Weather.next(clock, level.isRaining(), fresh, SeasonConfig.INSTANCE.blizzards, level.random);
+		stormTimer = (int) Math.max(200, spell.length() / Math.max(1, speed));
+		blizzard = spell.blizzard();
+		level.setWeatherParameters(spell.wet() ? 0 : stormTimer + 200, spell.wet() ? stormTimer + 200 : 0, spell.wet(), spell.thunder());
+		// The wind comes round with the weather.
+		if (!windLocked) windTarget = wind + (level.random.nextDouble() - 0.5) * 120;
+		sync();
+	}
+
+	/** How much of a blizzard gets through to somebody, 0 to 1. */
+	public static float exposure(ServerPlayer p) {
+		return inBlizzard(p) ? 1 - dev.livingseasons.item.WarmArmor.protection(p) : 0;
+	}
+
+	/** Out in the open, in the snow, while a blizzard blows. A roof is shelter. */
+	public static boolean inBlizzard(ServerPlayer p) {
+		if (!SeasonClock.current.blizzard() || p.level() != overworld || p.isCreative() || p.isSpectator() || !overworld.isRaining()) return false;
+		BlockPos eye = BlockPos.containing(p.getEyePosition());
+		// Anything solid overhead is a roof, glass included.
+		return overworld.getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) <= eye.getY() && overworld.getBiome(eye).value().getPrecipitationAt(eye, overworld.getSeaLevel()) == Biome.Precipitation.SNOW;
+	}
+
+	private static void droughtLightning(ServerLevel level) {
+		SeasonConfig config = SeasonConfig.INSTANCE;
+		if (!config.wildfires || config.droughtLightningPerSummer <= 0 || SeasonClock.current.drought() < 0.8) return;
+		// The dry spell lasts roughly 0.4 of a season.
+		double chance = config.droughtLightningPerSummer * perTick() / 0.4;
+		for (ServerPlayer p : level.players()) {
+			if (level.random.nextDouble() >= chance) continue;
+			double a = level.random.nextDouble() * Math.PI * 2, r = 35 + level.random.nextDouble() * 45;
+			strike(level, p.getBlockX() + (int) (Math.cos(a) * r), p.getBlockZ() + (int) (Math.sin(a) * r));
+		}
+	}
+
+	public static void strike(ServerLevel level, int x, int z) {
+		if (SnowPhysics.chunk(level, x, z) == null) return;
+		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
+		LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
+		if (bolt == null) return;
+		bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		level.addFreshEntity(bolt);
+	}
+
+	/** Called for every ticking overworld chunk, every tick. */
+	public static void tickChunk(ServerLevel level, LevelChunk chunk) {
+		if (level != overworld || speed <= 0) return;
+		if (CatchUp.behind(chunk)) return;
+		double season = 256 * VISITS_PER_SEASON * perTick();
+		work(level, chunk, season, true);
+		// Winter weather keeps its own pace.
+		if (SeasonClock.current.freezing(320)) work(level, chunk, Math.max(season, 256 * WEATHER_VISITS_PER_DAY / 24000 * speed), false);
+	}
+
+	private static void work(ServerLevel level, LevelChunk chunk, double wanted, boolean season) {
+		int visits = (int) Math.min(MAX_VISITS, wanted);
+		if (level.random.nextDouble() < Math.min(MAX_VISITS, wanted) - visits) visits++;
+		double boost = Math.max(1, wanted / MAX_VISITS);
+		for (int i = 0; i < visits; i++)
+			visit(level, SeasonClock.current, chunk, chunk.getPos().getMinBlockX() + level.random.nextInt(16), chunk.getPos().getMinBlockZ() + level.random.nextInt(16),
+				season ? boost : 0, season ? 0 : boost, level.isRaining());
+	}
+
+	/** One column's share of the season. Boost makes up for visits skipped when time is running very fast. */
+	public static void visit(ServerLevel level, LevelChunk chunk, int x, int z, double boost) {
+		visit(level, SeasonClock.current, chunk, x, z, boost, boost, level.isRaining());
+	}
+
+	/** boost scales the slow work of the season, weather the snowfall and drifting. Zero skips either. */
+	static void visit(ServerLevel level, SeasonClock clock, LevelChunk chunk, int x, int z, double boost, double weather, boolean storm) {
+		int g = SnowPhysics.ground(level, x, z);
+		if (g == SnowPhysics.NONE || g <= level.getMinY()) return;
+		BlockPos at = new BlockPos(x, g, z);
+		Biome biome = level.getBiome(at).value();
+		if (!Seasonal.is(biome)) return;
+		var random = level.random;
+		boolean alwaysCold = biome.coldEnoughToSnow(at, level.getSeaLevel());
+		int d = SnowPhysics.depth(level, x, g, z);
+
+		if (clock.freezing(g) || alwaysCold) {
+			if (storm && weather > 0) {
+				// Higher ground catches more. Blizzards dump twice as much.
+				double fall = 0.055 * (1 + Math.clamp((g - 66) / 50.0, 0, 1.2)) * (clock.blizzard() ? 2 : 1) * weather;
+				int layers = (int) fall + (random.nextDouble() < fall - (int) fall ? 1 : 0);
+				if (layers > 0 && d < SnowPhysics.snowfallCap(level, x, g, z)) SnowPhysics.snowfall(level, x, g, z, layers);
+			}
+			if (d > 0 && weather > 0) {
+				if (SnowPhysics.warm(level, x, g, z)) {
+					if (random.nextDouble() < 0.5 * weather) SnowPhysics.setDepth(level, x, g, z, Math.max(0, d - 2));
+				} else if (random.nextDouble() < (clock.blizzard() ? 0.35 : storm ? 0.15 : 0.05) * weather) SnowPhysics.drift(level, clock, x, g, z, d);
+			}
+			if (boost <= 0) return;
+			if (clock.freezing(g)) IceWork.freeze(level, chunk, x, g, z, boost);
+			if (level.getBlockState(at).is(ModBlocks.FLOODWATER) && random.nextDouble() < 0.1 * boost) Meltwater.dry(level, at);
+		} else {
+			if (boost <= 0) return;
+			if (d > 0) Meltwater.melt(level, clock, x, g, z, d, boost);
+			else SnowPhysics.restorePlants(level, chunk, x, z);
+			// Snow that fell before the leaves came back lies in full shade under the canopy.
+			int floor = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+			if (floor < g) {
+				int under = SnowPhysics.depth(level, x, floor, z);
+				if (under > 0) Meltwater.melt(level, clock, x, floor, z, under, boost);
+				else SnowPhysics.restorePlants(level, chunk, x, z);
+			}
+			if (clock.thaw(g) > 0.1) IceWork.thaw(level, chunk, x, g, z, 0.05 * boost);
+			if (clock.evaporating()) Meltwater.evaporate(level, clock, x, z, boost);
+		}
+
+		if (SeasonConfig.INSTANCE.leavesFall && clock.leafDrop(g) > 0) FallLeaves.drop(level, clock, chunk, x, z, boost);
+		if (clock.leavesRegrow(g)) FallLeaves.regrow(level, clock, chunk, x, z, boost);
+		if (d == 0) {
+			int bare = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+			if (level.getBlockState(new BlockPos(x, bare, z)).is(ModBlocks.LEAF_PILE)) {
+				double y = clock.localYear(g);
+				if (y > 2 && y < 3 && random.nextDouble() < 0.1 * boost) FallLeaves.sweep(level, clock, x, bare, z);
+				else if (y < 2 && random.nextDouble() < 0.05 * boost) FallLeaves.rot(level, x, bare, z);
+			}
+			Regrowth.grow(level, clock, x, g, z, boost);
+		}
+	}
+
+	public static String status(ServerLevel level, BlockPos at) {
+		SeasonClock c = SeasonClock.current;
+		Season s = c.season();
+		int g = SnowPhysics.ground(level, at.getX(), at.getZ());
+		String[] compass = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
+		return "%s. %s, %.0f%% through (year %.2f), speed x%s. At your height it feels like %.2f. Wind blowing %s%s. Snow here: %d layers.%s".formatted(c.date(),
+			s.display(), (year - (int) year) * 100, year, speed == (long) speed ? String.valueOf((long) speed) : String.valueOf(speed), c.localYear(at.getY()),
+			compass[(int) Math.round(wind / 45) % 8], c.blizzard() ? ", BLIZZARD" : !level.isRaining() ? "" : c.freezing(66) ? ", snowing" : level.isThundering() ? ", thunderstorm" : ", raining",
+			g == SnowPhysics.NONE ? 0 : SnowPhysics.depth(level, at.getX(), g, at.getZ()),
+			CatchUp.waiting() == 0 ? "" : " " + CatchUp.waiting() + " chunks are still catching up.");
+	}
+}

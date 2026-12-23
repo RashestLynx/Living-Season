@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "layers=1": {
+      "model": "living_seasons:block/leaf_pile_1"
+    },
+    "layers=2": {
+      "model": "living_seasons:block/leaf_pile_2"
+    },
+    "layers=3": {
+      "model": "living_seasons:block/leaf_pile_3"
+    },
+    "layers=4": {
+      "model": "living_seasons:block/leaf_pile_4"
+    },
+    "layers=5": {
+      "model": "living_seasons:block/leaf_pile_5"
+    },
+    "layers=6": {
+      "model": "living_seasons:block/leaf_pile_6"
+    },
+    "layers=7": {
+      "model": "living_seasons:block/leaf_pile_7"
+    },
+    "layers=8": {
+      "model": "living_seasons:block/leaf_pile_8"
+    }
+  }
+}
