@@ -19,7 +19,7 @@ const TALL = new Set(["tall_grass", "large_fern", "lilac", "peony", "rose_bush",
 /** Leaves that turn and drop. The position in this list is the ls:kind state of our own leaf block. */
 export const KINDS = ["oak_leaves", "dark_oak_leaves", "birch_leaves", "cherry_leaves", "azalea_leaves", "azalea_leaves_flowered",
   "orange_poplar_leaves", "red_poplar_leaves", "yellow_poplar_leaves"].map((n) => "minecraft:" + n);
-let leafTypes = [], logTypes = [], woodTypes = [], lightTypes = [];
+let leafTypes = [], logTypes = [], lightTypes = [], leafAll = new Set(), woodAll = new Set();
 const leafSet = new Set(), logSet = new Set();
 const deciduous = new Set(KINDS);
 const PLANTS = new Set(("allium azure_bluet beetroot blue_orchid brown_mushroom bush carrots closed_eyeblossom cornflower dandelion deadbush fern firefly_bush " +
@@ -52,7 +52,8 @@ export function initWorld() {
   }
   leafTypes = [LEAF, ...leafSet];
   logTypes = [...logSet];
-  woodTypes = [...leafTypes, ...logTypes];
+  leafAll = new Set(leafTypes);
+  woodAll = new Set([...leafTypes, ...logTypes]);
   loadPalette();
 }
 
@@ -140,7 +141,20 @@ export function forgetNear(x, z, r) {
 
 /** The game calls leaves, water and farmland passable, so ask for everything and leave out what only lies on the ground. */
 const LYING = [...LOOSE, ...PLANTS, "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle"];
-const below = (x, y, z, more = []) => dim.getBlockBelow({ x, y, z }, { includeLiquidBlocks: true, includePassableBlocks: true, excludeTypes: [...LYING, ...more] });
+const lying = new Set(LYING), ANYTHING = { includeLiquidBlocks: true, includePassableBlocks: true };
+
+/** The first thing under here that isn't lying on the ground, nor one of `more`. */
+function below(x, y, z, more) {
+  // Handing the game a long list of exceptions takes four times as long as looking, so only do it for a deep stack of them.
+  for (let i = 0; i < 4; i++) {
+    const b = dim.getBlockBelow({ x, y, z }, ANYTHING);
+    if (!b) return undefined;
+    const t = b.typeId;
+    if (!lying.has(t) && !more?.has(t)) return b;
+    y = b.y;
+  }
+  return dim.getBlockBelow({ x, y, z }, { ...ANYTHING, excludeTypes: more ? [...LYING, ...more] : LYING });
+}
 
 /** Anything overhead that keeps the weather out, glass and leaves included. */
 export function roofOver(at) {
@@ -178,12 +192,12 @@ function look(x, z) {
   const c = { g: b.y + 1, bare: b.y + 1, wind: b.y + 1, top: b.typeId, low: b.typeId, water: b.isLiquid, until: system.currentTick + KEEP + rnd(200), warm: undefined, stair: -1 };
   if (/_stairs$/.test(b.typeId)) c.stair = b.permutation.getState("upside_down_bit") ? -1 : b.permutation.getState("weirdo_direction") ?? -1;
   if (isLeaf(b.typeId)) {
-    b = below(x, b.y, z, leafTypes) ?? b;
+    b = below(x, b.y, z, leafAll) ?? b;
     c.bare = c.wind = b.y + 1;
     c.low = b.typeId;
     c.water = b.isLiquid;
   }
-  if (isLog(b.typeId)) c.wind = (below(x, b.y, z, woodTypes)?.y ?? b.y) + 1;
+  if (isLog(b.typeId)) c.wind = (below(x, b.y, z, woodAll)?.y ?? b.y) + 1;
   return c;
 }
 

@@ -11,7 +11,7 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 |---|---|---|
 | **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.0+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.1.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.1.0-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.2.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.2.0-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -29,6 +29,9 @@ On a server, both the server and every player need the mod.
 2. Make a new world, or edit one you have. Under **Behavior Packs**, activate **Living Seasons**.
    Under **Resource Packs**, check that **Living Seasons Resources** is active too.
 3. Play, and type `/seasons` for the menu. No experiments or cheats are needed.
+
+**Updating from an older version:** import the new file, then open your world's settings and swap the old Living Seasons
+packs for the new ones. The calendar and your settings stay.
 
 Friends who join your world get the packs from it. Consoles cannot open the file themselves, but they can join a world
 hosted on a phone or PC, or a Realm that has the add-on.
@@ -136,6 +139,11 @@ months. When you come back the land around you catches up, nearest first. New wo
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
 and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires.
 
+**How far the seasons reach (Bedrock):** normally 4 chunks (64 blocks) around each player. **Settings** in the `/seasons`
+menu goes from 2 for slow devices up to 12 for fast ones. Also set **Simulation Distance** in the world's own settings to
+the same number or higher, because Minecraft puts land beyond that to sleep. The farther it reaches, the longer the land
+takes to catch up after you have been away.
+
 ![The settings screen](docs/settings.jpg)
 
 On Java the same settings are in `config/living_seasons.json`. On a server, use the commands below or that file.
@@ -171,6 +179,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/skipdays <days>` | Move ahead this many Minecraft days |
 | `/yearlength <days>` | Minecraft days in a year |
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
+| `/seasondistance <chunks>` | How far the seasons reach around each player, up to 12 |
 | `/seasonweather <clear\|storm\|blizzard>` | Change the weather |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |

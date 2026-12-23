@@ -16,7 +16,10 @@ export const DEFAULTS = {
   droughtLightningPerSummer: 1.5,
   /** Fraction of melted layers that runs off as water instead of soaking into the ground. */
   meltwaterRunoff: 0.3,
-  /** How many chunks around each player have seasons, and how many milliseconds a tick they may use. */
+  /**
+   * How many chunks around each player have seasons, and how many milliseconds a tick they may use. Land further out than
+   * the world's own simulation distance is asleep, so nothing can happen there however high this is.
+   */
   radius: 4,
   msPerTick: 8,
 };
@@ -25,12 +28,16 @@ export const START_YEAR = 1.9;
 
 export const config = { ...DEFAULTS };
 
+export const FARTHEST = 12;
+export const reach = (chunks) => Math.min(FARTHEST, Math.max(1, Math.round(chunks) || DEFAULTS.radius));
+
 export function loadConfig() {
   try {
     Object.assign(config, JSON.parse(world.getDynamicProperty("config") ?? "{}"));
   } catch (e) {
     console.warn("Living Seasons: could not read the settings, using defaults");
   }
+  config.radius = reach(config.radius);
 }
 
 export function saveConfig() {

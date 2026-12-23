@@ -38,6 +38,9 @@ export function start() {
   system.runInterval(step, 1);
 }
 
+/** Milliseconds a tick may use. Seasons that reach further get more, up to twice as much. */
+const budget = () => config.msPerTick * clamp(config.radius / 6, 1, 2);
+
 const perTick = () => (state.speed / (config.daysPerYear * 24000)) * 4;
 
 function publish() {
@@ -250,6 +253,8 @@ function upToDate(id) {
 }
 
 export const waiting = () => behind.length;
+/** How many chunks have seasons at the moment. */
+export const keeping = () => near.length + behind.length;
 
 /**
  * Land that nobody was near relives the time it missed in a few big strides, nearest first. Slower than the usual work
@@ -313,15 +318,16 @@ function advance() {
   if (tick % 100 === 0) save();
   if (tick % 5 === 0) W.saveSome();
   if (tick % 40 === 0) saveSeen(false);
-  const until = began + config.msPerTick;
-  Avalanche.tickAll(began + Math.max(config.msPerTick, 20));
+  const until = began + budget();
+  Avalanche.tickAll(began + Math.max(budget(), 20));
   if (Water.running()) Water.flow(until);
   if (Leaves.leafWork()) Leaves.swapSome(250);
   if (state.speed <= 0) return;
   // Two thirds of the time goes to catching up while there is any to do.
-  if (behind.length) catchUp(began + Math.max(config.msPerTick * 1.6, 12));
+  if (behind.length) catchUp(began + Math.max(budget() * 1.6, 12));
   droughtLightning();
-  live(until + 3);
+  // However busy the rest was, the season itself always gets its turn.
+  live(Math.max(until, Date.now() + budget() / 2) + 3);
 }
 
 /** The ordinary course of the season, on random columns near the players. */
@@ -334,23 +340,19 @@ function live(until) {
   const most = Math.floor(snowCarry >= 1 ? room / 2 : room);
   const began = Date.now();
   let done = 0;
+  // Hands back how much of it there was no time for, so nothing is lost on a slow device or a wide view: it comes later.
   const go = (wanted, season) => {
-    const n = Math.min(most, Math.floor(wanted)), boost = Math.max(1, wanted / Math.max(1, n));
+    const n = Math.max(1, Math.min(most, Math.floor(wanted))), boost = Math.max(1, wanted / n);
     for (let i = 0; i < n; i++) {
       const c = near[rnd(near.length)];
       visit(clock, c.x + rnd(16), c.z + rnd(16), season ? boost : 0, season ? 0 : boost * WEATHER_LUMP, now.storm);
       done++;
-      if (Date.now() > until + 6) break;
+      if (Date.now() > until + 6) return Math.max(0, wanted - (i + 1) * boost);
     }
+    return Math.max(0, wanted - n * boost);
   };
-  if (carry >= 1) {
-    go(carry, true);
-    carry -= Math.floor(carry);
-  }
-  if (snowCarry >= 1) {
-    go(snowCarry, false);
-    snowCarry -= Math.floor(snowCarry);
-  }
+  if (carry >= 1) carry = go(carry, true);
+  if (snowCarry >= 1) snowCarry = go(snowCarry, false);
   if (done > 10) cost = clamp(cost * 0.95 + ((Date.now() - began) / done) * 0.05, 0.02, 2);
 }
 
