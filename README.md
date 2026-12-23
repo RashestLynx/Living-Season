@@ -5,15 +5,19 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
 
-**For Minecraft Java Edition 1.21.11 with Fabric.** A Bedrock version is being made and is not ready yet.
+## Downloads
 
-## [⬇ Download the mod](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)
+| | For | Direct download |
+|---|---|---|
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.0+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.0+mc1.21.11.jar)** |
+| **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
+| **Living Seasons, Bedrock** | Phones, tablets, Windows, and consoles through a shared world or Realm | Still being made. The link will be here when it is ready |
 
-## Install
+## Install (Java)
 
 1. Run the Fabric installer from [fabricmc.net/use](https://fabricmc.net/use/) and pick Minecraft **1.21.11**.
-2. Download [Fabric API](https://modrinth.com/mod/fabric-api) for **1.21.11**. It is a helper mod this one needs.
-3. Put both the Fabric API jar and the Living Seasons jar in your `mods` folder.
+2. Download Fabric API and Living Seasons for Java with the links above. Fabric API is a helper mod this one needs.
+3. Put both jars in your `mods` folder.
    On Windows, press Win+R and type `%appdata%\.minecraft\mods`. If the folder is not there, make it.
 4. Start Minecraft with the **Fabric 1.21.11** profile.
 
