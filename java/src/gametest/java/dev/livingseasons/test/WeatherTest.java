@@ -1,11 +1,9 @@
 package dev.livingseasons.test;
 
 import dev.livingseasons.core.SeasonClock;
-import dev.livingseasons.core.Tornado;
 import dev.livingseasons.core.Weather;
 import dev.livingseasons.world.Indoors;
 import dev.livingseasons.world.SeasonEngine;
-import dev.livingseasons.world.Twister;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.BlockPos;
@@ -117,53 +115,22 @@ public class WeatherTest {
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, 3, -r), at.offset(r, 3, r))) level.setBlock(p, with, 2);
 	}
 
-	/** Four in ten severe storms, always far off, and what it catches in the open flies while a house stands. */
-	@GameTest(maxTicks = 200)
-	public void tornadoesStayFar(GameTestHelper helper) {
+	/** About half of all thunderstorms are severe, and they blow harder. */
+	@GameTest
+	public void severeStorms(GameTestHelper helper) {
 		RandomSource random = RandomSource.create(7);
-		int hits = 0, formed = 0;
-		double least = 1e9, most = 0;
-		for (int i = 0; i < 10000; i++) if (Tornado.strikes(random)) hits++;
-		List<double[]> people = List.of(new double[]{0, 0}, new double[]{90, 40});
-		for (int i = 0; i < 2000; i++) {
-			Tornado t = Tornado.form(people, random);
-			if (t == null) continue;
-			formed++;
-			for (double[] p : people) least = Math.min(least, t.closest(p[0], p[1]));
-			most = Math.max(most, Math.min(Math.hypot(t.x(), t.z()), Math.hypot(t.x() - 90, t.z() - 40)));
+		int n = 0;
+		for (int i = 0; i < 10000; i++) if (Weather.severe(random)) n++;
+		double plain = 0, severe = 0;
+		for (int t = 0; t < 200000; t += 40) {
+			plain += Weather.wind(new SeasonClock(1.3, 0, 1, 0, false), t, 1);
+			severe += Weather.wind(new SeasonClock(1.3, 0, 1, 0, false, true), t, 1);
 		}
-		ServerLevel level = helper.getLevel();
-		BlockPos at = helper.absolutePos(new BlockPos(0, 1, 0)).atY(150);
-		roof(level, at, 9, Blocks.STONE.defaultBlockState());
-		BlockPos floor = at.above(4);
-		var out = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-		var in = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-		out.snapTo(floor.getX() + 4.5, floor.getY(), floor.getZ() + 0.5);
-		in.snapTo(floor.getX() - 3.5, floor.getY(), floor.getZ() + 0.5);
-		level.addFreshEntity(out);
-		level.addFreshEntity(in);
-		for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) level.setBlock(floor.offset(dx, 3, dz), Blocks.OAK_PLANKS.defaultBlockState(), 2);
-		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000);
-		double[] high = {0};
-		for (int i = 1; i <= 60; i++) helper.runAfterDelay(i, () -> {
-			Twister.rage(level, here);
-			high[0] = Math.max(high[0], out.getY() - floor.getY());
-		});
-		int count = hits, made = formed;
-		double close = least, far = most;
-		helper.runAfterDelay(65, () -> {
-			int planks = 0;
-			for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) if (level.getBlockState(floor.offset(dx, 3, dz)).is(Blocks.OAK_PLANKS)) planks++;
-			boolean calm = in.getY() - floor.getY() < 1.5 && Math.abs(in.getX() - floor.getX() + 3.5) < 6;
-			out.discard();
-			in.discard();
-			for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 3, -9), at.offset(9, 8, 9))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-			boolean ok = Math.abs(count - 4000) < 200 && made > 1900 && close >= Tornado.NEAREST - 1 && far < 320 && high[0] > 5 && planks == 20 && calm;
-			String text = "%d of 10000 storms, %d of 2000 found room, closest %.0f, furthest start %.0f, cow outside flew %.1f high, cow inside calm %s, roof %d of 20".formatted(count, made, close, far, high[0], calm, planks);
-			System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "tornadoes: " + text);
-			if (ok) helper.succeed();
-			else helper.fail(Component.literal(text));
-		});
+		boolean ok = Math.abs(n - 5000) < 250 && severe > plain * 1.2;
+		String text = "%d of 10000 severe, wind %.2f against %.2f".formatted(n, severe / 5000, plain / 5000);
+		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "severe storms: " + text);
+		if (ok) helper.succeed();
+		else helper.fail(Component.literal(text));
 	}
 
 	/** Rain somebody asked for lasts, even in the drought. Rain that was only rolled stops when the drought comes. */

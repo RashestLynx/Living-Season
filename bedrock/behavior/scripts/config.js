@@ -14,8 +14,6 @@ export const DEFAULTS = {
   wildfires: true,
   /** Half of all thunderstorms: strong wind and lightning all around. */
   severeStorms: true,
-  /** Four in ten severe storms bring one, far away. */
-  tornadoes: true,
   /** Average number of dry-lightning strikes near each player during a summer drought. */
   droughtLightningPerSummer: 1.5,
   /** Fraction of melted layers that runs off as water instead of soaking into the ground. */

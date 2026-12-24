@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Living Seasons Tornado",
-    "description": "Seasons that change the world. Now with severe storms and tornadoes. Needs the Living Seasons Tornado resources.",
+    "name": "Living Seasons",
+    "description": "Seasons that change the world. Needs the Living Seasons resources.",
     "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50001",
     "version": [
       1,
-      5,
-      0
+      4,
+      2
     ],
     "min_engine_version": [
       1,
@@ -21,8 +21,8 @@
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50002",
       "version": [
         1,
-        5,
-        0
+        4,
+        2
       ]
     },
     {
@@ -32,8 +32,8 @@
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50003",
       "version": [
         1,
-        5,
-        0
+        4,
+        2
       ]
     }
   ],
@@ -42,8 +42,8 @@
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50004",
       "version": [
         1,
-        5,
-        0
+        4,
+        2
       ]
     },
     {

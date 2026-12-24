@@ -2,6 +2,7 @@ package dev.livingseasons.world;
 
 import com.mojang.serialization.Codec;
 import dev.livingseasons.LivingSeasons;
+import dev.livingseasons.SeasonConfig;
 import dev.livingseasons.core.SeasonClock;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -60,11 +61,45 @@ public class CatchUp {
 		return false;
 	}
 
+	/** Land in the distance is brought up to date once it is this far behind, in seasons. */
+	private static final double FAR_LATE = 0.08;
+
+	/**
+	 * The game only ticks land close to a player, but shows much more. Everything a player can see is looked over
+	 * once a second, so that the distance has the same season.
+	 */
+	static void lookFar(ServerLevel level) {
+		double total = SeasonEngine.total();
+		for (ServerPlayer p : level.players()) {
+			if ((level.getGameTime() + p.getId()) % 20 != 0) continue;
+			p.getChunkTrackingView().forEach(pos -> {
+				if (!near(p, pos.x, pos.z)) return;
+				LevelChunk c = level.getChunkSource().getChunkNow(pos.x, pos.z);
+				if (c == null) return;
+				Double seen = c.getAttached(SEEN);
+				if (seen == null || total - seen > FAR_LATE) QUEUE.add(c);
+			});
+		}
+	}
+
+	private static boolean near(ServerPlayer p, int x, int z) {
+		int r = SeasonConfig.INSTANCE.seasonDistance;
+		return Math.abs(p.chunkPosition().x - x) <= r && Math.abs(p.chunkPosition().z - z) <= r;
+	}
+
+	/** Whether somebody is close enough, by the setting, for this land to have seasons. */
+	static boolean inReach(ServerLevel level, LevelChunk c) {
+		if (level.players().isEmpty()) return true;
+		for (ServerPlayer p : level.players()) if (near(p, c.getPos().x, c.getPos().z)) return true;
+		return false;
+	}
+
 	public static int waiting() {
 		return QUEUE.size();
 	}
 
 	static void tick(ServerLevel level) {
+		if (SeasonEngine.running()) lookFar(level);
 		if (QUEUE.isEmpty()) return;
 		long deadline = System.nanoTime() + BUDGET_NS;
 		running = true;
@@ -83,7 +118,7 @@ public class CatchUp {
 	}
 
 	private static boolean next(ServerLevel level) {
-		QUEUE.removeIf(c -> !loaded(level, c));
+		QUEUE.removeIf(c -> !loaded(level, c) || !inReach(level, c));
 		double nearest = Double.MAX_VALUE;
 		for (LevelChunk c : QUEUE) {
 			double d = Double.MAX_VALUE / 2;

@@ -50,7 +50,7 @@ public class SeasonScreen extends Screen {
 		rows.addChild(toggle("floods", config.floods, 150, (c, on) -> c.floods = on));
 		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
 		rows.addChild(toggle("severe", config.severeStorms, 150, (c, on) -> c.severeStorms = on));
-		rows.addChild(toggle("tornadoes", config.tornadoes, 150, (c, on) -> c.tornadoes = on));
+		rows.addChild(new DistanceSlider(config.seasonDistance));
 		layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).width(200).build());
 		layout.visitWidgets(this::addRenderableWidget);
 		repositionElements();
@@ -85,6 +85,32 @@ public class SeasonScreen extends Screen {
 		}
 		double days = minutes / 1440;
 		return days < 10 && Math.abs(days - Math.rint(days)) > 0.05 ? "%.1f days".formatted(days) : Math.round(days) + " days";
+	}
+
+	private class DistanceSlider extends AbstractSliderButton {
+		private static final int LEAST = 4, MOST = 32;
+		private int chunks;
+
+		DistanceSlider(int chunks) {
+			super(0, 0, 150, 20, Component.empty(), (chunks - LEAST) / (double) (MOST - LEAST));
+			this.chunks = chunks;
+			setTooltip(Tooltip.create(Component.translatable("living_seasons.settings.distance.tip")));
+			updateMessage();
+		}
+
+		@Override
+		protected void updateMessage() {
+			setMessage(Component.translatable("living_seasons.settings.distance", chunks));
+		}
+
+		@Override
+		protected void applyValue() {
+			int now = LEAST + (int) Math.round(value * (MOST - LEAST));
+			value = (now - LEAST) / (double) (MOST - LEAST);
+			if (chunks == now) return;
+			chunks = now;
+			change(c -> c.seasonDistance = now);
+		}
 	}
 
 	private class LengthSlider extends AbstractSliderButton {

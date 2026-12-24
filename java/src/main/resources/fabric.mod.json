@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "living_seasons",
   "version": "${version}",
-  "name": "Living Seasons Tornado",
-  "description": "Seasons that change the world, not just its colours: fall rolls down the mountain, snow stacks, slides and avalanches, meltwater floods, drought burns, and severe storms bring tornadoes.",
+  "name": "Living Seasons",
+  "description": "Seasons that change the world, not just its colours: fall rolls down the mountain, snow stacks, slides and avalanches, meltwater floods, drought burns.",
   "authors": [
     "Living Seasons contributors"
   ],
