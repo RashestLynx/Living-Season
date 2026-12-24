@@ -16,7 +16,7 @@ Everything in Living Seasons, plus severe thunderstorms that can drop a **tornad
 | **Living Seasons Tornado, Java** | Minecraft Java Edition 1.21.11, with [Fabric API](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) | **[⬇ living-seasons-tornado-1.2.0+mc1.21.11.jar](../../raw/main/download/living-seasons-tornado-1.2.0+mc1.21.11.jar)** |
 | **Living Seasons Tornado, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer | **[⬇ living-seasons-tornado-1.5.0-bedrock.mcaddon](../../raw/main/download/living-seasons-tornado-1.5.0-bedrock.mcaddon)** |
 
-Also new in it: fall colors start on the high ground and roll down the mountain, and blizzard fog stays outside your house.
+Also new in it: fall colors start on the high ground and roll down the mountain.
 
 **Pick one:** use Living Seasons Tornado or the original below, not both at once. They install the same way. Back up your
 world before you switch.
@@ -25,9 +25,9 @@ world before you switch.
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.3+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.3+mc1.21.11.jar)** |
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.4+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.4+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.0-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.1-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.1-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -100,7 +100,7 @@ It forms far away, at least 140 blocks from everybody, and drifts past at a dist
 to it and it throws you, along with animals, monsters and items out in the open, and tears leaves off the trees. A roof is
 shelter, and it never breaks buildings.
 
-In Living Seasons Tornado the fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
 
 Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
 
