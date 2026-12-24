@@ -43,4 +43,25 @@ public class StraySnowTest {
 			if (!ok) helper.fail(Component.literal(seen));
 		}).thenSucceed();
 	}
+
+	/** Meltwater stays off the edge of the loaded land. Water put there makes the whole game wait until the land beside it is loaded. */
+	@GameTest(maxTicks = 100)
+	public void meltwaterWaitsForLand(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int cx = 700, cz = 700, x = cx << 4, z = cz << 4;
+		level.getChunk(cx, cz);
+		boolean alone = level.getChunkSource().getChunkNow(cx + 1, cz) == null;
+		dev.livingseasons.world.Meltwater.pour(x + 15, z + 8, 40);
+		dev.livingseasons.world.Meltwater.pour(x + 8, z + 8, 40);
+		for (int i = 0; i < 20; i++) dev.livingseasons.world.Meltwater.tick(level);
+		int wet = 0;
+		for (int dx = 2; dx < 14; dx++) for (int dz = 2; dz < 14; dz++)
+			if (level.getBlockState(new BlockPos(x + dx, SnowPhysics.ground(level, x + dx, z + dz) - 1, z + dz)).is(dev.livingseasons.block.ModBlocks.FLOODWATER)
+				|| level.getBlockState(new BlockPos(x + dx, SnowPhysics.ground(level, x + dx, z + dz), z + dz)).is(dev.livingseasons.block.ModBlocks.FLOODWATER)) wet++;
+		boolean still = level.getChunkSource().getChunkNow(cx + 1, cz) == null;
+		String seen = "alone " + alone + ", still alone " + still + ", wet inside " + wet;
+		System.out.println("[claim " + (alone && still && wet > 0 ? "ok]   " : "FAIL] ") + "meltwater waits for land: " + seen);
+		if (!alone || !still || wet == 0) helper.fail(Component.literal(seen));
+		helper.succeed();
+	}
 }

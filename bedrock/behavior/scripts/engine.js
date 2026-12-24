@@ -24,16 +24,21 @@ const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
-/** Milliseconds a tick for everything here: slowly more while ticks come on time, a good deal less as soon as they come late. */
-const LEAST = 1.5, MOST = 32, ON_TIME = 51.5;
-let allowance = 8, rhythm = 50;
+/**
+ * Milliseconds a tick for everything here: more while the game keeps up, a good deal less once it falls behind.
+ * Single ticks come early or late all the time, by 15 ms and more, and the game makes up for it. Only time it does not make up counts.
+ * One long hitch is not enough either. limit is what turned out to be too much last time: it is gone back to carefully, and forgotten bit by bit.
+ */
+const LEAST = 1.5, MOST = 32, JITTER = 20, BEHIND = 40;
+let allowance = 8, debt = 0, limit = MOST;
 function listen(gap) {
-  rhythm += (Math.min(gap, 200) - rhythm) * 0.15;
-  if (rhythm < ON_TIME) allowance = Math.min(MOST, allowance + 0.15);
-  else {
+  debt = Math.max(0, debt + Math.min(gap, 85) - 50.2);
+  limit = Math.min(MOST, limit + 0.03);
+  if (debt >= BEHIND) {
+    limit = allowance;
     allowance = Math.max(LEAST, allowance * 0.7);
-    rhythm = 50;
-  }
+    debt = 0;
+  } else if (debt < JITTER) allowance = Math.min(MOST, allowance + (allowance < limit * 0.8 ? 0.15 : 0.02));
 }
 /** How well the device keeps up, from nearly 0 to 1. */
 export const pace = () => allowance / MOST;
