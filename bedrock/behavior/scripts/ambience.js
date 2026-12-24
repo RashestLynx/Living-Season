@@ -2,7 +2,7 @@ import { MolangVariableMap, system, world } from "@minecraft/server";
 import { now, clamp } from "./clock.js";
 import * as W from "./world.js";
 import { col, NONE, LEAF } from "./world.js";
-import { players } from "./engine.js";
+import { players, pace } from "./engine.js";
 import { wind } from "./weather.js";
 import { underRoof, inBlizzard } from "./warmth.js";
 
@@ -23,6 +23,9 @@ function spawn(p, id, x, y, z, v) {
     /* not loaded on their side */
   }
 }
+
+/** Less in the air on devices with little memory, and while the game is struggling. */
+const share = (p) => ((p.clientSystemInfo?.memoryTier ?? 3) <= 1 ? 0.5 : 1) * clamp(0.4 + pace() * 2, 0.4, 1);
 
 /** Would it snow here right now? */
 function snowing(x, y, z) {
@@ -78,7 +81,7 @@ export function tickAmbience() {
 
 function snow(p, x, y, z, clock) {
   const heavy = clock.blizzard, v = heavy ? 11 : 1.6, down = heavy ? 4 : 2.6;
-  for (let i = heavy ? 7 : 5; i > 0; i--) {
+  for (let i = W.some((heavy ? 7 : 5) * share(p)); i > 0; i--) {
     // Upwind of where they are looking, so it drifts through the view.
     const life = heavy ? 1.1 : 3.2, px = x + rand(heavy ? 13 : 15) - (clock.windX * v * life) / 2, pz = z + rand(heavy ? 13 : 15) - (clock.windZ * v * life) / 2;
     const py = y + (heavy ? -1 + Math.random() * 9 : 2 + Math.random() * 9), g = col(Math.floor(px), Math.floor(pz)).g;
@@ -88,7 +91,7 @@ function snow(p, x, y, z, clock) {
 }
 
 function leaves(p, x, z, clock, blow) {
-  for (let i = 0; i < 9; i++) {
+  for (let i = W.some(9 * share(p)); i > 0; i--) {
     const cx = Math.floor(x + rand(22)), cz = Math.floor(z + rand(22)), c = col(cx, cz);
     if (c.g === NONE || c.top !== LEAF) continue;
     const l = clock.leafYear(c.g);

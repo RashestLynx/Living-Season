@@ -99,7 +99,8 @@ public class SeasonColors {
 		SeasonClock clock = SeasonClock.current;
 		int radius = mc.options.getEffectiveRenderDistance(), side = radius * 2 + 1;
 		int cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
-		int budget = 24;
+		// Every one of these has to be drawn anew, so a slow computer gets fewer at a time.
+		int budget = Math.clamp(mc.getFps() / 2, 4, 24);
 		// Walk the loaded area a slice at a time, re-meshing only sections whose colours changed.
 		for (int n = 0; n < Math.max(16, side * side / 20) && budget > 0; n++) {
 			cursor = (cursor + 1) % (side * side);

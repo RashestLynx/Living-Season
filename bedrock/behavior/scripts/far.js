@@ -6,7 +6,7 @@ import { col, block, typeAt, perm, NONE, AIR, PILE, DRY } from "./world.js";
 import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
-import { players, stale, upToDate, awake, yellow } from "./engine.js";
+import { players, stale, upToDate, awake, yellow, pace } from "./engine.js";
 
 /**
  * The look of the season, painted in one go instead of lived through day by day. It brings land that is far behind up to
@@ -32,10 +32,13 @@ export function paint(c, until) {
   try {
     if (!c.column && plain(c)) return true;
     for (c.column ??= 0; c.column < 256; c.column++) {
-      if (!(c.column & 7) && Date.now() >= until) return false;
-      column(now.clock, c.x + (c.column & 15), c.z + (c.column >> 4));
+      if (Date.now() >= until) return false;
+      const x = c.x + (c.column & 15), z = c.z + (c.column >> 4);
+      W.hold(x, z);
+      column(now.clock, x, z);
     }
   } finally {
+    W.hold();
     now.replay = replay;
     now.longAgo = longAgo;
   }
@@ -106,11 +109,11 @@ function thaw(clock, x, z, c) {
 // ---------------------------------------------------------------- waking the land in the distance
 
 /** Land is woken in squares this many chunks wide, a few at once so there is always one ready to paint. */
-const SIDE = 4, LANES = 6, PREFIX = "ls_far_";
+const SIDE = 4, LANES = 10, PREFIX = "ls_far_";
 /** Land in the distance is painted again once it is this far behind, in seasons. Fall comes down the mountains in smaller steps. */
 const late = () => (now.clock.year > 1.7 && now.clock.year < 3.1 ? 0.08 : 0.25);
-/** Ticks to look ahead. */
-const AHEAD = 100;
+/** Ticks to look ahead of somebody who is travelling. */
+const AHEAD = 160;
 const AT_ONCE = 32;
 const GIVE_UP = 300, TRY_AGAIN = 1200;
 const lanes = new Map(), resting = new Map();
@@ -130,17 +133,26 @@ function sleep(id) {
   }
 }
 
-/** Which squares need painting, nearest first. Somebody travelling fast is met where they will be in a few seconds. */
+/** How soon a place is wanted: its distance from the way somebody is about to go. Further along can wait a little, behind them longest. */
+function wanted(dx, dz, ax, az) {
+  const far = Math.hypot(ax, az);
+  if (far < 1) return Math.hypot(dx, dz);
+  const on = (dx * ax + dz * az) / far, along = clamp(on / far, 0, 1);
+  return Math.hypot(dx - ax * along, dz - az * along) + along * far * 0.3 + Math.max(0, -on) * 2;
+}
+
+/** Which squares need painting, most wanted first. Land on the way of somebody travelling is painted before it comes into view. */
 export function plan() {
   const found = new Map(), tick = system.currentTick;
   for (const p of players()) {
     const view = Math.min(config.view, p.clientSystemInfo?.maxRenderDistance ?? config.view);
     if (view <= config.radius) continue;
     const cx = Math.floor(p.location.x) / 16, cz = Math.floor(p.location.z) / 16, speed = p.getVelocity();
-    const ahead = Math.min(AHEAD, (view * 8) / (Math.hypot(speed.x, speed.z) || 1)), ax = cx + (speed.x * ahead) / 16, az = cz + (speed.z * ahead) / 16;
-    for (let tx = Math.floor((cx - view) / SIDE); tx <= (cx + view) / SIDE; tx++) for (let tz = Math.floor((cz - view) / SIDE); tz <= (cz + view) / SIDE; tz++) {
-      const id = `${PREFIX}${tx}_${tz}`, mx = (tx + 0.5) * SIDE, mz = (tz + 0.5) * SIDE, d = Math.hypot(mx - ax, mz - az);
-      if (Math.hypot(mx - cx, mz - cz) > view || found.get(id)?.d <= d || lanes.has(id) || resting.get(id) > tick) continue;
+    const ahead = Math.min(AHEAD, (view * 8) / (Math.hypot(speed.x, speed.z) || 1)), ax = (speed.x * ahead) / 16, az = (speed.z * ahead) / 16;
+    const x0 = cx - view + Math.min(0, ax), x1 = cx + view + Math.max(0, ax), z0 = cz - view + Math.min(0, az), z1 = cz + view + Math.max(0, az);
+    for (let tx = Math.floor(x0 / SIDE); tx <= x1 / SIDE; tx++) for (let tz = Math.floor(z0 / SIDE); tz <= z1 / SIDE; tz++) {
+      const id = `${PREFIX}${tx}_${tz}`, mx = (tx + 0.5) * SIDE, mz = (tz + 0.5) * SIDE, d = wanted(mx - cx, mz - cz, ax, az);
+      if ((Math.hypot(mx - cx, mz - cz) > view && Math.hypot(mx - cx - ax, mz - cz - az) > view) || found.get(id)?.d <= d || lanes.has(id) || resting.get(id) > tick) continue;
       found.set(id, { id, tx, tz, d });
     }
   }
@@ -164,7 +176,8 @@ function chunksOf({ tx, tz }) {
 
 function wake() {
   const areas = world.tickingAreaManager;
-  while (lanes.size < LANES && todo.length) {
+  // Every square that is awake takes memory, so a device that is struggling gets few of them.
+  while (lanes.size < Math.max(2, LANES * pace()) && todo.length) {
     const t = todo[0], x = t.tx * SIDE * 16, z = t.tz * SIDE * 16, size = SIDE * 16 - 1;
     const box = { dimension: W.dim, from: { x, y: 0, z }, to: { x: x + size, y: 0, z: z + size } };
     if (!areas.hasCapacity(box)) return;
