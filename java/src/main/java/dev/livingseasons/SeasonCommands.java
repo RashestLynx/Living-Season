@@ -2,6 +2,7 @@ package dev.livingseasons;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.livingseasons.core.Season;
 import dev.livingseasons.world.*;
@@ -18,6 +19,11 @@ public class SeasonCommands {
 	private static int say(CommandContext<CommandSourceStack> c, String text) {
 		c.getSource().sendSuccess(() -> Component.literal(text), true);
 		return 1;
+	}
+
+	/** Category 0 leaves it to chance. */
+	private static int tornado(CommandContext<CommandSourceStack> c, int category) {
+		return say(c, SeasonEngine.setSevere(level(c), true, category) ? "A severe thunderstorm rolls in, and a tornado will form far away in a few seconds" : "It is too cold for a tornado in winter");
 	}
 
 	private static ServerLevel level(CommandContext<CommandSourceStack> c) {
@@ -64,8 +70,9 @@ public class SeasonCommands {
 				SeasonEngine.setStorm(level(c), true, false);
 				return say(c, "A storm rolls in");
 			}))
-			.then(literal("severe").executes(c -> say(c, SeasonEngine.setSevere(level(c), false) ? "A severe thunderstorm rolls in. Four in ten bring a tornado" : "It is too cold for a thunderstorm in winter")))
-			.then(literal("tornado").executes(c -> say(c, SeasonEngine.setSevere(level(c), true) ? "A severe thunderstorm rolls in, and a tornado will form far away in a few seconds" : "It is too cold for a tornado in winter")))
+			.then(literal("severe").executes(c -> say(c, SeasonEngine.setSevere(level(c), false, 0) ? "A severe thunderstorm rolls in. Four in ten bring a tornado" : "It is too cold for a thunderstorm in winter")))
+			.then(literal("tornado").executes(c -> tornado(c, 0))
+				.then(argument("category", IntegerArgumentType.integer(1, 5)).executes(c -> tornado(c, IntegerArgumentType.getInteger(c, "category")))))
 			.then(literal("blizzard").executes(c -> {
 				SeasonEngine.setStorm(level(c), true, true);
 				return say(c, "A blizzard hits (it only bites where it is cold enough to snow)");

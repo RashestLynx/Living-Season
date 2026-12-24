@@ -126,7 +126,7 @@ public class WeatherTest {
 		for (int i = 0; i < 10000; i++) if (Tornado.strikes(random)) hits++;
 		List<double[]> people = List.of(new double[]{0, 0}, new double[]{90, 40});
 		for (int i = 0; i < 2000; i++) {
-			Tornado t = Tornado.form(people, random);
+			Tornado t = Tornado.form(people, Tornado.roll(random), random);
 			if (t == null) continue;
 			formed++;
 			for (double[] p : people) least = Math.min(least, t.closest(p[0], p[1]));
@@ -143,7 +143,7 @@ public class WeatherTest {
 		level.addFreshEntity(out);
 		level.addFreshEntity(in);
 		for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) level.setBlock(floor.offset(dx, 3, dz), Blocks.OAK_PLANKS.defaultBlockState(), 2);
-		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000);
+		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000, 5, false, 0);
 		double[] high = {0};
 		for (int i = 1; i <= 60; i++) helper.runAfterDelay(i, () -> {
 			Twister.rage(level, here);
@@ -164,6 +164,63 @@ public class WeatherTest {
 			if (ok) helper.succeed();
 			else helper.fail(Component.literal(text));
 		});
+	}
+
+	/** Each category does more to the land than the one before, and none of them touches a house. */
+	@GameTest
+	public void categories(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int r = 22;
+		BlockPos at = helper.absolutePos(new BlockPos(0, 1, 0)).atY(170);
+		for (int x = -r - 4; x <= r + 4; x += 4) for (int z = -r - 4; z <= r + 4; z += 4) level.getChunk(at.offset(x, 0, z));
+		StringBuilder text = new StringBuilder();
+		boolean ok = true;
+		int[] rolled = new int[5];
+		RandomSource random = RandomSource.create(3);
+		for (int i = 0; i < 10000; i++) rolled[Tornado.roll(random) - 1]++;
+		for (int n : rolled) ok &= Math.abs(n - 2000) < 200;
+		int[] last = new int[6];
+		int[] digs = {0, 0, 1, 2, 4}, draws = {1, 1, 2, 3, 5};
+		for (int category = 1; category <= 5; category++) {
+			// West: a meadow with a small and a big tree and a cabin. East: water. All of it six deep.
+			for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -7, -r), at.offset(r, 20, r))) {
+				int y = p.getY() - at.getY();
+				boolean land = p.getX() < at.getX() + 4 || p.getX() > at.getX() + r - 2 || Math.abs(p.getZ() - at.getZ()) > r - 2;
+				level.setBlock(p, (y > 1 ? Blocks.AIR : y == -7 ? Blocks.STONE : land ? y == 1 ? Blocks.SHORT_GRASS : y == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT : y == 1 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
+			}
+			BlockPos small = at.offset(-2, 1, 3), big = at.offset(-4, 1, -4), cabin = at.offset(-8, 1, 6);
+			for (int y = 0; y < 5; y++) level.setBlock(small.above(y), Blocks.OAK_LOG.defaultBlockState(), 2 | 16);
+			for (BlockPos p : BlockPos.betweenClosed(big, big.offset(1, 14, 1))) level.setBlock(p, Blocks.SPRUCE_LOG.defaultBlockState(), 2 | 16);
+			level.setBlock(small.above(5), Blocks.OAK_LEAVES.defaultBlockState(), 2 | 16);
+			level.setBlock(big.above(15), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2 | 16);
+			int house = 0;
+			for (BlockPos p : BlockPos.betweenClosed(cabin, cabin.offset(3, 3, 3))) level.setBlock(p, (p.getY() == cabin.getY() + 3 ? Blocks.OAK_PLANKS : Blocks.OAK_LOG).defaultBlockState(), 2 | 16);
+			Twister.forget();
+			Tornado t = new Tornado(at.getX() + 0.5, at.getZ() + 0.5, 0, 0, 300, 1000, category, false, 0);
+			for (int i = 0; i < 1500; i++) Twister.rage(level, t);
+			int bare = 0, dug = 0, deepest = 0, drawn = 0;
+			for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+				BlockPos p = at.offset(x, 0, z);
+				boolean land = x < 4;
+				if (Math.abs(z) > r - 2 || x > r - 2) continue;
+				if (land && level.getBlockState(p.above()).isAir()) bare++;
+				int d = 0;
+				while (d < 7 && level.getBlockState(p.below(d)).isAir()) d++;
+				if (land && d > 0) dug++;
+				if (land) deepest = Math.max(deepest, d);
+				else drawn = Math.max(drawn, d);
+			}
+			for (BlockPos p : BlockPos.betweenClosed(cabin, cabin.offset(3, 3, 3))) if (!level.getBlockState(p).isAir()) house++;
+			boolean smallUp = level.getBlockState(small).is(Blocks.OAK_LOG), bigUp = level.getBlockState(big).is(Blocks.SPRUCE_LOG);
+			ok &= house == 64 && bare > last[0] && dug >= last[1] && deepest == digs[category - 1] && drawn == draws[category - 1] && smallUp == category < 3 && bigUp == category < 5;
+			last[0] = bare;
+			last[1] = dug;
+			text.append("%d: bare %d, dug %d up to %d deep, water %d, small tree %s, big tree %s, cabin %d of 64. ".formatted(category, bare, dug, deepest, drawn, smallUp ? "up" : "down", bigUp ? "up" : "down", house));
+		}
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -7, -r), at.offset(r, 20, r))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "categories: " + java.util.Arrays.toString(rolled) + " " + text);
+		if (ok) helper.succeed();
+		else helper.fail(Component.literal(text.toString()));
 	}
 
 	/** Rain somebody asked for lasts, even in the drought. Rain that was only rolled stops when the drought comes. */

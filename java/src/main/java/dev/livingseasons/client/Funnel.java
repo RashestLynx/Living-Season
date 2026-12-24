@@ -21,7 +21,8 @@ import java.util.List;
 /**
  * The tornado as seen from here: a stack of rings of streaked cloud that overlap into one smooth funnel, each turning.
  * Beyond the edge of the visible world it is drawn nearer and smaller by the same amount, which looks just the same,
- * so it can be made out on the horizon whatever the render distance.
+ * so it can be made out on the horizon whatever the render distance. Over water it is a waterspout: slimmer, paler,
+ * and with a ring of white spray at its foot where the dust would be.
  */
 public abstract class Funnel extends SingleQuadParticle {
 	/** The dust cloud thrown up at the foot, and the low dark cloud it all hangs from. */
@@ -57,7 +58,8 @@ public abstract class Funnel extends SingleQuadParticle {
 		for (int i = 0; i < SHOWN.length; i++)
 			// The game may throw particles away without telling them, so go by whether they still move.
 			if ((SHOWN[i] == null || !SHOWN[i].isAlive() || ticks - SHOWN[i].seen > 3) && mc.particleEngine.createParticle(LivingSeasons.FUNNEL, eye.x, eye.y, eye.z, i, 0, 0) instanceof Ring ring) SHOWN[i] = ring;
-		for (int i = 0; i < 2; i++) level.addParticle(LivingSeasons.DEBRIS, true, true, eye.x, eye.y, eye.z, random.nextDouble() * 0.3, random.nextDouble() * Math.PI * 2, 0);
+		// The stronger it is, the more it throws up. Over water that is spray.
+		for (int i = 0; i < 1 + t.category() / 2 + (int) (t.wet() * (1 + t.category())); i++) level.addParticle(LivingSeasons.DEBRIS, true, true, eye.x, eye.y, eye.z, random.nextDouble() * 0.3, random.nextDouble() * Math.PI * 2, 0);
 		double far = Math.hypot(t.x() - eye.x, t.z() - eye.z);
 		if (level.getGameTime() % 50 == 0) {
 			// A low rumble from that way, just loud enough to turn your head.
@@ -145,7 +147,7 @@ public abstract class Funnel extends SingleQuadParticle {
 			}
 			seen = ticks;
 			int i = number - DUST;
-			double climb = t.age() * 0.09, down = t.strength(), day = day(), wide = t.width();
+			double climb = t.age() * 0.09, down = t.strength(), day = day(), wide = t.width(), wet = t.wet();
 			// Lumps that travel up the funnel, so its outline is never still.
 			double lump = Math.sin(number * 0.19 - climb) * 0.6 + Math.sin(number * 0.43 - climb * 1.7 + 2) * 0.4;
 			// Each ring is a step further round than the one below, so the streaks wind up the funnel, but never evenly.
@@ -154,10 +156,11 @@ public abstract class Funnel extends SingleQuadParticle {
 			if (i < 0) {
 				// Dust: a bowl that is widest a little above the ground.
 				double up = (double) number / DUST;
-				put(t, (1 + up * 17) / Tornado.height(ground), 0, 0, (9 + 17 * Math.sin(Math.PI * (0.2 + 0.7 * up))) * Math.sqrt(wide) * (1 + 0.16 * Math.sin(number * 1.7 - climb * 1.3)), number);
-				alpha = (float) (0.36 * (1 - up * 0.68) * Math.clamp((down - 0.75) * 4, 0, 1));
+				put(t, (1 + up * Mth.lerp(wet, 17, 11)) / Tornado.height(ground), 0, 0, (9 + 17 * Math.sin(Math.PI * (0.2 + 0.7 * up))) * Math.sqrt(wide) * (1 + 0.16 * Math.sin(number * 1.7 - climb * 1.3)), number);
+				alpha = (float) (Mth.lerp(wet, 0.36, 0.5) * (1 - up * 0.68) * Math.clamp((down - 0.75) * 4, 0, 1));
 				light = (float) Mth.lerp(day, 0.05, 0.33);
-				setColor(light * 1.08F, light * 0.98F, light * 0.82F);
+				float spray = (float) Mth.lerp(day, 0.12, 1), w = (float) wet;
+				setColor(Mth.lerp(w, light * 1.08F, spray * 0.9F), Mth.lerp(w, light * 0.98F, spray * 0.97F), Mth.lerp(w, light * 0.82F, spray));
 			} else if (i >= HEIGHTS.length) {
 				// The cloud it hangs from, darker than the sky around it and wider the higher up.
 				int n = i - HEIGHTS.length;
@@ -167,14 +170,15 @@ public abstract class Funnel extends SingleQuadParticle {
 				setColor(sky * 0.92F, sky * 0.95F, sky * 1.08F);
 			} else {
 				double h = HEIGHTS[i];
-				put(t, h, 0, 0, Tornado.radius(h) * wide * (1 + 0.07 * lump), number);
+				put(t, h, 0, 0, Tornado.radius(h) * wide * (1 - 0.35 * wet * (1 - h)) * (1 + 0.07 * lump), number);
 				// It comes down out of the cloud, and is drawn up into it again at the end.
 				double shown = Math.clamp((down * 1.25 - (1 - h)) / 0.25, 0, 1);
 				alpha = (float) (0.42 * shown);
-				light = (float) (Mth.lerp(day, 0.07, 0.5) * (1 + 0.1 * lump));
+				light = (float) (Mth.lerp(day, 0.07, 0.5 + 0.1 * wet) * (1 + 0.1 * lump));
 				float up = (float) Math.clamp((h - 0.4) / 0.5, 0, 1);
 				up = up * up * (3 - 2 * up);
-				setColor(Mth.lerp(up, light, sky), Mth.lerp(up, light * 1.01F, sky * 1.03F), Mth.lerp(up, light * 1.06F, sky * 1.17F));
+				float blue = (float) wet;
+				setColor(Mth.lerp(up, light * (1 - 0.12F * blue), sky), Mth.lerp(up, light * 1.01F, sky * 1.03F), Mth.lerp(up, light * (1.06F + 0.08F * blue), sky * 1.17F));
 			}
 			setSprite(sprites.get(Math.floorMod((int) turn, FRAMES), FRAMES - 1));
 			setAlpha(alpha);
@@ -187,7 +191,7 @@ public abstract class Funnel extends SingleQuadParticle {
 
 	/** Something torn loose, whipped round the foot. */
 	static class Debris extends Funnel {
-		private final double h, start, wide = 7 + random.nextDouble() * 20, size = 0.25 + random.nextDouble() * 0.4;
+		private final double h, start, wide = (7 + random.nextDouble() * 20) * (Tornado.current == null ? 1 : Math.sqrt(Tornado.current.width())), size = 0.25 + random.nextDouble() * 0.4;
 
 		Debris(ClientLevel level, double x, double y, double z, double h, double start, SpriteSet sprites) {
 			super(level, x, y, z, sprites);
@@ -203,10 +207,11 @@ public abstract class Funnel extends SingleQuadParticle {
 		@Override
 		void place(Tornado t) {
 			double a = start + age * 0.55 / Math.sqrt(wide);
-			put(t, h + age * 0.0006, Math.cos(a) * wide, Math.sin(a) * wide, size, -1);
+			put(t, h + age * 0.0006, Math.cos(a) * wide, Math.sin(a) * wide, size * (1 - 0.4 * t.wet()), -1);
 			setAlpha((float) (Math.clamp((t.strength() - 0.75) * 4, 0, 1) * Math.sin(Math.PI * (age + 0.5) / (lifetime + 1))));
 			float light = (float) Mth.lerp(day(), 0.03, 0.13);
-			setColor(light * 1.2F, light, light * 0.8F);
+			float spray = (float) Mth.lerp(day(), 0.1, 0.85), w = (float) t.wet();
+			setColor(Mth.lerp(w, light * 1.2F, spray * 0.88F), Mth.lerp(w, light, spray * 0.96F), Mth.lerp(w, light * 0.8F, spray));
 		}
 
 		static ParticleProvider<SimpleParticleType> provider(SpriteSet sprites) {

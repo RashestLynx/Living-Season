@@ -21,7 +21,7 @@ const SWITCHES = [
   ["floods", "Spring floods"],
   ["wildfires", "Wildfires"],
   ["severeStorms", "Severe storms"],
-  ["tornadoes", "Tornadoes (far away, never break buildings)"],
+  ["tornadoes", "Tornadoes (tear up the land, never buildings)"],
 ];
 
 function real(minutes) {
@@ -78,8 +78,8 @@ async function season(player) {
 }
 
 const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Blizzard (only in winter)", true, true], ["Severe thunderstorm (4 in 10 bring a tornado)", "severe"], ["Severe thunderstorm with a tornado", "tornado"]];
-function severe(sky) {
-  if (!Engine.setSevere(sky === "tornado")) return "It is too cold for a thunderstorm in winter";
+function severe(sky, category) {
+  if (!Engine.setSevere(sky === "tornado", category >= 1 ? Math.min(5, Math.floor(category)) : undefined)) return "It is too cold for a thunderstorm in winter";
   return sky === "tornado" ? "A severe thunderstorm rolls in, and a tornado will form far away in a few seconds" : "A severe thunderstorm rolls in. Four in ten bring a tornado";
 }
 
@@ -146,8 +146,8 @@ export function registerCommands(registry) {
     Engine.setSpeed(clamp(times, 0, 10000));
     return times <= 0 ? "Seasons paused" : `Seasons now run at x${times}`;
   });
-  add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [], (p, sky) => {
-    if (sky === "severe" || sky === "tornado") return severe(sky);
+  add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [{ name: "category", type: Float }], (p, sky, category) => {
+    if (sky === "severe" || sky === "tornado") return severe(sky, category);
     Engine.setStorm(sky !== "clear", sky === "blizzard");
     return sky === "clear" ? "Skies clear" : sky === "storm" ? "A storm rolls in" : "A blizzard hits (it only bites where it is cold enough to snow)";
   });

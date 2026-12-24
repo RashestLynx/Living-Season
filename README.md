@@ -100,6 +100,21 @@ It forms far away, at least 140 blocks from everybody, and drifts past at a dist
 to it and it throws you, along with animals, monsters and items out in the open, and tears leaves off the trees. A roof is
 shelter, and it never breaks buildings.
 
+Over water it turns into a **waterspout**, slimmer and paler with a ring of white spray at its foot.
+
+Every tornado gets a random **category** from 1 to 5, each as likely as the others. The higher, the thicker the funnel, the
+wider its track and the harder it throws. The damage to the land stays.
+
+| Category | Track | Plants and ground | Trees | Water |
+|---|---|---|---|---|
+| 1 | 10 blocks wide | Loose leaves and some plants gone | Stand | Ruffled |
+| 2 | 14 | All plants gone, patches of bare dirt | Stand | Ruffled |
+| 3 | 18 | Topsoil gone, 1 deep | Small ones snap | Hollowed 2 deep |
+| 4 | 24 | Dug up to 2 deep | Most come down | 3 deep |
+| 5 | 32 | A trench up to 4 deep | All come down | 5 deep |
+
+Seas and lakes fill up again after it has passed. Land with anything built on it or within three blocks is left alone.
+
 The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
 
 Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
@@ -167,6 +182,10 @@ months. When you come back the land around you catches up, nearest first. New wo
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
 and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires. Living Seasons Tornado adds severe storms and tornadoes.
 
+**How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
+a time, nearest first, so give it a few minutes in a new place. The slider goes from 4 to 32 chunks. To see that far, set
+**Render Distance** in Video Settings at least as high.
+
 **How far the seasons reach (Bedrock):** the land looks like the season up to 40 chunks (640 blocks) away: snow, frozen
 lakes, bare trees, faded grass. The slider in the `/seasons` menu, under **Settings**, goes up to 64 for fast devices, or down to only the land
 close to you for slow ones. Distant land is painted a piece at a time, nearest first, so give it a few minutes in a new place.
@@ -192,6 +211,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
 | `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `severe` and `tornado` need Living Seasons Tornado |
+| `/seasons weather tornado <1 to 5>` | A tornado of that category. Only in Living Seasons Tornado |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
 | `/seasons avalanche` | Set off the slope you stand on |
 | `/seasons lightning` | Lightning ahead of you |
@@ -212,6 +232,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
 | `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `severe` and `tornado` need Living Seasons Tornado |
+| `/seasonweather tornado <1 to 5>` | A tornado of that category. Only in Living Seasons Tornado |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |
 | `/drylightning` | Lightning ahead of you |

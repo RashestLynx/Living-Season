@@ -7,35 +7,47 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** What a tornado does where it passes: tears leaves off and throws about whatever is out in the open. It never breaks a building. */
+/** What a tornado does where it passes: throws about whatever is out in the open and tears up the land, as Scour says. It never breaks a building. */
 public class Twister {
-	private static final int REACH = 14, LIFT = 24;
+	private static final int LIFT = 24;
 
 	/** True if one formed. */
-	static boolean form(ServerLevel level) {
+	static boolean form(ServerLevel level, int category) {
 		List<double[]> people = level.players().stream().map(p -> new double[]{p.getX(), p.getZ()}).toList();
-		Tornado t = Tornado.form(people, level.random);
+		Tornado t = Tornado.form(people, category, level.random);
 		if (t == null) return false;
 		Tornado.current = t;
+		Scour.clear();
 		tell(level);
-		LivingSeasons.LOG.info("A tornado forms near {}, {}", (int) t.x(), (int) t.z());
+		LivingSeasons.LOG.info("A category {} tornado forms near {}, {}", category, (int) t.x(), (int) t.z());
 		return true;
 	}
 
 	static void clear() {
 		Tornado.current = null;
+		Scour.clear();
+	}
+
+	/** For tests: as if no tornado had been here. */
+	public static void forget() {
+		Scour.clear();
 	}
 
 	private static void tell(ServerLevel level) {
@@ -49,22 +61,45 @@ public class Twister {
 		if (t == null) return;
 		t = t.older();
 		if (!storm) t = t.dying();
+		// It passes too far away for the land there to be awake, so keep the little it touches awake.
+		if (t.age() % 100 == 1) level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos((int) Math.floor(t.x()) >> 4, (int) Math.floor(t.z()) >> 4), 3);
+		if (t.age() % 20 == 5) t = t.above(water(level, t.x(), t.z()));
 		Tornado.current = t.over() ? null : t;
 		if (t.over() || t.age() % 40 == 0) tell(level);
 		if (!t.over() && t.strength() > 0.85) rage(level, t);
 	}
 
+	/** Whether most of the ground at its foot is open water. A puddle or a brook is not enough. */
+	public static boolean water(ServerLevel level, double x, double z) {
+		int wet = 0;
+		for (int[] d : new int[][]{{0, 0}, {5, 0}, {-5, 0}, {0, 5}, {0, -5}}) if (waterAt(level, (int) Math.floor(x) + d[0], (int) Math.floor(z) + d[1])) wet++;
+		return wet >= 3;
+	}
+
+	private static boolean waterAt(ServerLevel level, int x, int z) {
+		LevelChunk chunk = SnowPhysics.chunk(level, x, z);
+		if (chunk != null) {
+			// It draws the top layers of the water up, so look a little below too.
+			BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15), z);
+			return chunk.getFluidState(p).is(FluidTags.WATER);
+		}
+		// Not loaded yet, but the map of the world still tells where the seas and rivers are.
+		var biome = level.getUncachedNoiseBiome(x >> 2, level.getSeaLevel() >> 2, z >> 2);
+		return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER);
+	}
+
 	public static void rage(ServerLevel level, Tornado t) {
 		int x = (int) Math.floor(t.x()), z = (int) Math.floor(t.z());
 		if (SnowPhysics.chunk(level, x, z) == null) return;
-		for (int i = 0; i < 6; i++) FallLeaves.tear(level, x + level.random.nextInt(17) - 8, z + level.random.nextInt(17) - 8);
+		Scour.tick(level, t);
+		double reach = t.reach(), force = t.force();
 		double g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-		for (Entity e : level.getEntities((Entity) null, new AABB(t.x() - REACH, g - 6, t.z() - REACH, t.x() + REACH, g + LIFT + 10, t.z() + REACH), e -> (e instanceof LivingEntity || e instanceof ItemEntity) && !e.isPassenger())) {
+		for (Entity e : level.getEntities((Entity) null, new AABB(t.x() - reach, g - 6, t.z() - reach, t.x() + reach, g + LIFT + 10, t.z() + reach), e -> (e instanceof LivingEntity || e instanceof ItemEntity) && !e.isPassenger())) {
 			if (e instanceof ServerPlayer p && (p.isCreative() || p.isSpectator())) continue;
 			double dx = e.getX() - t.x(), dz = e.getZ() - t.z(), r = Math.max(0.5, Math.hypot(dx, dz));
 			// A roof is shelter.
-			if (r > REACH || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, e.getBlockX(), e.getBlockZ()) > e.getY() + e.getBbHeight() + 0.5) continue;
-			double pull = 1 - r / (REACH + 2.0), in = e.getY() - g > LIFT ? -0.12 : 0.05;
+			if (r > reach || level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, e.getBlockX(), e.getBlockZ()) > e.getY() + e.getBbHeight() + 0.5) continue;
+			double pull = (1 - r / (reach + 2)) * force, in = e.getY() - g > LIFT ? -0.12 : 0.05;
 			dx /= r;
 			dz /= r;
 			Vec3 v = e.getDeltaMovement();

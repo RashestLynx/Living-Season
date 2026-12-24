@@ -24,6 +24,8 @@ public class SeasonConfig {
 	public boolean severeStorms = true;
 	/** Four in ten severe storms bring one, far away. */
 	public boolean tornadoes = true;
+	/** How many chunks away the land has seasons. Only land the game shows (its render distance) can have them. */
+	public int seasonDistance = 32;
 	/** Average number of dry-lightning strikes near each player during a summer drought. 0 disables them. */
 	public double droughtLightningPerSummer = 1.5;
 	/** Fraction of melted layers that runs off as water instead of soaking into the ground. */
@@ -48,6 +50,7 @@ public class SeasonConfig {
 				if (read != null) INSTANCE = read;
 			}
 			if (!(INSTANCE.daysPerYear >= 1)) INSTANCE.daysPerYear = 1;
+			INSTANCE.seasonDistance = Math.clamp(INSTANCE.seasonDistance, 4, 32);
 			Files.writeString(file, gson.toJson(INSTANCE));
 		} catch (Exception e) {
 			LivingSeasons.LOG.warn("Could not read {}, using defaults", file, e);

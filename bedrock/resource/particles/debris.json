@@ -10,7 +10,7 @@
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": 4
+        "num_particles": "v.many * (1 + v.wet)"
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.1
@@ -21,15 +21,15 @@
       },
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "v.ox + v.k * (7 + v.particle_random_1 * 20) * math.cos(v.particle_random_2 * 360 + v.particle_age * 630 / math.sqrt(7 + v.particle_random_1 * 20))",
+          "v.ox + v.k * v.wide * (7 + v.particle_random_1 * 20) * math.cos(v.particle_random_2 * 360 + v.particle_age * 630 / math.sqrt(7 + v.particle_random_1 * 20))",
           "v.oy + v.k * (v.particle_random_3 * 38 + v.particle_age * 1.6)",
-          "v.oz + v.k * (7 + v.particle_random_1 * 20) * math.sin(v.particle_random_2 * 360 + v.particle_age * 630 / math.sqrt(7 + v.particle_random_1 * 20))"
+          "v.oz + v.k * v.wide * (7 + v.particle_random_1 * 20) * math.sin(v.particle_random_2 * 360 + v.particle_age * 630 / math.sqrt(7 + v.particle_random_1 * 20))"
         ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "v.k * (0.25 + v.particle_random_4 * 0.4)",
-          "v.k * (0.25 + v.particle_random_4 * 0.4)"
+          "v.k * (0.25 + v.particle_random_4 * 0.4) * (1 - 0.4 * v.wet)",
+          "v.k * (0.25 + v.particle_random_4 * 0.4) * (1 - 0.4 * v.wet)"
         ],
         "facing_camera_mode": "lookat_xyz",
         "uv": {
@@ -47,9 +47,9 @@
       },
       "minecraft:particle_appearance_tinting": {
         "color": [
-          "0.04 + 0.12 * v.light",
-          "0.03 + 0.1 * v.light",
-          "0.02 + 0.08 * v.light",
+          "math.lerp(0.04 + 0.12 * v.light, 0.09 + 0.66 * v.light, v.wet)",
+          "math.lerp(0.03 + 0.1 * v.light, 0.1 + 0.72 * v.light, v.wet)",
+          "math.lerp(0.02 + 0.08 * v.light, 0.1 + 0.75 * v.light, v.wet)",
           "v.power"
         ]
       }

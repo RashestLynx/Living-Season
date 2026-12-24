@@ -21,6 +21,8 @@ const VISITS_PER_SEASON = 650;
 const WEATHER_VISITS_PER_DAY = 93, WEATHER_LUMP = 3;
 /** A gap in real time this long means nobody was playing. */
 const AWAY_MS = 60000;
+/** The category somebody asked for. Nothing leaves it to chance. */
+let category;
 /** asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
 const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0 };
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
@@ -134,11 +136,12 @@ export function setStorm(wet, blizzard, thunder = false) {
 }
 
 /** A severe thunderstorm. False in winter, when it is too cold for one. */
-export function setSevere(withTornado) {
+export function setSevere(withTornado, asCategory) {
   if (now.clock.freezing(66)) return false;
   setStorm(true, false, true);
   state.severe = true;
   state.tornado = withTornado ? 100 : brew();
+  category = asCategory;
   publish();
   return true;
 }
@@ -153,7 +156,7 @@ function severeStorm() {
     flashes(here);
     // With nobody about, or everybody too spread out, it waits.
     if (state.tornado > 0) state.tornado--;
-    else if (state.tornado === 0 && tick % 20 === 0 && Tornado.form(here)) state.tornado = -1;
+    else if (state.tornado === 0 && tick % 20 === 0 && Tornado.form(here, category)) state.tornado = -1;
   }
   if (Tornado.current()) Tornado.tick(here, state.severe, daylight());
 }
@@ -202,6 +205,7 @@ function weather() {
   const severe = spell.thunder && config.severeStorms && Weather.severe();
   Object.assign(state, { asked: false, severe, wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
   state.tornado = severe ? brew() : -1;
+  category = undefined;
   // The wind comes round with the weather.
   if (!windLocked) windTarget = state.wind + (Math.random() - 0.5) * 120;
   publish();
@@ -483,5 +487,5 @@ export function status(player) {
   const c = now.clock, { x, y, z } = player.location, bx = Math.floor(x), bz = Math.floor(z);
   const compass = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
   const sky = c.blizzard ? "blizzard" : !now.storm ? "clear" : c.freezing(66) ? "snowing" : state.severe ? "severe thunderstorm" : state.thunder ? "thunderstorm" : "raining";
-  return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (Tornado.current() ? ` TORNADO ${Tornado.where(player.location, compass)}.` : "") + (behind.length ? ` ${behind.length} chunks are still catching up.` : "") + (Far.waiting() ? " The land in the distance is still changing." : "");
+  return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (Tornado.current() ? ` ${Tornado.name()} ${Tornado.where(player.location, compass)}.` : "") + (behind.length ? ` ${behind.length} chunks are still catching up.` : "") + (Far.waiting() ? " The land in the distance is still changing." : "");
 }
