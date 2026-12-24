@@ -23,9 +23,9 @@ world before you switch.
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.5+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.5+mc1.21.11.jar)** |
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.6+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.6+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.2-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.2-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.3-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.3-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -166,12 +166,14 @@ On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **
 and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires and severe storms. Living Seasons Tornado adds one for tornadoes.
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
-a time, nearest first, so give it a few minutes in a new place. The slider goes from 4 to 32 chunks. To see that far, set
+a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set
 **Render Distance** in Video Settings at least as high. Living Seasons Tornado does not have this slider yet.
 
 **How far the seasons reach (Bedrock):** the land looks like the season up to 40 chunks (640 blocks) away: snow, frozen
 lakes, bare trees, faded grass. The slider in the `/seasons` menu, under **Settings**, goes up to 64 for fast devices, or down to only the land
-close to you for slow ones. Distant land is painted a piece at a time, nearest first, so give it a few minutes in a new place.
+close to you for slow ones. Distant land is painted a piece at a time, starting with what is ahead of you, so give it a few minutes in a new place.
+
+**Slow devices:** the mod only uses the time the game has to spare. When the game struggles, the distance fills in more slowly, but no land is skipped.
 
 Snowfall, wind and melting happen live within 4 chunks of each player. That goes up to 12, but also set **Simulation
 Distance** in the world's own settings to the same number or higher, because Minecraft puts land beyond that to sleep.
