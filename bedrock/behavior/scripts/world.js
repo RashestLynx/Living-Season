@@ -59,12 +59,26 @@ export function initWorld() {
 
 // ---------------------------------------------------------------- blocks
 
+/** The blocks of the column being painted. The game's blocks stay up to date by themselves, so one lookup each is enough. */
+let heldX, heldZ;
+const held = new Map();
+export function hold(x, z) {
+  heldX = x;
+  heldZ = z;
+  held.clear();
+}
+
 export function block(x, y, z) {
+  const mine = x === heldX && z === heldZ;
+  let b = mine ? held.get(y) : undefined;
+  if (b) return b;
   try {
-    return dim.getBlock({ x, y, z });
+    b = dim.getBlock({ x, y, z });
   } catch (e) {
     return undefined;
   }
+  if (mine && b) held.set(y, b);
+  return b;
 }
 
 export const typeAt = (x, y, z) => block(x, y, z)?.typeId ?? "";

@@ -80,6 +80,7 @@ public class LivingSeasons implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> SeasonCommands.register(dispatcher));
 		ServerLifecycleEvents.SERVER_STARTED.register(SeasonEngine::start);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> SeasonEngine.stop());
+		ServerTickEvents.START_SERVER_TICK.register(server -> CatchUp.tickStarts());
 		ServerTickEvents.END_WORLD_TICK.register(level -> {
 			for (var player : level.players()) dev.livingseasons.block.HeldLightBlock.follow(level, player);
 			if (level.dimension() == ServerLevel.OVERWORLD) SeasonEngine.tick(level);

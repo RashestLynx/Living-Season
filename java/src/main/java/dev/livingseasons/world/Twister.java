@@ -88,10 +88,16 @@ public class Twister {
 		return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER);
 	}
 
+	/** Tearing up land beside a chunk that is still loading would make the whole game wait for it. */
+	private static boolean landIsThere(ServerLevel level, int x, int z) {
+		for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (SnowPhysics.chunk(level, x + dx * 16, z + dz * 16) == null) return false;
+		return true;
+	}
+
 	public static void rage(ServerLevel level, Tornado t) {
 		int x = (int) Math.floor(t.x()), z = (int) Math.floor(t.z());
 		if (SnowPhysics.chunk(level, x, z) == null) return;
-		Scour.tick(level, t);
+		if (landIsThere(level, x, z)) Scour.tick(level, t);
 		double reach = t.reach(), force = t.force();
 		double g = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 		for (Entity e : level.getEntities((Entity) null, new AABB(t.x() - reach, g - 6, t.z() - reach, t.x() + reach, g + LIFT + 10, t.z() + reach), e -> (e instanceof LivingEntity || e instanceof ItemEntity) && !e.isPassenger())) {

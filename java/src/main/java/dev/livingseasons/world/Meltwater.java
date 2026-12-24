@@ -84,10 +84,17 @@ public class Meltwater {
 		}
 	}
 
+	/** Right beside land that is not loaded. Water there would make the whole game wait for that land. */
+	private static boolean edge(ServerLevel level, int x, int z) {
+		if ((x + 2 & 15) > 3 && (z + 2 & 15) > 3) return false;
+		for (int dx = -2; dx <= 2; dx += 4) for (int dz = -2; dz <= 2; dz += 4) if (SnowPhysics.chunk(level, x + dx, z + dz) == null) return true;
+		return false;
+	}
+
 	/** Bare ground height, treating floodwater and snow as if they were not there. */
 	private static int bed(ServerLevel level, int x, int z) {
 		var c = SnowPhysics.chunk(level, x, z);
-		if (c == null) return SnowPhysics.NONE;
+		if (c == null || edge(level, x, z)) return SnowPhysics.NONE;
 		int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
 		return c.getBlockState(new BlockPos(x, y - 1, z)).is(ModBlocks.FLOODWATER) ? y - 1 : y;
 	}

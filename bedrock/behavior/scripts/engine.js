@@ -28,6 +28,24 @@ const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
+/**
+ * Milliseconds a tick for everything here: more while the game keeps up, a good deal less once it falls behind.
+ * Single ticks come early or late all the time, by 15 ms and more, and the game makes up for it. Only time it does not make up counts.
+ * One long hitch is not enough either. limit is what turned out to be too much last time: it is gone back to carefully, and forgotten bit by bit.
+ */
+const LEAST = 1.5, MOST = 32, JITTER = 20, BEHIND = 40;
+let allowance = 8, debt = 0, limit = MOST;
+function listen(gap) {
+  debt = Math.max(0, debt + Math.min(gap, 85) - 50.2);
+  limit = Math.min(MOST, limit + 0.03);
+  if (debt >= BEHIND) {
+    limit = allowance;
+    allowance = Math.max(LEAST, allowance * 0.7);
+    debt = 0;
+  } else if (debt < JITTER) allowance = Math.min(MOST, allowance + (allowance < limit * 0.8 ? 0.15 : 0.02));
+}
+/** How well the device keeps up, from nearly 0 to 1. */
+export const pace = () => allowance / MOST;
 
 export function start() {
   loadConfig();
@@ -46,7 +64,7 @@ export function start() {
 }
 
 /** Milliseconds a tick may use. Seasons that reach further get more, up to twice as much. */
-const budget = () => config.msPerTick * clamp(config.radius / 6, 1, 2);
+const budget = () => config.msPerTick * clamp(config.radius / 6, 1, 2) * clamp(pace() * 2, 0.1, 1);
 
 const perTick = () => (state.speed / (config.daysPerYear * 24000)) * 4;
 
@@ -346,6 +364,7 @@ function advance() {
   const began = Date.now(), gap = began - state.wall;
   tick++;
   state.wall = began;
+  listen(gap);
   if (gap > AWAY_MS) away(gap);
   state.year = wrap(state.year + perTick());
   state.total += perTick();
@@ -365,7 +384,7 @@ function advance() {
     now.day = t < 12500 || t > 23500;
     survey();
   }
-  if (tick % 40 === 3) Far.plan();
+  if (tick % 20 === 3) Far.plan();
   if (tick % 100 === 0) save();
   if (tick % 5 === 0) W.saveSome();
   if (tick % 40 === 0) saveSeen(false);
@@ -375,12 +394,13 @@ function advance() {
   if (Leaves.leafWork()) Leaves.swapSome(250);
   if (state.speed <= 0) return;
   // Two thirds of the time goes to catching up while there is any to do.
-  if (behind.length) catchUp(began + Math.max(budget() * 1.6, 12));
+  if (behind.length) catchUp(began + Math.max(budget() * 1.6, 12 * clamp(pace() * 2, 0.1, 1)));
   droughtLightning();
   // However busy the rest was, the season itself always gets its turn.
-  live(Math.max(until, Date.now() + budget() / 2) + 3);
+  live(Math.max(until, Date.now() + budget() / 2) + 3 * clamp(pace() * 2, 0.1, 1));
   // The distance comes last, and gets more once the land close by is done.
-  Far.tick(Date.now() + config.msPerTick * (behind.length ? 0.5 : 3));
+  const t = Date.now(), spare = Math.max(LEAST, began + (allowance * config.msPerTick) / 8 - t);
+  Far.tick(t + (behind.length ? Math.min(spare, config.msPerTick / 2) : spare));
 }
 
 /** The ordinary course of the season, on random columns near the players. */
@@ -400,7 +420,7 @@ function live(until) {
       const c = near[rnd(near.length)];
       visit(clock, c.x + rnd(16), c.z + rnd(16), season ? boost : 0, season ? 0 : boost * WEATHER_LUMP, now.storm);
       done++;
-      if (Date.now() > until + 6) return Math.max(0, wanted - (i + 1) * boost);
+      if (Date.now() > until + 6 * clamp(pace() * 2, 0.1, 1)) return Math.max(0, wanted - (i + 1) * boost);
     }
     return Math.max(0, wanted - n * boost);
   };
