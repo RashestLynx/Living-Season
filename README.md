@@ -9,9 +9,9 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.2+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.2+mc1.21.11.jar)** |
+| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.3+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.3+mc1.21.11.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.3.1-bedrock.mcaddon](../../raw/main/download/living-seasons-1.3.1-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.0-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.0-bedrock.mcaddon)** |
 
 ## Install (Java)
 
@@ -140,10 +140,12 @@ months. When you come back the land around you catches up, nearest first. New wo
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
 and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires.
 
-**How far the seasons reach (Bedrock):** normally 4 chunks (64 blocks) around each player. **Settings** in the `/seasons`
-menu goes from 2 for slow devices up to 12 for fast ones. Also set **Simulation Distance** in the world's own settings to
-the same number or higher, because Minecraft puts land beyond that to sleep. The farther it reaches, the longer the land
-takes to catch up after you have been away.
+**How far the seasons reach (Bedrock):** the land looks like the season up to 40 chunks (640 blocks) away: snow, frozen
+lakes, bare trees, faded grass. The slider in the `/seasons` menu, under **Settings**, goes up to 64 for fast devices, or down to only the land
+close to you for slow ones. Distant land is painted a piece at a time, nearest first, so give it a few minutes in a new place.
+
+Snowfall, wind and melting happen live within 4 chunks of each player. That goes up to 12, but also set **Simulation
+Distance** in the world's own settings to the same number or higher, because Minecraft puts land beyond that to sleep.
 
 ![The settings screen](docs/settings.jpg)
 
@@ -180,7 +182,8 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/skipdays <days>` | Move ahead this many Minecraft days |
 | `/yearlength <days>` | Minecraft days in a year |
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
-| `/seasondistance <chunks>` | How far the seasons reach around each player, up to 12 |
+| `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
+| `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
 | `/seasonweather <clear\|storm\|blizzard>` | Change the weather |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |

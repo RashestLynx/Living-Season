@@ -81,6 +81,37 @@ export function canopy(clock, x, z, boost) {
   if (fell) W.forget(x, z);
 }
 
+/** Turns one column of leaves into what this time of year makes of it, all at once. True if any fell. */
+export function paint(clock, x, z) {
+  const c = col(x, z);
+  if (c.g === NONE || !W.isLeaf(c.top)) return false;
+  const top = c.g - 1, floor = Math.max(c.bare, top - 24);
+  let fell = false;
+  for (let y = top; y >= floor; y--) {
+    const b = block(x, y, z), ours = b?.typeId === LEAF;
+    if (!ours && !natural(b)) continue;
+    const l = clock.local(y), kind = ours ? b.permutation.getState("ls:kind") : KINDS.indexOf(b.typeId), turned = clock.leafTurn(y);
+    if (clock.leavesRegrow(y)) {
+      if (ours) b.setPermutation(perm(KINDS[kind], { persistent_bit: false, update_bit: false }));
+      continue;
+    }
+    if (turned <= 0) continue;
+    // The same share as would have dropped one by one by now.
+    const days = l <= 0.2 ? 9 : l < 2.45 ? 0 : l < 3.05 ? (l - 2.45) ** 2 / 1.2 : l - 2.75;
+    if (config.leavesFall && 1 - Math.exp(-19.5 * days) > noise(x, y + 97, z)) {
+      if (y === top) setDepth(x, c.g, z, 0);
+      W.remember(x, y, z, perm(KINDS[kind], { persistent_bit: false, update_bit: false }));
+      W.clear(x, y, z);
+      fell = true;
+      continue;
+    }
+    const tint = turned > noise(x, y, z) * 0.7 + 0.1 ? colour(x, y, z, kind) : GREEN;
+    if (!ours || b.permutation.getState("ls:tint") !== tint) b.setPermutation(perm(LEAF, { "ls:kind": kind, "ls:tint": tint }));
+  }
+  if (fell) W.forget(x, z);
+  return fell;
+}
+
 /** Leaves come back where they were, provided the trunk is still standing. */
 export function regrow(clock, x, z, boost) {
   let any = false;
@@ -167,6 +198,8 @@ export function rot(x, g, z) {
   const have = pileAt(x, g, z);
   if (have > 0) setPile(x, g, z, have, have - 1);
 }
+
+export const clearPile = (x, g, z) => setPile(x, g, z, pileAt(x, g, z), 0);
 
 /** Lands in a deep pile of leaves? Then it does not hurt. */
 export function cushions(entity) {

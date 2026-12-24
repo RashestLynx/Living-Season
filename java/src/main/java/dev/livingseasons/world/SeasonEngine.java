@@ -36,7 +36,7 @@ public class SeasonEngine {
 	/** A gap in real time this long means nobody was playing: paused, asleep, or an empty server. */
 	private static final long AWAY_MS = 60_000;
 
-	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall) {
+	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall, boolean asked) {
 		static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.DOUBLE.fieldOf("year").forGetter(Save::year),
 			Codec.DOUBLE.fieldOf("speed").forGetter(Save::speed),
@@ -44,7 +44,8 @@ public class SeasonEngine {
 			Codec.INT.fieldOf("storm").forGetter(Save::storm),
 			Codec.BOOL.fieldOf("blizzard").forGetter(Save::blizzard),
 			Codec.DOUBLE.optionalFieldOf("total", 0.0).forGetter(Save::total),
-			Codec.LONG.optionalFieldOf("wall", 0L).forGetter(Save::wall)).apply(i, Save::new));
+			Codec.LONG.optionalFieldOf("wall", 0L).forGetter(Save::wall),
+			Codec.BOOL.optionalFieldOf("asked", false).forGetter(Save::asked)).apply(i, Save::new));
 	}
 
 	private static final AttachmentType<Save> SAVE = AttachmentRegistry.createPersistent(LivingSeasons.id("clock"), Save.CODEC);
@@ -57,7 +58,8 @@ public class SeasonEngine {
 	private static double year, speed = 1, wind, windTarget;
 	/** Ticks until the weather next changes. 0 after a jump in time: roll afresh. */
 	private static int stormTimer;
-	private static boolean blizzard, windLocked;
+	/** asked: somebody chose this weather, so the drought does not cut it short. raining: what the sky did last tick. */
+	private static boolean blizzard, windLocked, asked, raining;
 	private static long now;
 	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
 	private static double total;
@@ -73,13 +75,15 @@ public class SeasonEngine {
 	public static void start(MinecraftServer server) {
 		overworld = server.overworld();
 		Save s = overworld.getAttached(SAVE);
-		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0);
+		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false);
 		year = SeasonClock.wrap(s.year);
 		speed = s.speed;
 		wind = windTarget = s.wind;
 		stormTimer = s.storm;
 		blizzard = s.blizzard;
 		total = s.total;
+		asked = s.asked;
+		raining = overworld.getLevelData().isRaining();
 		now = 0;
 		note = null;
 		long gone = System.currentTimeMillis() - s.wall;
@@ -109,7 +113,7 @@ public class SeasonEngine {
 	private static void publish() {
 		double a = Math.toRadians(wind);
 		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard);
-		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall));
+		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked));
 	}
 
 	private static void sync() {
@@ -125,6 +129,7 @@ public class SeasonEngine {
 		total += SeasonClock.wrap(y - year);
 		year = SeasonClock.wrap(y);
 		stormTimer = 0;
+		asked = false;
 		if (!SeasonClock.current.freezing(64)) blizzard = false;
 		sync();
 	}
@@ -134,6 +139,7 @@ public class SeasonEngine {
 		year = SeasonClock.wrap(year + ticks * perTick());
 		total += ticks * perTick();
 		stormTimer = 0;
+		asked = false;
 		blizzard = false;
 		// Whole days only, so the sun is where you left it.
 		if (overworld.getGameRules().get(GameRules.ADVANCE_TIME)) overworld.setDayTime(overworld.getDayTime() + (long) (ticks / 24000) * 24000);
@@ -187,7 +193,10 @@ public class SeasonEngine {
 	public static void setStorm(ServerLevel level, boolean snow, boolean asBlizzard) {
 		blizzard = asBlizzard;
 		stormTimer = 12000;
-		level.setWeatherParameters(snow ? 0 : 12000, snow ? 12000 : 0, snow, false);
+		asked = true;
+		raining = snow;
+		// A little longer than ours, so that the game does not change it first.
+		level.setWeatherParameters(snow ? 0 : 12200, snow ? 12200 : 0, snow, false);
 		sync();
 	}
 
@@ -234,12 +243,25 @@ public class SeasonEngine {
 			sync();
 		}
 		if (!level.getGameRules().get(GameRules.ADVANCE_WEATHER)) return;
-		boolean fresh = stormTimer <= 0, driedUp = level.isRaining() && Weather.parched(clock) && stormTimer > 200;
+		boolean wet = level.getLevelData().isRaining();
+		if (wet != raining) {
+			// Somebody used /weather or slept through a storm: go along with it.
+			raining = wet;
+			stormTimer = 12000;
+			asked = true;
+			if (!wet && blizzard) {
+				blizzard = false;
+				sync();
+			}
+		}
+		boolean fresh = stormTimer <= 0, driedUp = !asked && level.isRaining() && Weather.parched(clock) && stormTimer > 200;
 		if (driedUp) stormTimer = 200;
 		if (--stormTimer > 0) return;
 		Weather.Spell spell = Weather.next(clock, level.isRaining(), fresh, SeasonConfig.INSTANCE.blizzards, level.random);
 		stormTimer = (int) Math.max(200, spell.length() / Math.max(1, speed));
 		blizzard = spell.blizzard();
+		asked = false;
+		raining = spell.wet();
 		level.setWeatherParameters(spell.wet() ? 0 : stormTimer + 200, spell.wet() ? stormTimer + 200 : 0, spell.wet(), spell.thunder());
 		// The wind comes round with the weather.
 		if (!windLocked) windTarget = wind + (level.random.nextDouble() - 0.5) * 120;

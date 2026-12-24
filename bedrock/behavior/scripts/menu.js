@@ -1,6 +1,6 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, PlayerPermissionLevel, Player, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { config, reach, FARTHEST } from "./config.js";
+import { config, reach, sight, FARTHEST, FARTHEST_VIEW } from "./config.js";
 import { clamp, SEASONS } from "./clock.js";
 import * as Engine from "./engine.js";
 import * as Avalanche from "./avalanche.js";
@@ -9,6 +9,7 @@ import * as Avalanche from "./avalanche.js";
 const YEARS = [12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280];
 /** Chunks. Minecraft itself offers 4 to 12 for how much of the world is awake. */
 const REACHES = [2, 4, 6, 8, 10, 12];
+const VIEW_STEP = 4;
 const SPEEDS = [0, 1, 2, 5, 10, 50, 100, 500];
 const COMPASS = ["east", "south", "west", "north"];
 const SWITCHES = [
@@ -46,21 +47,25 @@ const closest = (choices, to) => choices.reduce((best, c, i) => (Math.abs(c - to
 
 const reachNote = () => `Seasons now reach ${config.radius} chunks (${config.radius * 16} blocks) around each player.` + (config.radius > 4 ? ` Set Simulation Distance to ${config.radius} or more in the world's own settings too, or the far land stays asleep.` : "");
 
+const viewNote = () => (config.view > config.radius ? `The land now looks like the season up to ${config.view} chunks (${config.view * 16} blocks) away. Give it a few minutes.` : "Only the land close to you now changes with the seasons.");
+
 async function settings(player) {
-  const at = closest(YEARS, config.daysPerYear), far = closest(REACHES, config.radius);
+  const at = closest(YEARS, config.daysPerYear), far = closest(REACHES, config.radius), see = Math.round(config.view / VIEW_STEP) * VIEW_STEP;
   const form = new ModalFormData().title("Living Seasons")
     .dropdown("How long a season lasts, in real time", YEARS.map((d) => `${real((d / 4) * 20)} (${Math.round(d / 4)} Minecraft days)`), { defaultValueIndex: at })
-    .dropdown("How far the seasons reach around you. Never past the world's Simulation Distance", REACHES.map((r) => `${r} chunks (${r * 16} blocks)${r === 4 ? ", normal" : r === 2 ? ", for slow devices" : r === FARTHEST ? ", for fast devices" : ""}`), { defaultValueIndex: far });
+    .slider("Chunks away the land looks like the season (40 is normal, 0 is only close to you)", 0, FARTHEST_VIEW, { valueStep: VIEW_STEP, defaultValue: see })
+    .dropdown("How far snowfall, wind and melting reach around you. Never past the world's Simulation Distance", REACHES.map((r) => `${r} chunks (${r * 16} blocks)${r === 4 ? ", normal" : r === 2 ? ", for slow devices" : r === FARTHEST ? ", for fast devices" : ""}`), { defaultValueIndex: far });
   for (const [key, label] of SWITCHES) form.toggle(label, { defaultValue: config[key] });
   form.submitButton("Save");
   const { canceled, formValues } = await form.show(player);
   if (canceled) return;
-  const [length, distance, ...on] = formValues, changes = {};
+  const [length, view, distance, ...on] = formValues, changes = {};
   if (length !== at) changes.daysPerYear = YEARS[length];
+  if (view !== see) changes.view = view;
   if (distance !== far) changes.radius = REACHES[distance];
   SWITCHES.forEach(([key], i) => (changes[key] = on[i]));
   Engine.configure(changes);
-  player.sendMessage("Settings saved." + (distance !== far ? " " + reachNote() : ""));
+  player.sendMessage("Settings saved." + (view !== see ? " " + viewNote() : "") + (distance !== far ? " " + reachNote() : ""));
 }
 
 async function season(player) {
@@ -123,6 +128,10 @@ export function registerCommands(registry) {
   add("seasondistance", "How many chunks around each player have seasons", GameDirectors, [{ name: "chunks", type: Float }], [], (p, chunks) => {
     Engine.configure({ radius: reach(chunks) });
     return reachNote();
+  });
+  add("seasonview", "How many chunks away the land still looks like the season", GameDirectors, [{ name: "chunks", type: Float }], [], (p, chunks) => {
+    Engine.configure({ view: sight(chunks) });
+    return viewNote();
   });
   add("seasonspeed", "Speed everything up. 0 pauses the seasons", GameDirectors, [{ name: "times", type: Float }], [], (p, times) => {
     Engine.setSpeed(clamp(times, 0, 10000));

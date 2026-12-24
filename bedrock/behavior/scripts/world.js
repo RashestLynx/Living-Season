@@ -369,7 +369,12 @@ function save(m) {
 }
 
 export function saveSome() {
-  for (const m of dirty) return save(m);
+  // One at a time as a rule, more while a lot of land is being painted.
+  let n = 1 + (dirty.size >> 5);
+  for (const m of dirty) {
+    save(m);
+    if (--n <= 0) return;
+  }
 }
 
 export function saveAll() {

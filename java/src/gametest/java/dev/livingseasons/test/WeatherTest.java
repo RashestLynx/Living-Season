@@ -2,10 +2,13 @@ package dev.livingseasons.test;
 
 import dev.livingseasons.core.SeasonClock;
 import dev.livingseasons.core.Weather;
+import dev.livingseasons.world.SeasonEngine;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.gamerules.GameRules;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,5 +61,41 @@ public class WeatherTest {
 		System.out.println("[claim " + (wrong.isEmpty() ? "ok]   " : "FAIL] ") + "weather suits the season " + wrong);
 		if (wrong.isEmpty()) helper.succeed();
 		else helper.fail(Component.literal(wrong.toString()));
+	}
+
+	/** Rain somebody asked for lasts, even in the drought. Rain that was only rolled stops when the drought comes. */
+	@GameTest
+	public void chosenRainLasts(GameTestHelper helper) throws ReflectiveOperationException {
+		ServerLevel level = helper.getLevel();
+		var weather = SeasonEngine.class.getDeclaredMethod("weather", ServerLevel.class);
+		var asked = SeasonEngine.class.getDeclaredField("asked");
+		weather.setAccessible(true);
+		asked.setAccessible(true);
+		var rules = level.getGameRules();
+		boolean cycle = rules.get(GameRules.ADVANCE_WEATHER);
+		SeasonClock before = SeasonClock.current;
+		rules.set(GameRules.ADVANCE_WEATHER, true, level.getServer());
+		int[] lasted = new int[3];
+		for (int way = 0; way < 3; way++) {
+			SeasonEngine.setStorm(level, way != 1, false);
+			SeasonClock.current = new SeasonClock(1.7, 0, 1, 0, false);
+			if (way == 1) level.setWeatherParameters(0, 15000, true, false);
+			if (way == 2) asked.set(null, false);
+			while (level.getLevelData().isRaining() && lasted[way] < 11000) {
+				weather.invoke(null, level);
+				// The visible rain follows the weather slowly. Here it has to be there at once.
+				level.setRainLevel(1);
+				lasted[way]++;
+			}
+		}
+		SeasonEngine.setStorm(level, false, false);
+		level.setRainLevel(0);
+		SeasonClock.current = before;
+		rules.set(GameRules.ADVANCE_WEATHER, cycle, level.getServer());
+		boolean ok = lasted[0] == 11000 && lasted[1] == 11000 && lasted[2] < 400;
+		String seen = "ticks of rain in the drought: chosen " + lasted[0] + ", /weather " + lasted[1] + ", rolled " + lasted[2];
+		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "chosen rain lasts: " + seen);
+		if (ok) helper.succeed();
+		else helper.fail(Component.literal(seen));
 	}
 }

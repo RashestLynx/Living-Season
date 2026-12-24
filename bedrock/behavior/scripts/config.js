@@ -21,6 +21,8 @@ export const DEFAULTS = {
    * the world's own simulation distance is asleep, so nothing can happen there however high this is.
    */
   radius: 4,
+  /** How many chunks away the land still gets the look of the season: snow, bare trees, faded grass. 0 turns it off. */
+  view: 40,
   msPerTick: 8,
 };
 /** Where a brand new world starts: the last days of summer. */
@@ -31,6 +33,9 @@ export const config = { ...DEFAULTS };
 export const FARTHEST = 12;
 export const reach = (chunks) => Math.min(FARTHEST, Math.max(1, Math.round(chunks) || DEFAULTS.radius));
 
+export const FARTHEST_VIEW = 64;
+export const sight = (chunks) => Math.min(FARTHEST_VIEW, Math.max(0, Number.isFinite(chunks) ? Math.round(chunks) : DEFAULTS.view));
+
 export function loadConfig() {
   try {
     Object.assign(config, JSON.parse(world.getDynamicProperty("config") ?? "{}"));
@@ -38,6 +43,7 @@ export function loadConfig() {
     console.warn("Living Seasons: could not read the settings, using defaults");
   }
   config.radius = reach(config.radius);
+  config.view = sight(config.view);
 }
 
 export function saveConfig() {

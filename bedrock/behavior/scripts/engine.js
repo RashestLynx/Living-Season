@@ -11,6 +11,7 @@ import * as Regrow from "./regrow.js";
 import * as Fire from "./fire.js";
 import * as Avalanche from "./avalanche.js";
 import * as Weather from "./weather.js";
+import * as Far from "./far.js";
 
 /** Drives everything. Work is done one random column at a time, scaled so a season always gets the same amount of it. */
 const VISITS_PER_SEASON = 650;
@@ -18,7 +19,8 @@ const VISITS_PER_SEASON = 650;
 const WEATHER_VISITS_PER_DAY = 93, WEATHER_LUMP = 3;
 /** A gap in real time this long means nobody was playing. */
 const AWAY_MS = 60000;
-const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, wet: false, thunder: false, blizzard: false, total: 0, wall: 0 };
+/** asked: somebody chose this weather, so the drought does not cut it short. */
+const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, total: 0, wall: 0 };
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
@@ -35,6 +37,7 @@ export function start() {
   sky();
   if (state.wall > 0) away(gone);
   state.wall = Date.now();
+  Far.start();
   system.runInterval(step, 1);
 }
 
@@ -79,6 +82,7 @@ export function skip(days) {
 
 function jumped() {
   state.storm = 0;
+  state.asked = false;
   state.blizzard = false;
   publish();
   save();
@@ -122,7 +126,7 @@ export function setWind(degrees) {
 }
 
 export function setStorm(wet, blizzard, thunder = false) {
-  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, storm: 12000 });
+  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, storm: 12000, asked: true });
   sky();
   publish();
 }
@@ -155,10 +159,10 @@ function weather() {
   if (state.wet && tick % 100 === 0 && (expected === "Clear") !== freezing) sky(); // the storm outlasted its season
   if (!world.gameRules.doWeatherCycle) return;
   const fresh = state.storm <= 0;
-  if (state.wet && state.storm > 200 && Weather.kind(clock) === "drought") state.storm = 200;
+  if (state.wet && !state.asked && state.storm > 200 && Weather.kind(clock) === "drought") state.storm = 200;
   if (--state.storm > 0) return;
   const spell = Weather.next(clock, state.wet, fresh, config.blizzards);
-  Object.assign(state, { wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
+  Object.assign(state, { asked: false, wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
   // The wind comes round with the weather.
   if (!windLocked) windTarget = state.wind + (Math.random() - 0.5) * 120;
   publish();
@@ -190,7 +194,9 @@ export const watch = [];
 /** Chunks that have seasons right now, and the total at which each was last up to date. */
 let near = [], behind = [];
 const seen = new Map(), unsaved = new Set();
-const REPLAY = 1.5, LATE = 0.05;
+const LATE = 0.05;
+/** The ids of those chunks. */
+export const awake = new Set();
 
 function lastSeen(id) {
   if (!seen.has(id)) seen.set(id, world.getDynamicProperty("s" + id));
@@ -235,7 +241,7 @@ function survey() {
     }
     const last = lastSeen(c.id) ?? firstTime();
     if (state.total - last > LATE) {
-      c.at = Math.max(last, state.total - REPLAY);
+      c.at = last;
       c.column = 0;
       c.storm = true;
       behind.push(c);
@@ -245,9 +251,15 @@ function survey() {
     near.push(c);
   }
   behind.sort((a, b) => a.d - b.d);
+  awake.clear();
+  for (const c of near) awake.add(c.id);
+  for (const c of behind) awake.add(c.id);
 }
 
-function upToDate(id) {
+/** Has this chunk missed more than this much, in seasons? */
+export const stale = (id, by) => state.total - (lastSeen(id) ?? firstTime()) > by;
+
+export function upToDate(id) {
   seen.set(id, state.total);
   unsaved.add(id);
 }
@@ -256,29 +268,23 @@ export const waiting = () => behind.length;
 /** How many chunks have seasons at the moment. */
 export const keeping = () => near.length + behind.length;
 
-/**
- * Land that nobody was near relives the time it missed in a few big strides, nearest first. Slower than the usual work
- * but it only ever happens once per place.
- */
-const STRIDE = 0.25;
+/** Land that nobody was near catches up, nearest first. If it missed a lot it is painted to look right straight away. */
 function catchUp(until) {
   while (behind.length && Date.now() < until) {
-    const c = behind[0], length = Math.min(STRIDE, state.total - c.at);
-    const then = new Clock(state.year - (state.total - c.at - length * 0.6), now.clock.windX, now.clock.windZ, false), clock = now.clock;
-    now.replay = true;
-    now.longAgo = state.total - c.at > 0.4;
-    now.clock = then;
-    try {
-      const boost = VISITS_PER_SEASON * length;
-      for (let i = 0; i < 16; i++, c.column++) visit(then, c.x + ((c.column * 7) & 15), c.z + (((c.column >> 4) * 5) & 15), boost, boost / 3, true);
-    } finally {
-      now.replay = now.longAgo = false;
-      now.clock = clock;
+    const c = behind[0], missed = state.total - c.at;
+    c.quick ??= missed > 0.25;
+    if (c.quick) {
+      if (!Far.paint(c, until)) return;
+    } else {
+      const boost = VISITS_PER_SEASON * missed;
+      now.replay = true;
+      try {
+        for (let i = 0; i < 16; i++, c.column++) visit(now.clock, c.x + ((c.column * 7) & 15), c.z + (((c.column >> 4) * 5) & 15), boost, boost / 3, true);
+      } finally {
+        now.replay = false;
+      }
+      if (c.column < 256) continue;
     }
-    if (c.column < 256) continue;
-    c.column = 0;
-    c.at += length;
-    if (state.total - c.at > 1e-6) continue;
     behind.shift();
     upToDate(c.id);
     near.push(c);
@@ -315,6 +321,7 @@ function advance() {
     now.day = t < 12500 || t > 23500;
     survey();
   }
+  if (tick % 40 === 3) Far.plan();
   if (tick % 100 === 0) save();
   if (tick % 5 === 0) W.saveSome();
   if (tick % 40 === 0) saveSeen(false);
@@ -328,6 +335,8 @@ function advance() {
   droughtLightning();
   // However busy the rest was, the season itself always gets its turn.
   live(Math.max(until, Date.now() + budget() / 2) + 3);
+  // The distance comes last, and gets more once the land close by is done.
+  Far.tick(Date.now() + config.msPerTick * (behind.length ? 0.5 : 3));
 }
 
 /** The ordinary course of the season, on random columns near the players. */
@@ -414,7 +423,7 @@ function stray(x, c, boost, z) {
 }
 
 /** Bare grass turns to straw in a drought, fades to olive in fall, and greens up again after either. */
-function yellow(clock, x, bare, z, low) {
+export function yellow(clock, x, bare, z, low) {
   if (low !== GRASS && low !== DRY) return;
   const dry = clock.drought() > noise(x >> 1, 9, z >> 1) * 0.55 + noise(x, 11, z) * 0.35 + 0.05;
   // Under a new spring green grass stays green: only what faded in fall still has to recover.
@@ -434,5 +443,5 @@ export function status(player) {
   const c = now.clock, { x, y, z } = player.location, bx = Math.floor(x), bz = Math.floor(z);
   const compass = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
   const sky = c.blizzard ? "blizzard" : !now.storm ? "clear" : c.freezing(66) ? "snowing" : state.thunder ? "thunderstorm" : "raining";
-  return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (behind.length ? ` ${behind.length} chunks are still catching up.` : "");
+  return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (behind.length ? ` ${behind.length} chunks are still catching up.` : "") + (Far.waiting() ? " The land in the distance is still changing." : "");
 }

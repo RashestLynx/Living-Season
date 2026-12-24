@@ -7,6 +7,7 @@ import dev.livingseasons.world.Seasonal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -17,6 +18,12 @@ import net.minecraft.world.phys.Vec3;
 public class Ambience {
 	/** 0..1, eased so blizzards roll in and out. */
 	public static float blizzard;
+
+	/** The colour of the sky or fog, turned grey by the blizzard. Night stays dark: the grey is as bright as the colour was. */
+	public static int grey(int c) {
+		float bright = Math.clamp(Math.max(ARGB.redFloat(c), Math.max(ARGB.greenFloat(c), ARGB.blueFloat(c))) * 1.35F, 0.06F, 1);
+		return ARGB.srgbLerp(blizzard, c, ARGB.colorFromFloat(1, 0.70F * bright, 0.72F * bright, 0.74F * bright));
+	}
 
 	public static void tick(Minecraft mc, ClientLevel level) {
 		SeasonClock clock = SeasonClock.current;

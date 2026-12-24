@@ -1,4 +1,4 @@
-import { MolangVariableMap, system } from "@minecraft/server";
+import { MolangVariableMap, system, world } from "@minecraft/server";
 import { now, clamp } from "./clock.js";
 import * as W from "./world.js";
 import { col, NONE, LEAF } from "./world.js";
@@ -30,16 +30,33 @@ function snowing(x, y, z) {
   return now.storm && climate > 0 && (now.clock.freezing(66) ? climate === 2 || now.clock.freezing(y) : false);
 }
 
+/** How bright the clouds are: 1 by day, nearly black by night, easing through sunrise and sunset. */
+function daylight() {
+  return clamp(0.5 + 2.2 * Math.sin((world.getTimeOfDay() / 12000) * Math.PI), 0.05, 1);
+}
+
+/** Where the clouds of a blizzard hang around somebody: rings from below the horizon up, past where the fog hides everything. */
+const DOME = [[-26, 11], [4, 12], [32, 10], [60, 6], [88, 1]].flatMap(([up, count]) => Array.from({ length: count }, (_, i) => {
+  const a = ((i + up / 40) / count) * 2 * Math.PI, u = (up / 180) * Math.PI;
+  return [44 * Math.cos(u) * Math.cos(a), 44 * Math.sin(u), 44 * Math.cos(u) * Math.sin(a)];
+}));
+function overcast(p, x, y, z) {
+  const light = vars({ light: daylight() });
+  for (const [dx, dy, dz] of DOME) spawn(p, "ls:overcast", x + dx, y + dy, z + dz, light);
+}
+
 export function tickAmbience() {
   const tick = system.currentTick, clock = now.clock, here = players(), blow = wind(clock, tick, now.storm);
   for (const p of here) {
     let v = views.get(p.id);
-    if (!v) views.set(p.id, (v = { fog: "", roof: false, sound: 0 }));
+    if (!v) views.set(p.id, (v = { fog: undefined, roof: false, sound: 0 }));
     const { x, y, z } = p.location, ex = Math.floor(x), ey = Math.floor(y + 1.6), ez = Math.floor(z);
     if (tick % 10 === 0) {
       v.roof = underRoof(p);
       v.snow = snowing(ex, ey, ez);
       fog(p, v, !v.snow ? "" : clock.blizzard ? "blizzard" : "snowfall");
+      // Bedrock's own weather stays clear in winter, so a blizzard brings its own grey clouds to hide the blue.
+      if (v.snow && clock.blizzard) overcast(p, x, y + 1.6, z);
     }
     if (v.snow) snow(p, x, y, z, clock);
     else if (tick % 2 === 0) {
@@ -79,13 +96,18 @@ function leaves(p, x, z, clock, blow) {
   }
 }
 
+/** The game keeps a player's fog when the world closes, so somebody who just arrived may still have some from last time. */
 function fog(p, v, want) {
   if (v.fog === want) return;
+  if (v.fog !== "") command(p, "fog @s remove ls_weather");
+  if (want) command(p, `fog @s push ls:${want} ls_weather`);
+  v.fog = want;
+}
+
+function command(p, line) {
   try {
-    if (v.fog) p.runCommand("fog @s remove ls_weather");
-    if (want) p.runCommand(`fog @s push ls:${want} ls_weather`);
-    v.fog = want;
+    p.runCommand(line);
   } catch (e) {
-    v.fog = want;
+    /* there was nothing to remove */
   }
 }
