@@ -26,6 +26,9 @@ export function next(clock, wetNow, fresh, blizzards) {
   return { wet, thunder: wet && Math.random() < thunder, blizzard: wet && k === "winter" && blizzards && Math.random() < 0.4, length: Math.round((lo + Math.random() * (hi - lo)) * DAY) };
 }
 
+/** Every other thunderstorm is a severe one. */
+export const severe = () => Math.random() < 0.5;
+
 function wave(t) {
   const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * f);
   return noise(i, 13, i * 7) * (1 - s) + noise(i + 1, 13, i * 7 + 7) * s;
@@ -35,5 +38,5 @@ function wave(t) {
 export function wind(clock, time, storm) {
   const y = clock.year;
   const season = 0.42 + 0.18 * Math.sin((y - 1.5) * Math.PI - Math.PI / 2) * (y > 1 && y < 3 ? 1 : 0.3);
-  return clamp(season * (0.35 + 1.1 * wave(time / 5000)) + (storm ? (clock.blizzard ? 0.6 : 0.2) : 0) + (wave(time / 90) - 0.5) * 0.35, 0, 1);
+  return clamp(season * (0.35 + 1.1 * wave(time / 5000)) + (storm ? (clock.blizzard ? 0.6 : clock.severe ? 0.5 : 0.2) : 0) + (wave(time / 90) - 0.5) * 0.35, 0, 1);
 }

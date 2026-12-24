@@ -20,6 +20,10 @@ public class SeasonConfig {
 	public boolean blizzards = true;
 	public boolean floods = true;
 	public boolean wildfires = true;
+	/** Half of all thunderstorms: strong wind and lightning all around. */
+	public boolean severeStorms = true;
+	/** Four in ten severe storms bring one, far away. */
+	public boolean tornadoes = true;
 	/** Average number of dry-lightning strikes near each player during a summer drought. 0 disables them. */
 	public double droughtLightningPerSummer = 1.5;
 	/** Fraction of melted layers that runs off as water instead of soaking into the ground. */

@@ -83,9 +83,10 @@ public class SeasonColors {
 		return c;
 	}
 
-	/** A number that changes whenever the colours at this height have visibly moved on. */
-	private static int phase(SeasonClock clock, int y) {
-		return (int) (clock.leafTurn(y) * 14) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0);
+	/** A number that changes whenever the colours in the section starting at this height have visibly moved on. Its top turns well before its bottom. */
+	private static int phase(SeasonClock clock, int bottom) {
+		int y = bottom + 8;
+		return ((int) (clock.leafTurn(bottom) * 14) * 15 + (int) (clock.leafTurn(bottom + 15) * 14)) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0);
 	}
 
 	public static void refresh(Minecraft mc, ClientLevel level) {
@@ -109,7 +110,7 @@ public class SeasonColors {
 				if (chunk.getSection(i).hasOnlyAir()) continue;
 				int sy = chunk.getSectionYFromSectionIndex(i);
 				if (sy < 2) continue;
-				int phase = phase(clock, sy * 16 + 8) + 1;
+				int phase = phase(clock, sy * 16) + 1;
 				if (SEEN.put(SectionPos.asLong(x, sy, z), phase) != phase) {
 					mc.levelRenderer.setSectionDirty(x, sy, z);
 					budget--;

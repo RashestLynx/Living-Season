@@ -12,11 +12,12 @@ export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const ramp = (x, from, to) => clamp((x - from) / (to - from), 0, 1);
 
 export class Clock {
-  constructor(year, windX = 1, windZ = 0, blizzard = false) {
+  constructor(year, windX = 1, windZ = 0, blizzard = false, severe = false) {
     this.year = wrap(year);
     this.windX = windX;
     this.windZ = windZ;
     this.blizzard = blizzard;
+    this.severe = severe;
   }
 
   /** Calendar date, with spring starting on 1 March. */
@@ -37,15 +38,25 @@ export class Clock {
     return wrap(COLDEST + Math.max(0, wrap(yr - COLDEST) - shift));
   }
 
+  /**
+   * The time of year as the trees feel it. Fall takes a good while to come down even a modest hill, so the leaves run
+   * further ahead with height than the cold does. The rest of the year is the same as local().
+   */
+  leafYear(y) {
+    const yr = this.year;
+    if (yr < WARMEST || yr > COLDEST) return this.local(y);
+    return Math.min(yr + clamp((y - 66) / 64, 0, 1) * MAX_SHIFT, COLDEST);
+  }
+
   /** 0 = green, 1 = fully turned. */
   leafTurn(y) {
-    const l = this.local(y);
-    return l < 0.5 ? 1 - ramp(l, 0.05, 0.45) : ramp(l, 2.0, 2.5);
+    const l = this.leafYear(y);
+    return l < 0.5 ? 1 - ramp(l, 0.05, 0.45) : ramp(l, 2.25, 2.5);
   }
 
   /** Chance weight for a leaf to let go. */
   leafDrop(y) {
-    const l = this.local(y);
+    const l = this.leafYear(y);
     return l > 2.45 ? ramp(l, 2.45, 3.05) : 0;
   }
 

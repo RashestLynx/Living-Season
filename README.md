@@ -5,7 +5,23 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
 
-## Downloads
+## New: Living Seasons Tornado
+
+[![A tornado under a dark storm cloud, crossing the sea behind a forest](docs/tornado.jpg)](#severe-storms-and-tornadoes)
+
+Everything in Living Seasons, plus severe thunderstorms that can drop a **tornado** on the horizon.
+
+| | For | Direct download |
+|---|---|---|
+| **Living Seasons Tornado, Java** | Minecraft Java Edition 1.21.11, with [Fabric API](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) | **[⬇ living-seasons-tornado-1.2.0+mc1.21.11.jar](../../raw/main/download/living-seasons-tornado-1.2.0+mc1.21.11.jar)** |
+| **Living Seasons Tornado, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer | **[⬇ living-seasons-tornado-1.5.0-bedrock.mcaddon](../../raw/main/download/living-seasons-tornado-1.5.0-bedrock.mcaddon)** |
+
+Also new in it: fall colors start on the high ground and roll down the mountain, and blizzard fog stays outside your house.
+
+**Pick one:** use Living Seasons Tornado or the original below, not both at once. They install the same way. Back up your
+world before you switch.
+
+## Downloads: the original, without tornadoes
 
 | | For | Direct download |
 |---|---|---|
@@ -75,6 +91,17 @@ Every spell of weather is random, rolled from what suits the season.
 | Fall | Wet about 40% of the time, and the windiest season |
 | Winter | Snowstorms, two in five of them blizzards |
 
+### Severe storms and tornadoes
+
+*Only in Living Seasons Tornado.*
+
+Half of all thunderstorms are **severe**: strong wind and lightning all around. Four in ten of those bring a **tornado**.
+It forms far away, at least 140 blocks from everybody, and drifts past at a distance, so look for it on the horizon. Go up
+to it and it throws you, along with animals, monsters and items out in the open, and tears leaves off the trees. A roof is
+shelter, and it never breaks buildings.
+
+In Living Seasons Tornado the fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+
 Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
 
 ## Staying warm
@@ -138,7 +165,7 @@ months. When you come back the land around you catches up, nearest first. New wo
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires.
+and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods and wildfires. Living Seasons Tornado adds severe storms and tornadoes.
 
 **How far the seasons reach (Bedrock):** the land looks like the season up to 40 chunks (640 blocks) away: snow, frozen
 lakes, bare trees, faded grass. The slider in the `/seasons` menu, under **Settings**, goes up to 64 for fast devices, or down to only the land
@@ -164,7 +191,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons skip <days>` | Move ahead this many Minecraft days |
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
-| `/seasons weather <clear\|storm\|blizzard>` | Change the weather |
+| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `severe` and `tornado` need Living Seasons Tornado |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
 | `/seasons avalanche` | Set off the slope you stand on |
 | `/seasons lightning` | Lightning ahead of you |
@@ -184,7 +211,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
-| `/seasonweather <clear\|storm\|blizzard>` | Change the weather |
+| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `severe` and `tornado` need Living Seasons Tornado |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |
 | `/drylightning` | Lightning ahead of you |

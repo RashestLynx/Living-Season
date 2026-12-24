@@ -36,7 +36,7 @@ public class SeasonEngine {
 	/** A gap in real time this long means nobody was playing: paused, asleep, or an empty server. */
 	private static final long AWAY_MS = 60_000;
 
-	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall, boolean asked) {
+	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall, boolean asked, boolean severe, int tornado) {
 		static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.DOUBLE.fieldOf("year").forGetter(Save::year),
 			Codec.DOUBLE.fieldOf("speed").forGetter(Save::speed),
@@ -45,7 +45,9 @@ public class SeasonEngine {
 			Codec.BOOL.fieldOf("blizzard").forGetter(Save::blizzard),
 			Codec.DOUBLE.optionalFieldOf("total", 0.0).forGetter(Save::total),
 			Codec.LONG.optionalFieldOf("wall", 0L).forGetter(Save::wall),
-			Codec.BOOL.optionalFieldOf("asked", false).forGetter(Save::asked)).apply(i, Save::new));
+			Codec.BOOL.optionalFieldOf("asked", false).forGetter(Save::asked),
+			Codec.BOOL.optionalFieldOf("severe", false).forGetter(Save::severe),
+			Codec.INT.optionalFieldOf("tornado", -1).forGetter(Save::tornado)).apply(i, Save::new));
 	}
 
 	private static final AttachmentType<Save> SAVE = AttachmentRegistry.createPersistent(LivingSeasons.id("clock"), Save.CODEC);
@@ -59,7 +61,10 @@ public class SeasonEngine {
 	/** Ticks until the weather next changes. 0 after a jump in time: roll afresh. */
 	private static int stormTimer;
 	/** asked: somebody chose this weather, so the drought does not cut it short. raining: what the sky did last tick. */
-	private static boolean blizzard, windLocked, asked, raining;
+	private static boolean blizzard, windLocked, asked, raining, severe;
+	/** Ticks until this storm brings a tornado, or -1. */
+	private static int tornado = -1;
+	static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 	private static long now;
 	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
 	private static double total;
@@ -75,7 +80,7 @@ public class SeasonEngine {
 	public static void start(MinecraftServer server) {
 		overworld = server.overworld();
 		Save s = overworld.getAttached(SAVE);
-		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false);
+		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false, false, -1);
 		year = SeasonClock.wrap(s.year);
 		speed = s.speed;
 		wind = windTarget = s.wind;
@@ -83,6 +88,9 @@ public class SeasonEngine {
 		blizzard = s.blizzard;
 		total = s.total;
 		asked = s.asked;
+		severe = s.severe;
+		tornado = s.tornado;
+		Twister.clear();
 		raining = overworld.getLevelData().isRaining();
 		now = 0;
 		note = null;
@@ -95,6 +103,7 @@ public class SeasonEngine {
 	public static void stop() {
 		overworld = null;
 		LATER.clear();
+		Twister.clear();
 		Avalanche.clear();
 		Wildfire.clear();
 		Meltwater.clear();
@@ -112,8 +121,8 @@ public class SeasonEngine {
 
 	private static void publish() {
 		double a = Math.toRadians(wind);
-		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard);
-		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked));
+		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard, severe);
+		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked, severe, tornado));
 	}
 
 	private static void sync() {
@@ -129,6 +138,8 @@ public class SeasonEngine {
 		total += SeasonClock.wrap(y - year);
 		year = SeasonClock.wrap(y);
 		stormTimer = 0;
+		severe = false;
+		tornado = -1;
 		asked = false;
 		if (!SeasonClock.current.freezing(64)) blizzard = false;
 		sync();
@@ -139,6 +150,8 @@ public class SeasonEngine {
 		year = SeasonClock.wrap(year + ticks * perTick());
 		total += ticks * perTick();
 		stormTimer = 0;
+		severe = false;
+		tornado = -1;
 		asked = false;
 		blizzard = false;
 		// Whole days only, so the sun is where you left it.
@@ -192,12 +205,46 @@ public class SeasonEngine {
 
 	public static void setStorm(ServerLevel level, boolean snow, boolean asBlizzard) {
 		blizzard = asBlizzard;
+		severe = false;
+		tornado = -1;
 		stormTimer = 12000;
 		asked = true;
 		raining = snow;
 		// A little longer than ours, so that the game does not change it first.
 		level.setWeatherParameters(snow ? 0 : 12200, snow ? 12200 : 0, snow, false);
 		sync();
+	}
+
+	/** A severe thunderstorm. False in winter, when it is too cold for one. */
+	public static boolean setSevere(ServerLevel level, boolean withTornado) {
+		if (SeasonClock.current.freezing(66)) return false;
+		setStorm(level, true, false);
+		level.setWeatherParameters(0, 12200, true, true);
+		severe = true;
+		tornado = withTornado ? 100 : brew(level);
+		sync();
+		return true;
+	}
+
+	/** Rolls whether this storm brings a tornado, and when. */
+	private static int brew(ServerLevel level) {
+		if (!SeasonConfig.INSTANCE.tornadoes || !dev.livingseasons.core.Tornado.strikes(level.random)) return -1;
+		return stormTimer / 6 + level.random.nextInt(stormTimer / 3 + 1);
+	}
+
+	private static void severeStorm(ServerLevel level) {
+		if (severe && (!level.getLevelData().isRaining() || SeasonClock.current.freezing(66))) {
+			severe = false;
+			tornado = -1;
+			sync();
+		}
+		if (severe) {
+			Twister.flashes(level);
+			// With nobody about, or everybody too spread out, it waits.
+			if (tornado > 0) tornado--;
+			else if (tornado == 0 && now % 20 == 0 && Twister.form(level)) tornado = -1;
+		}
+		Twister.tick(level, severe);
 	}
 
 	// ---------------------------------------------------------------- ticking
@@ -226,6 +273,7 @@ public class SeasonEngine {
 			}
 		}
 		weather(level);
+		severeStorm(level);
 		publish();
 		if (now % 20 == 0) sync();
 		Avalanche.tickAll();
@@ -249,6 +297,8 @@ public class SeasonEngine {
 			raining = wet;
 			stormTimer = 12000;
 			asked = true;
+			severe = false;
+			tornado = -1;
 			if (!wet && blizzard) {
 				blizzard = false;
 				sync();
@@ -260,6 +310,8 @@ public class SeasonEngine {
 		Weather.Spell spell = Weather.next(clock, level.isRaining(), fresh, SeasonConfig.INSTANCE.blizzards, level.random);
 		stormTimer = (int) Math.max(200, spell.length() / Math.max(1, speed));
 		blizzard = spell.blizzard();
+		severe = spell.thunder() && SeasonConfig.INSTANCE.severeStorms && Weather.severe(level.random);
+		tornado = severe ? brew(level) : -1;
 		asked = false;
 		raining = spell.wet();
 		level.setWeatherParameters(spell.wet() ? 0 : stormTimer + 200, spell.wet() ? stormTimer + 200 : 0, spell.wet(), spell.thunder());
@@ -294,11 +346,22 @@ public class SeasonEngine {
 	}
 
 	public static void strike(ServerLevel level, int x, int z) {
+		strike(level, x, z, false);
+	}
+
+	/** Lightning that carries this tag is only for show. */
+	public static final String HARMLESS = "living_seasons.harmless";
+
+	static void strike(ServerLevel level, int x, int z, boolean harmless) {
 		if (SnowPhysics.chunk(level, x, z) == null) return;
 		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z));
 		LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.EVENT);
 		if (bolt == null) return;
 		bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		if (harmless) {
+			bolt.setVisualOnly(true);
+			bolt.addTag(HARMLESS);
+		}
 		level.addFreshEntity(bolt);
 	}
 
@@ -411,11 +474,12 @@ public class SeasonEngine {
 		SeasonClock c = SeasonClock.current;
 		Season s = c.season();
 		int g = SnowPhysics.ground(level, at.getX(), at.getZ());
-		String[] compass = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
-		return "%s. %s, %.0f%% through (year %.2f), speed x%s. At your height it feels like %.2f. Wind blowing %s%s. Snow here: %d layers.%s".formatted(c.date(),
+		String tornado = Twister.where(at);
+		return "%s. %s, %.0f%% through (year %.2f), speed x%s. At your height it feels like %.2f. Wind blowing %s%s. Snow here: %d layers.%s%s".formatted(c.date(),
 			s.display(), (year - (int) year) * 100, year, speed == (long) speed ? String.valueOf((long) speed) : String.valueOf(speed), c.localYear(at.getY()),
-			compass[(int) Math.round(wind / 45) % 8], c.blizzard() ? ", BLIZZARD" : !level.isRaining() ? "" : c.freezing(66) ? ", snowing" : level.isThundering() ? ", thunderstorm" : ", raining",
+			COMPASS[(int) Math.round(wind / 45) % 8], c.blizzard() ? ", BLIZZARD" : !level.isRaining() ? "" : c.freezing(66) ? ", snowing" : severe ? ", SEVERE THUNDERSTORM" : level.isThundering() ? ", thunderstorm" : ", raining",
 			g == SnowPhysics.NONE ? 0 : SnowPhysics.depth(level, at.getX(), g, at.getZ()),
+			tornado == null ? "" : " TORNADO " + tornado + ".",
 			CatchUp.waiting() == 0 ? "" : " " + CatchUp.waiting() + " chunks are still catching up.");
 	}
 }

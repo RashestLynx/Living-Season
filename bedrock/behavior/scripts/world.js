@@ -165,6 +165,25 @@ export function roofOver(at) {
   }
 }
 
+/** Nobody looks further than this across a room. */
+const FAR = 24;
+export const DEEP = 1000;
+
+/** How far the roof reaches from here: 0 in the open or under a tree, DEEP when it goes on all around. */
+export function room(x, y, z) {
+  const roofed = (dx, dz) => col(x + Math.round(dx), z + Math.round(dz)).bare > y + 1;
+  if (!roofed(0, 0)) return 0;
+  let most = 1, least = FAR;
+  for (let i = 0; i < 8; i++) {
+    const dx = Math.cos((i * Math.PI) / 4), dz = Math.sin((i * Math.PI) / 4);
+    let n = 1;
+    while (n < FAR && roofed(dx * n, dz * n)) n++;
+    most = Math.max(most, n);
+    least = Math.min(least, n);
+  }
+  return least === FAR ? DEEP : most;
+}
+
 export function col(x, z) {
   const k = key(x, z), had = columns.get(k);
   if (had && had.until > system.currentTick) return had;

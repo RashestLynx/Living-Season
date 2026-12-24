@@ -107,8 +107,8 @@ function thaw(clock, x, z, c) {
 
 /** Land is woken in squares this many chunks wide, a few at once so there is always one ready to paint. */
 const SIDE = 4, LANES = 6, PREFIX = "ls_far_";
-/** Land in the distance is painted again once it is this far behind, in seasons. */
-const LATE = 0.25;
+/** Land in the distance is painted again once it is this far behind, in seasons. Fall comes down the mountains in smaller steps. */
+const late = () => (now.clock.year > 1.7 && now.clock.year < 3.1 ? 0.08 : 0.25);
 /** Ticks to look ahead. */
 const AHEAD = 100;
 const AT_ONCE = 32;
@@ -157,7 +157,7 @@ function chunksOf({ tx, tz }) {
   const all = [];
   for (let i = 0; i < SIDE * SIDE; i++) {
     const cx = tx * SIDE + (i % SIDE), cz = tz * SIDE + Math.floor(i / SIDE), id = `${cx},${cz}`;
-    if (!awake.has(id) && stale(id, LATE)) all.push({ id, x: cx * 16, z: cz * 16 });
+    if (!awake.has(id) && stale(id, late())) all.push({ id, x: cx * 16, z: cz * 16 });
   }
   return all;
 }

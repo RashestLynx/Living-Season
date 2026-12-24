@@ -31,7 +31,7 @@ function snowing(x, y, z) {
 }
 
 /** How bright the clouds are: 1 by day, nearly black by night, easing through sunrise and sunset. */
-function daylight() {
+export function daylight() {
   return clamp(0.5 + 2.2 * Math.sin((world.getTimeOfDay() / 12000) * Math.PI), 0.05, 1);
 }
 
@@ -54,9 +54,10 @@ export function tickAmbience() {
     if (tick % 10 === 0) {
       v.roof = underRoof(p);
       v.snow = snowing(ex, ey, ez);
-      fog(p, v, !v.snow ? "" : clock.blizzard ? "blizzard" : "snowfall");
+      const room = v.snow && clock.blizzard ? W.room(ex, ey, ez) : 0;
+      fog(p, v, !v.snow || room === W.DEEP ? "" : clock.blizzard ? whiteout(room) : "snowfall");
       // Bedrock's own weather stays clear in winter, so a blizzard brings its own grey clouds to hide the blue.
-      if (v.snow && clock.blizzard) overcast(p, x, y + 1.6, z);
+      if (v.snow && clock.blizzard && room !== W.DEEP) overcast(p, x, y + 1.6, z);
     }
     if (v.snow) snow(p, x, y, z, clock);
     else if (tick % 2 === 0) {
@@ -90,11 +91,15 @@ function leaves(p, x, z, clock, blow) {
   for (let i = 0; i < 9; i++) {
     const cx = Math.floor(x + rand(22)), cz = Math.floor(z + rand(22)), c = col(cx, cz);
     if (c.g === NONE || c.top !== LEAF) continue;
-    const l = clock.local(c.g);
+    const l = clock.leafYear(c.g);
     if (l < 2.3 || l > 3.15) continue;
     spawn(p, "ls:falling_leaf", cx + Math.random(), c.g - Math.random() * 3, cz + Math.random(), vars({ wx: clock.windX * (0.5 + blow * 3), wz: clock.windZ * (0.5 + blow * 3) }));
   }
 }
+
+/** Indoors the fog of a blizzard begins beyond the walls. There is one ready for each of these sizes of room. */
+const ROOMS = [5, 10, 16, 24];
+const whiteout = (room) => (room ? `blizzard_room_${ROOMS.find((r) => r >= room)}` : "blizzard");
 
 /** The game keeps a player's fog when the world closes, so somebody who just arrived may still have some from last time. */
 function fog(p, v, want) {

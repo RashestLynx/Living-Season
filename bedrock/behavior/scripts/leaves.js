@@ -90,7 +90,7 @@ export function paint(clock, x, z) {
   for (let y = top; y >= floor; y--) {
     const b = block(x, y, z), ours = b?.typeId === LEAF;
     if (!ours && !natural(b)) continue;
-    const l = clock.local(y), kind = ours ? b.permutation.getState("ls:kind") : KINDS.indexOf(b.typeId), turned = clock.leafTurn(y);
+    const l = clock.leafYear(y), kind = ours ? b.permutation.getState("ls:kind") : KINDS.indexOf(b.typeId), turned = clock.leafTurn(y);
     if (clock.leavesRegrow(y)) {
       if (ours) b.setPermutation(perm(KINDS[kind], { persistent_bit: false, update_bit: false }));
       continue;

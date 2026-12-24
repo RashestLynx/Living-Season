@@ -7,7 +7,11 @@ package dev.livingseasons.core;
  * Everything that depends on altitude goes through {@link #localYear}: higher blocks are
  * colder, so fall reaches them first and spring reaches them last.
  */
-public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
+public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe) {
+	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
+		this(year, yearPerTick, windX, windZ, blizzard, false);
+	}
+
 	public static final double SPRING = 0, SUMMER = 1, FALL = 2, WINTER = 3;
 	private static final double COLDEST = 3.5, WARMEST = 1.5;
 	/** How far (in seasons) the highest peaks run ahead of the valley. */
@@ -44,20 +48,30 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 		return wrap(COLDEST + Math.max(0, sinceCold - shift));
 	}
 
+	/**
+	 * The time of year as the trees feel it. Fall takes a good while to come down even a modest hill, so the
+	 * leaves run further ahead with height than the cold does. The rest of the year is the same as {@link #localYear}.
+	 */
+	public double leafYear(double y) {
+		double yr = wrap(year);
+		if (yr < WARMEST || yr > COLDEST) return localYear(y);
+		return Math.min(yr + Math.clamp((y - 66) / 64.0, 0, 1) * MAX_SHIFT, COLDEST);
+	}
+
 	private static double ramp(double x, double from, double to) {
 		return Math.clamp((x - from) / (to - from), 0, 1);
 	}
 
 	/** 0 = green, 1 = fully turned. */
 	public double leafTurn(double y) {
-		double l = localYear(y);
+		double l = leafYear(y);
 		if (l < 0.5) return 1 - ramp(l, 0.05, 0.45);
-		return ramp(l, 2.0, 2.5);
+		return ramp(l, 2.25, 2.5);
 	}
 
 	/** Chance weight for a deciduous leaf to let go. */
 	public double leafDrop(double y) {
-		double l = localYear(y);
+		double l = leafYear(y);
 		return l > 2.45 ? ramp(l, 2.45, 3.05) : 0;
 	}
 
@@ -108,7 +122,7 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 	}
 
 	public SeasonClock advance(double ticks) {
-		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard);
+		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard, severe);
 	}
 
 	/** Cheap deterministic noise, used so colours and drops look patchy rather than uniform. */

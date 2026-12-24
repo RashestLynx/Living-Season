@@ -46,6 +46,11 @@ public class Weather {
 		return new Spell(wet, wet && random.nextDouble() < c.thunder, wet && c == WINTER && blizzards && random.nextInt(5) < 2, length);
 	}
 
+	/** Every other thunderstorm is a severe one. */
+	public static boolean severe(RandomSource random) {
+		return random.nextBoolean();
+	}
+
 	private static double hash(long n) {
 		n = (n ^ n >>> 30) * 0xbf58476d1ce4e5b9L;
 		n = (n ^ n >>> 27) * 0x94d049bb133111ebL;
@@ -65,6 +70,6 @@ public class Weather {
 		// 0.6 in the middle of fall, 0.24 in the middle of summer.
 		double season = 0.42 + 0.18 * Math.sin((y - 1.5) * Math.PI - Math.PI / 2) * (y > 1 && y < 3 ? 1 : 0.3);
 		double calm = wave(time / 5000.0), gust = wave(time / 90.0);
-		return Math.clamp(season * (0.35 + 1.1 * calm) + rain * (clock.blizzard() ? 0.6 : 0.2) + (gust - 0.5) * 0.35, 0, 1);
+		return Math.clamp(season * (0.35 + 1.1 * calm) + rain * (clock.blizzard() ? 0.6 : clock.severe() ? 0.5 : 0.2) + (gust - 0.5) * 0.35, 0, 1);
 	}
 }
