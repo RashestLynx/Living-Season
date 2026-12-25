@@ -36,7 +36,7 @@ public class SeasonEngine {
 	/** A gap in real time this long means nobody was playing: paused, asleep, or an empty server. */
 	private static final long AWAY_MS = 60_000;
 
-	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall, boolean asked, boolean severe, int tornado, double food) {
+	private record Save(double year, double speed, double wind, int storm, boolean blizzard, double total, long wall, boolean asked, boolean severe, int tornado, double food, int look, double since) {
 		static final Codec<Save> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.DOUBLE.fieldOf("year").forGetter(Save::year),
 			Codec.DOUBLE.fieldOf("speed").forGetter(Save::speed),
@@ -48,7 +48,9 @@ public class SeasonEngine {
 			Codec.BOOL.optionalFieldOf("asked", false).forGetter(Save::asked),
 			Codec.BOOL.optionalFieldOf("severe", false).forGetter(Save::severe),
 			Codec.INT.optionalFieldOf("tornado", -1).forGetter(Save::tornado),
-			Codec.DOUBLE.optionalFieldOf("food", 0.0).forGetter(Save::food)).apply(i, Save::new));
+			Codec.DOUBLE.optionalFieldOf("food", 0.0).forGetter(Save::food),
+			Codec.INT.optionalFieldOf("look", 0).forGetter(Save::look),
+			Codec.DOUBLE.optionalFieldOf("since", 0.0).forGetter(Save::since)).apply(i, Save::new));
 	}
 
 	private static final AttachmentType<Save> SAVE = AttachmentRegistry.createPersistent(LivingSeasons.id("clock"), Save.CODEC);
@@ -75,6 +77,10 @@ public class SeasonEngine {
 	private static long now;
 	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
 	private static double total;
+	/** Raised when an update adds something to the land. Land from an older version gets it at once, and not hours later when it next falls behind. */
+	private static final int LOOK = 1;
+	/** The total when this world was first opened with that update. */
+	private static double since;
 	/** Real time of the last tick. */
 	private static long wall;
 	/** Ticks played, for food to go bad by. Time away does not count, or every pantry would be ruined overnight. */
@@ -91,13 +97,15 @@ public class SeasonEngine {
 	public static void start(MinecraftServer server) {
 		overworld = server.overworld();
 		Save s = overworld.getAttached(SAVE);
-		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false, false, -1, 0);
+		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false, false, -1, 0, LOOK, 0);
 		year = SeasonClock.wrap(s.year);
 		speed = s.speed;
 		wind = windTarget = s.wind;
 		stormTimer = s.storm;
 		blizzard = s.blizzard;
 		total = s.total;
+		since = s.since;
+		if (s.look != LOOK) repaint();
 		asked = s.asked;
 		severe = s.severe;
 		tornado = s.tornado;
@@ -139,7 +147,7 @@ public class SeasonEngine {
 	private static void publish() {
 		double a = Math.toRadians(wind);
 		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard, severe, fog);
-		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked, severe, tornado, food));
+		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked, severe, tornado, food, LOOK, since));
 	}
 
 	private static void sync() {
@@ -194,6 +202,16 @@ public class SeasonEngine {
 
 	public static String today() {
 		return SeasonClock.current.date() + ", " + SeasonClock.current.season().display();
+	}
+
+	/** Everything painted up to now is out of date. */
+	public static void repaint() {
+		// A moment later than anything painted so far.
+		since = total += 1e-6;
+	}
+
+	static double since() {
+		return since;
 	}
 
 	static double total() {

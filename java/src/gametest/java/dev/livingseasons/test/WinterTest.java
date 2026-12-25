@@ -112,6 +112,26 @@ public class WinterTest {
 			int near = 0;
 			for (int x = 0; x < 17; x++) for (int z = 0; z < 17; z++) if (level.getBlockState(new BlockPos(cx + x, land.applyAsInt(x, z) + 1, cz + z)).is(dev.livingseasons.block.ModBlocks.GLACIER)) near++;
 			check(near == 0 && ice.getAsInt() > 300, "it keeps six blocks away from a house", near + " near, " + ice.getAsInt() + " elsewhere, " + (System.nanoTime() - began) / 1000000 + " ms");
+
+			// A world from before there were glaciers gets them as soon as it is opened.
+			for (int x = 6; x < 11; x++) for (int z = 6; z < 11; z++) level.setBlock(new BlockPos(cx + x, land.applyAsInt(x, z) + 1, cz + z), Blocks.AIR.defaultBlockState(), 2 | 16);
+			SeasonConfig.INSTANCE.glaciers = false;
+			season.accept(1.95);
+			season.accept(1.95);
+			java.util.function.IntSupplier bring = () -> {
+				int n = 0;
+				for (int x = cx - size >> 4; x <= cx + size >> 4; x++) for (int z = cz - size >> 4; z <= cz + size >> 4; z++) if (dev.livingseasons.world.CatchUp.bring(level, level.getChunk(x, z))) n++;
+				return n;
+			};
+			SeasonClock.current = new SeasonClock(3.95, 1, 1, 0, false);
+			int first = bring.getAsInt(), none = ice.getAsInt();
+			SeasonConfig.INSTANCE.glaciers = true;
+			dev.livingseasons.world.Glacier.clear();
+			int early = bring.getAsInt(), still = ice.getAsInt();
+			SeasonEngine.repaint();
+			int late = bring.getAsInt(), grown = ice.getAsInt(), again = bring.getAsInt();
+			check(first == 9 && none == 0 && early == 0 && still == 0, "land painted by an older version has no ice", first + " " + none + " " + early + " " + still);
+			check(late == 9 && grown > winter * 0.7 && again == 0, "it gets its ice once, right after the update", late + " chunks, " + grown + " of " + winter + ", then " + again);
 		} finally {
 			SeasonConfig.INSTANCE.glaciers = true;
 			SeasonConfig.INSTANCE.floods = floods;

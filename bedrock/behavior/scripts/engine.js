@@ -29,7 +29,9 @@ const AWAY_MS = 60000;
 /** The category somebody asked for. Nothing leaves it to chance. */
 let category;
 /** fog: ticks left of a fog somebody asked for. quiet: a morning that stays clear, because somebody chose other weather. asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
-const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0 };
+const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0, look: 0, since: 0 };
+/** Raised when an update changes how the land looks. Land painted by an older version is painted again once, and not hours later when it next falls behind. */
+const LOOK = 1;
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
@@ -57,7 +59,15 @@ export function start() {
   W.initWorld();
   const saved = world.getDynamicProperty("clock");
   if (typeof saved === "string") Object.assign(state, JSON.parse(saved));
-  else state.wind = Math.random() * 360;
+  else {
+    state.wind = Math.random() * 360;
+    state.look = LOOK;
+  }
+  if (state.look !== LOOK) {
+    state.look = LOOK;
+    // A moment later than anything painted so far.
+    state.since = state.total += 1e-6;
+  }
   state.seed ||= 1 + Math.floor(Math.random() * 1e6);
   windTarget = state.wind;
   const gone = Date.now() - state.wall;
@@ -297,6 +307,12 @@ function saveSeen(all) {
   }
 }
 
+/** Was this chunk last painted before an update that changed how the land looks? */
+function outdated(id) {
+  const last = lastSeen(id);
+  return last !== undefined && last < state.since;
+}
+
 /** Never visited: act as if the last seasons had happened to it, so land first seen in winter is snowy. */
 function firstTime() {
   const y = state.year;
@@ -326,7 +342,7 @@ function survey() {
       continue;
     }
     const last = lastSeen(c.id) ?? firstTime();
-    if (state.total - last > LATE) {
+    if (state.total - last > LATE || outdated(c.id)) {
       c.at = last;
       c.column = 0;
       c.storm = true;
@@ -343,7 +359,7 @@ function survey() {
 }
 
 /** Has this chunk missed more than this much, in seasons? */
-export const stale = (id, by) => state.total - (lastSeen(id) ?? firstTime()) > by;
+export const stale = (id, by) => state.total - (lastSeen(id) ?? firstTime()) > by || outdated(id);
 
 export function upToDate(id) {
   seen.set(id, state.total);
@@ -358,7 +374,7 @@ export const keeping = () => near.length + behind.length;
 function catchUp(until) {
   while (behind.length && Date.now() < until) {
     const c = behind[0], missed = state.total - c.at;
-    c.quick ??= missed > 0.25;
+    c.quick ??= missed > 0.25 || outdated(c.id);
     if (c.quick) {
       if (!Far.paint(c, until)) return;
     } else {

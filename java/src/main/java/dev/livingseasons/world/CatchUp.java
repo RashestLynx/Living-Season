@@ -6,8 +6,10 @@ import dev.livingseasons.SeasonConfig;
 import dev.livingseasons.core.SeasonClock;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.HashMap;
@@ -49,6 +51,8 @@ public class CatchUp {
 	private static int column, passes;
 	private static double stride;
 	private static boolean storm, running;
+	/** Land from before an update that added the ice: it gets that first, and the rest of it is left alone. */
+	private static boolean ice;
 
 	public static void init() {
 	}
@@ -89,7 +93,7 @@ public class CatchUp {
 	static boolean behind(LevelChunk c) {
 		Double seen = c.getAttached(SEEN);
 		double total = SeasonEngine.total();
-		if (seen == null || total - seen > LATE) {
+		if (seen == null || total - seen > LATE || seen < SeasonEngine.since()) {
 			QUEUE.add(c);
 			return true;
 		}
@@ -116,7 +120,7 @@ public class CatchUp {
 				LevelChunk c = level.getChunkSource().getChunkNow(pos.x, pos.z);
 				if (c == null) return;
 				Double seen = c.getAttached(SEEN);
-				if ((seen == null || total - seen > FAR_LATE) && surrounded(level, pos.x, pos.z)) QUEUE.add(c);
+				if ((seen == null || total - seen > FAR_LATE || seen < SeasonEngine.since()) && surrounded(level, pos.x, pos.z)) QUEUE.add(c);
 			});
 		}
 	}
@@ -204,6 +208,26 @@ public class CatchUp {
 			}
 		}
 		if (chunk == null) return false;
+		begin(level);
+		return true;
+	}
+
+	/** Brings one chunk up to date at once, for tests. False if there was nothing to do. */
+	public static boolean bring(ServerLevel level, LevelChunk c) {
+		if (!behind(c)) return false;
+		running = true;
+		try {
+			while (chunk != null) step(level);
+			chunk = c;
+			begin(level);
+			while (chunk != null) step(level);
+		} finally {
+			running = false;
+		}
+		return true;
+	}
+
+	private static void begin(ServerLevel level) {
 		until = SeasonEngine.total();
 		// Never visited: act as if the last year had happened to it, so land first seen in winter is snowy.
 		Double seen = chunk.getAttached(SEEN);
@@ -215,7 +239,7 @@ public class CatchUp {
 		stride = passes == 1 ? FAR_STEP : STEP;
 		column = 0;
 		storm = level.random.nextInt(3) == 0;
-		return true;
+		ice = seen != null && seen < SeasonEngine.since();
 	}
 
 	/** New land starts out green, so there is no need to replay a winter that has long since melted. */
@@ -229,6 +253,14 @@ public class CatchUp {
 		if (!loaded(level, chunk) || column % 64 == 0 && !surrounded(level, chunk.getPos().x, chunk.getPos().z)) {
 			QUEUE.remove(chunk);
 			chunk = null;
+			return;
+		}
+		if (ice) {
+			freeze(level, chunk.getPos().getMinBlockX() + (column & 15), chunk.getPos().getMinBlockZ() + (column >> 4));
+			if (++column < 256) return;
+			column = 0;
+			ice = false;
+			if (until - at <= LATE) done();
 			return;
 		}
 		double length = Math.min(stride, until - at);
@@ -245,8 +277,20 @@ public class CatchUp {
 		column = 0;
 		at += length;
 		if (until - at > 1e-9) return;
+		done();
+	}
+
+	private static void done() {
 		chunk.setAttached(SEEN, until);
 		QUEUE.remove(chunk);
 		chunk = null;
+	}
+
+	private static void freeze(ServerLevel level, int x, int z) {
+		int g = SnowPhysics.ground(level, x, z);
+		if (g == SnowPhysics.NONE) return;
+		BlockPos p = new BlockPos(x, g, z);
+		Biome biome = level.getBiome(p).value();
+		if (Seasonal.is(biome)) Glacier.visit(level, SeasonClock.current, chunk, x, z, Glacier.THICKEST, biome.coldEnoughToSnow(p, level.getSeaLevel()));
 	}
 }
