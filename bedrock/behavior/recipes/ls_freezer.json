@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ls:freezer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:blue_ice"
+      }
+    ],
+    "pattern": [
+      "IBI",
+      "BCB",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "B": {
+        "item": "minecraft:blue_ice"
+      }
+    },
+    "result": {
+      "item": "ls:freezer"
+    }
+  }
+}

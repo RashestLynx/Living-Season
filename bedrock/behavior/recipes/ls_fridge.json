@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ls:fridge"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:packed_ice"
+      }
+    ],
+    "pattern": [
+      "III",
+      "ICI",
+      "IPI"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "P": {
+        "item": "minecraft:packed_ice"
+      }
+    },
+    "result": {
+      "item": "ls:fridge"
+    }
+  }
+}

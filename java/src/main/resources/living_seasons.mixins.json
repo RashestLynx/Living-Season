@@ -10,7 +10,8 @@
     "BlockStateBaseMixin",
     "SnowballMixin",
     "ServerExplosionMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "CompoundContainerAccessor"
   ],
   "client": [
     "client.AtmosphericFogMixin",

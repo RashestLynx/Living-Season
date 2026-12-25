@@ -1,0 +1,45 @@
+# Old versions
+
+For the newest version, use the links on the [front page](../README.md#download). These are the older ones, kept as they were. Back up your
+world before you go back to one.
+
+## Living Seasons Tornado, Java
+
+| Version | Download |
+|---|---|
+| 1.3.0 | [living-seasons-tornado-1.3.0+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/b2027817b4263da927ec201945c396d9da1c6c74/download/living-seasons-tornado-1.3.0%2Bmc1.21.11.jar) |
+| 1.2.0 | [living-seasons-tornado-1.2.0+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/545d6b14a9768cd17aabaadfc4c3d4ac59d3c417/download/living-seasons-tornado-1.2.0%2Bmc1.21.11.jar) |
+
+## Living Seasons Tornado, Bedrock
+
+| Version | Download |
+|---|---|
+| 1.6.0 | [living-seasons-tornado-1.6.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/b2027817b4263da927ec201945c396d9da1c6c74/download/living-seasons-tornado-1.6.0-bedrock.mcaddon) |
+| 1.5.0 | [living-seasons-tornado-1.5.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/545d6b14a9768cd17aabaadfc4c3d4ac59d3c417/download/living-seasons-tornado-1.5.0-bedrock.mcaddon) |
+
+## Living Seasons without tornadoes, Java
+
+| Version | Download |
+|---|---|
+| 1.1.7 | [living-seasons-1.1.7+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/df01ce26e8315c00eaf7b99b879f8092f56ab1d5/download/living-seasons-1.1.7%2Bmc1.21.11.jar) |
+| 1.1.6 | [living-seasons-1.1.6+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/2f3098090653312404f359f3ecf38d8dcf6256e9/download/living-seasons-1.1.6%2Bmc1.21.11.jar) |
+| 1.1.5 | [living-seasons-1.1.5+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/155c4bedf88a86ba2ccd0fca290ddfc46b607b91/download/living-seasons-1.1.5%2Bmc1.21.11.jar) |
+| 1.1.4 | [living-seasons-1.1.4+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/9c5de34e8659f48120a995e1cd985f8aace71824/download/living-seasons-1.1.4%2Bmc1.21.11.jar) |
+| 1.1.3 | [living-seasons-1.1.3+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/64712155eef460201ca3ca6e9df4734e6dc4ae1d/download/living-seasons-1.1.3%2Bmc1.21.11.jar) |
+| 1.1.2 | [living-seasons-1.1.2+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/881e6f25f6faab69bd46d47863a654ecb2227560/download/living-seasons-1.1.2%2Bmc1.21.11.jar) |
+| 1.1.1 | [living-seasons-1.1.1+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/34059382b2632493922bab3ce06d8c032d9d1a73/download/living-seasons-1.1.1%2Bmc1.21.11.jar) |
+| 1.1.0 | [living-seasons-1.1.0+mc1.21.11.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/abeba95df16e2ee517fa07816fb7828bfc8b049d/download/living-seasons-1.1.0%2Bmc1.21.11.jar) |
+
+## Living Seasons without tornadoes, Bedrock
+
+| Version | Download |
+|---|---|
+| 1.4.4 | [living-seasons-1.4.4-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/df01ce26e8315c00eaf7b99b879f8092f56ab1d5/download/living-seasons-1.4.4-bedrock.mcaddon) |
+| 1.4.3 | [living-seasons-1.4.3-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/2f3098090653312404f359f3ecf38d8dcf6256e9/download/living-seasons-1.4.3-bedrock.mcaddon) |
+| 1.4.2 | [living-seasons-1.4.2-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/155c4bedf88a86ba2ccd0fca290ddfc46b607b91/download/living-seasons-1.4.2-bedrock.mcaddon) |
+| 1.4.1 | [living-seasons-1.4.1-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/9c5de34e8659f48120a995e1cd985f8aace71824/download/living-seasons-1.4.1-bedrock.mcaddon) |
+| 1.4.0 | [living-seasons-1.4.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/64712155eef460201ca3ca6e9df4734e6dc4ae1d/download/living-seasons-1.4.0-bedrock.mcaddon) |
+| 1.3.1 | [living-seasons-1.3.1-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/cf24b1c8c9f50f86c2eb563d8e30dbf5ebc9eb39/download/living-seasons-1.3.1-bedrock.mcaddon) |
+| 1.3.0 | [living-seasons-1.3.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/881e6f25f6faab69bd46d47863a654ecb2227560/download/living-seasons-1.3.0-bedrock.mcaddon) |
+| 1.2.0 | [living-seasons-1.2.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/9cdbf22421000c23b5a7410528c8231a4da320fa/download/living-seasons-1.2.0-bedrock.mcaddon) |
+| 1.1.0 | [living-seasons-1.1.0-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/aaf5e08dfe185e8b5c86de49f39d5ceef316c243/download/living-seasons-1.1.0-bedrock.mcaddon) |

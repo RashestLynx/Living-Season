@@ -1,0 +1,329 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:freezer",
+      "menu_category": {
+        "category": "none"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "ls:open": [
+          false,
+          true
+        ],
+        "ls:side": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.freezer",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_fridge_blue",
+          "render_method": "opaque"
+        },
+        "blue": {
+          "texture": "ls_fridge_blue",
+          "render_method": "opaque"
+        },
+        "blue_door": {
+          "texture": "ls_fridge_blue_door",
+          "render_method": "opaque"
+        },
+        "foot": {
+          "texture": "ls_fridge_foot",
+          "render_method": "opaque"
+        },
+        "handle": {
+          "texture": "ls_fridge_handle",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#e4e8ea",
+      "minecraft:loot": "loot_tables/blocks/ls_none.json",
+      "ls:cold_box": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:open') == false && q.block_state('ls:side') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_door": {
+              "texture": "ls_fridge_blue_door",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:open') == false && q.block_state('ls:side') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer_left",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_left": {
+              "texture": "ls_fridge_blue_left",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:open') == false && q.block_state('ls:side') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer_right",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_right": {
+              "texture": "ls_fridge_blue_right",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:open') == true && q.block_state('ls:side') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer_open",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_door": {
+              "texture": "ls_fridge_blue_door",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "frost": {
+              "texture": "ls_fridge_frost",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            },
+            "inside": {
+              "texture": "ls_fridge_inside",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 8,
+          "minecraft:tick": {
+            "interval_range": [
+              20,
+              20
+            ],
+            "looping": true
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:open') == true && q.block_state('ls:side') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer_left_open",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_left": {
+              "texture": "ls_fridge_blue_left",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "frost": {
+              "texture": "ls_fridge_frost",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            },
+            "inside": {
+              "texture": "ls_fridge_inside",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 8,
+          "minecraft:tick": {
+            "interval_range": [
+              20,
+              20
+            ],
+            "looping": true
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:open') == true && q.block_state('ls:side') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.freezer_right_open",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue": {
+              "texture": "ls_fridge_blue",
+              "render_method": "opaque"
+            },
+            "blue_right": {
+              "texture": "ls_fridge_blue_right",
+              "render_method": "opaque"
+            },
+            "foot": {
+              "texture": "ls_fridge_foot",
+              "render_method": "opaque"
+            },
+            "frost": {
+              "texture": "ls_fridge_frost",
+              "render_method": "opaque"
+            },
+            "handle": {
+              "texture": "ls_fridge_handle",
+              "render_method": "opaque"
+            },
+            "inside": {
+              "texture": "ls_fridge_inside",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 8,
+          "minecraft:tick": {
+            "interval_range": [
+              20,
+              20
+            ],
+            "looping": true
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

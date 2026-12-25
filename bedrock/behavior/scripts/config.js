@@ -14,6 +14,10 @@ export const DEFAULTS = {
   wildfires: true,
   /** Half of all thunderstorms: strong wind and lightning all around. */
   severeStorms: true,
+  /** Four in ten severe storms bring one, far away. */
+  tornadoes: true,
+  /** Food goes bad with the time played. */
+  foodSpoils: true,
   /** Average number of dry-lightning strikes near each player during a summer drought. */
   droughtLightningPerSummer: 1.5,
   /** Fraction of melted layers that runs off as water instead of soaking into the ground. */
@@ -27,8 +31,8 @@ export const DEFAULTS = {
   view: 40,
   msPerTick: 8,
 };
-/** Where a brand new world starts: the last days of summer. */
-export const START_YEAR = 1.9;
+/** Where a brand new world starts: early May. By then the highest hills are green too, and winter is far off. */
+export const START_YEAR = 0.7;
 
 export const config = { ...DEFAULTS };
 

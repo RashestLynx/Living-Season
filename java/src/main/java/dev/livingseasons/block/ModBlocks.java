@@ -1,7 +1,10 @@
 package dev.livingseasons.block;
 
 import dev.livingseasons.LivingSeasons;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -10,6 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -34,6 +38,13 @@ public class ModBlocks {
 	public static final Block HELD_LIGHT = register("held_light", HeldLightBlock::new, Properties.of()
 		.replaceable().forceSolidOff().noCollision().instabreak().noOcclusion().lightLevel(s -> 14).noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
 
+	private static final Properties COLD = Properties.of().mapColor(MapColor.QUARTZ).strength(2.5F, 6).sound(SoundType.IRON).noOcclusion()
+		.lightLevel(s -> s.getValue(ColdBoxBlock.OPEN) ? 8 : 0).pushReaction(PushReaction.BLOCK);
+	public static final Block FRIDGE = register("fridge", FridgeBlock::new, COLD);
+	public static final Block FREEZER = register("freezer", FreezerBlock::new, COLD);
+	public static final BlockEntityType<ColdBoxEntity> COLD_BOX = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, LivingSeasons.id("cold_box"),
+		FabricBlockEntityTypeBuilder.create(ColdBoxEntity::new, FRIDGE, FREEZER).build());
+
 	/** Leaves that turn and drop in fall. */
 	public static final TagKey<Block> DECIDUOUS = tag("deciduous_leaves");
 	/** Plants that do not grow while it is winter. */
@@ -55,6 +66,12 @@ public class ModBlocks {
 		Items.registerBlock(LEAF_PILE);
 		Items.registerBlock(THIN_ICE);
 		Items.registerBlock(BURNED_GROUND);
+		Items.registerBlock(FRIDGE);
+		Items.registerBlock(FREEZER);
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(e -> {
+			e.accept(FRIDGE);
+			e.accept(FREEZER);
+		});
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(e -> {
 			e.accept(LEAF_PILE);
 			e.accept(THIN_ICE);

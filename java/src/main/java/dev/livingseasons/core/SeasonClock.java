@@ -65,7 +65,8 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 	/** 0 = green, 1 = fully turned. */
 	public double leafTurn(double y) {
 		double l = leafYear(y);
-		if (l < 0.5) return 1 - ramp(l, 0.05, 0.45);
+		// Green again by the time the new leaves come out.
+		if (l < 0.5) return 1 - ramp(l, 0.05, 0.2);
 		return ramp(l, 2.25, 2.5);
 	}
 

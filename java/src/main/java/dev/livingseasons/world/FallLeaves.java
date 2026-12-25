@@ -47,6 +47,26 @@ public class FallLeaves {
 		}
 	}
 
+	/** A tornado strips one column of its canopy. The leaves grow back like any others. */
+	static void tear(ServerLevel level, int x, int z) {
+		LevelChunk chunk = SnowPhysics.chunk(level, x, z);
+		if (chunk == null) return;
+		int top = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
+		for (int y = top; y > top - 24 && y > level.getMinY(); y--) {
+			BlockPos p = new BlockPos(x, y, z);
+			BlockState s = chunk.getBlockState(p);
+			if (!(s.getBlock() instanceof LeavesBlock)) {
+				if (s.blocksMotion() && !s.is(BlockTags.LOGS)) return;
+				continue;
+			}
+			if (s.getValue(LeavesBlock.PERSISTENT) || !Seasonal.is(level.getBiome(p).value())) continue;
+			if (y == top) SnowPhysics.setDepth(level, x, top + 1, z, 0);
+			ChunkMemory.of(chunk).put(p, s);
+			level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+			level.sendParticles(LivingSeasons.DRIFTING_LEAF, x + 0.5, y + 0.3, z + 0.5, 3, 0.5, 0.5, 0.5, 0.3);
+		}
+	}
+
 	/** Leaves come back where they were, provided the trunk is still standing. */
 	public static void regrow(ServerLevel level, SeasonClock clock, LevelChunk chunk, int x, int z, double boost) {
 		ChunkMemory memory = ChunkMemory.of(chunk);

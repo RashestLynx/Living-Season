@@ -51,7 +51,8 @@ export class Clock {
   /** 0 = green, 1 = fully turned. */
   leafTurn(y) {
     const l = this.leafYear(y);
-    return l < 0.5 ? 1 - ramp(l, 0.05, 0.45) : ramp(l, 2.25, 2.5);
+    // Green again by the time the new leaves come out.
+    return l < 0.5 ? 1 - ramp(l, 0.05, 0.2) : ramp(l, 2.25, 2.5);
   }
 
   /** Chance weight for a leaf to let go. */
@@ -115,11 +116,13 @@ export function noise(x, y, z) {
 
 /** The one shared state every part of the mod reads. */
 export const now = {
-  clock: new Clock(1.9),
+  clock: new Clock(0.7),
   /** It is raining, or snowing in winter. */
   storm: false,
   /** Seasons elapsed since the world began. Never goes back. */
   total: 0,
+  /** Ticks played, for food to go bad by. Time away does not count, or every pantry would be ruined overnight. */
+  food: 0,
   /** Missed time is being replayed: no particles, no wrecked roofs. */
   replay: false,
   /** Meltwater from this long ago has drained away. */

@@ -9,7 +9,9 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Biome;
 import dev.livingseasons.block.ModBlocks;
 import dev.livingseasons.core.SeasonClock;
+import dev.livingseasons.core.Tornado;
 import dev.livingseasons.net.SeasonPayload;
+import dev.livingseasons.net.TornadoPayload;
 import dev.livingseasons.world.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -31,7 +33,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -45,6 +51,10 @@ public class LivingSeasons implements ModInitializer {
 	public static final SimpleParticleType WIND_LINE = FabricParticleTypes.simple();
 	public static final SimpleParticleType SNOW_POWDER = FabricParticleTypes.simple(true);
 
+	/** One ring of a tornado, and a scrap it has picked up. Their place in it is passed where others have a speed. */
+	public static final SimpleParticleType FUNNEL = FabricParticleTypes.simple(true);
+	public static final SimpleParticleType DEBRIS = FabricParticleTypes.simple(true);
+
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(ID, path);
 	}
@@ -55,6 +65,7 @@ public class LivingSeasons implements ModInitializer {
 		ModBlocks.init();
 		dev.livingseasons.item.WarmArmor.init();
 		dev.livingseasons.item.Warmth.init();
+		Spoilage.init();
 		ChunkMemory.init();
 		CatchUp.init();
 		SeasonEngine.init();
@@ -62,6 +73,9 @@ public class LivingSeasons implements ModInitializer {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("snow_streak"), SNOW_STREAK);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("wind_line"), WIND_LINE);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("snow_powder"), SNOW_POWDER);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("funnel"), FUNNEL);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("debris"), DEBRIS);
+		PayloadTypeRegistry.playS2C().register(TornadoPayload.TYPE, TornadoPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(SeasonPayload.TYPE, SeasonPayload.CODEC);
 
 		// Something green for the winter: spruces mixed into the woods that go bare, and a few out in the open.
@@ -78,6 +92,7 @@ public class LivingSeasons implements ModInitializer {
 		});
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayNetworking.send(handler.player, SeasonPayload.of(SeasonClock.current));
+			ServerPlayNetworking.send(handler.player, TornadoPayload.of(Tornado.current));
 			SeasonEngine.greet(handler.player);
 		});
 
@@ -96,9 +111,13 @@ public class LivingSeasons implements ModInitializer {
 		// Bone meal can't beat winter either.
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockPos pos = hit.getBlockPos();
-			if (player.getItemInHand(hand).is(Items.BONE_MEAL) && level.dimension() == ServerLevel.OVERWORLD
-				&& Seasonal.is(level.getBiome(pos).value()) && SeasonClock.current.dormant(pos.getY())) return InteractionResult.FAIL;
-			return InteractionResult.PASS;
+			var held = player.getItemInHand(hand);
+			// Nor does anything take root in frozen ground.
+			boolean sowing = held.getItem() instanceof BlockItem seed && seed.getBlock().defaultBlockState().is(BlockTags.CROPS) && level.getBlockState(pos).is(Blocks.FARMLAND);
+			if (!sowing && !held.is(Items.BONE_MEAL) || level.dimension() != ServerLevel.OVERWORLD
+				|| !Seasonal.is(level.getBiome(pos).value()) || !SeasonClock.current.dormant(pos.getY())) return InteractionResult.PASS;
+			player.displayClientMessage(Component.translatable("living_seasons.winter.frozen"), true);
+			return InteractionResult.FAIL;
 		});
 	}
 

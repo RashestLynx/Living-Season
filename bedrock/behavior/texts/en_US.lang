@@ -31,5 +31,6 @@ item.ls:warm_netherite_chestplate=Warm Netherite Chestplate
 item.ls:warm_netherite_leggings=Warm Netherite Leggings
 item.ls:warm_netherite_boots=Warm Netherite Boots
 item.ls:hand_torch=Hand Torch
+item.ls:spoiled_food=Spoiled Food
 pack.name=Living Seasons
 pack.description=Seasons that change the world.

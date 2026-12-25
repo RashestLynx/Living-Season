@@ -42,7 +42,9 @@ public class SeasonScreen extends Screen {
 		var rows = grid.createRowHelper(2);
 		rows.addChild(new StringWidget(Component.translatable("living_seasons.today", SeasonEngine.today()), font), 2);
 		rows.addChild(new LengthSlider(config.daysPerYear), 2);
-		rows.addChild(toggle("away", config.timePassesWhileAway, 308, (c, on) -> c.timePassesWhileAway = on), 2);
+		rows.addChild(toggle("away", config.timePassesWhileAway, 150, (c, on) -> c.timePassesWhileAway = on));
+		rows.addChild(new DistanceSlider(config.seasonDistance));
+		rows.addChild(toggle("food", config.foodSpoils, 150, (c, on) -> c.foodSpoils = on));
 		rows.addChild(toggle("leaves", config.leavesFall, 150, (c, on) -> c.leavesFall = on));
 		rows.addChild(toggle("roofs", config.roofsCollapse, 150, (c, on) -> c.roofsCollapse = on));
 		rows.addChild(toggle("avalanches", config.avalanches, 150, (c, on) -> c.avalanches = on));
@@ -50,7 +52,7 @@ public class SeasonScreen extends Screen {
 		rows.addChild(toggle("floods", config.floods, 150, (c, on) -> c.floods = on));
 		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
 		rows.addChild(toggle("severe", config.severeStorms, 150, (c, on) -> c.severeStorms = on));
-		rows.addChild(new DistanceSlider(config.seasonDistance));
+		rows.addChild(toggle("tornadoes", config.tornadoes, 150, (c, on) -> c.tornadoes = on));
 		layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).width(200).build());
 		layout.visitWidgets(this::addRenderableWidget);
 		repositionElements();

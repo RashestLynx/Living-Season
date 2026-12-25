@@ -76,6 +76,15 @@
     },
     "ls_hand_torch": {
       "textures": "textures/items/ls_hand_torch"
+    },
+    "ls_spoiled_food": {
+      "textures": "textures/items/ls_spoiled_food"
+    },
+    "ls_fridge": {
+      "textures": "textures/items/ls_fridge"
+    },
+    "ls_freezer": {
+      "textures": "textures/items/ls_freezer"
     }
   }
 }

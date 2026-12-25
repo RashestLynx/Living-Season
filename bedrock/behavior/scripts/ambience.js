@@ -34,7 +34,7 @@ function snowing(x, y, z) {
 }
 
 /** How bright the clouds are: 1 by day, nearly black by night, easing through sunrise and sunset. */
-function daylight() {
+export function daylight() {
   return clamp(0.5 + 2.2 * Math.sin((world.getTimeOfDay() / 12000) * Math.PI), 0.05, 1);
 }
 

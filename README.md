@@ -5,34 +5,27 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
 
-## New: Living Seasons Tornado
-
 [![A tornado under a dark storm cloud, crossing the sea behind a forest](docs/tornado.jpg)](#severe-storms-and-tornadoes)
 
-Living Seasons with tornadoes: four in ten severe thunderstorms drop one on the horizon. Each is a
-random category from 1 to 5, damages the land it crosses, and turns into a waterspout over water.
+## Download
+
+These links always give you the newest version, with everything in it: seasons, food and winter, severe storms and tornadoes.
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons Tornado, Java** | Minecraft Java Edition 1.21.11, with [Fabric API](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) | **[⬇ living-seasons-tornado-1.3.0+mc1.21.11.jar](../../raw/main/download/living-seasons-tornado-1.3.0+mc1.21.11.jar)** |
-| **Living Seasons Tornado, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer | **[⬇ living-seasons-tornado-1.6.0-bedrock.mcaddon](../../raw/main/download/living-seasons-tornado-1.6.0-bedrock.mcaddon)** |
-
-**Pick one:** use Living Seasons Tornado or the original below, not both at once. They install the same way. Back up your
-world before you switch.
-
-## Downloads: the original, without tornadoes
-
-| | For | Direct download |
-|---|---|---|
-| **Living Seasons, Java** | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-1.1.7+mc1.21.11.jar](../../raw/main/download/living-seasons-1.1.7+mc1.21.11.jar)** |
+| **Living Seasons, Java** (1.4.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-1.4.4-bedrock.mcaddon](../../raw/main/download/living-seasons-1.4.4-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.7.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+
+Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
+tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
+**[old versions page](download/README.md)**.
 
 ## Install (Java)
 
 1. Run the Fabric installer from [fabricmc.net/use](https://fabricmc.net/use/) and pick Minecraft **1.21.11**.
 2. Download Fabric API and Living Seasons for Java with the links above. Fabric API is a helper mod this one needs.
-3. Put both jars in your `mods` folder.
+3. Put both jars in your `mods` folder, and take out any older Living Seasons jar.
    On Windows, press Win+R and type `%appdata%\.minecraft\mods`. If the folder is not there, make it.
 4. Start Minecraft with the **Fabric 1.21.11** profile.
 
@@ -56,8 +49,8 @@ something looks wrong, please open an issue.
 
 ## Before you start
 
-Back up any world you care about first: this mod breaks roofs, floods fields and burns forests. In Living Seasons
-Tornado, tornadoes also dig up land and fell trees for good. Spruce trees are added
+Back up any world you care about first: this mod breaks roofs, floods fields and burns forests, and tornadoes
+dig up land and fell trees for good. Spruce trees are added
 only to land nobody has explored yet, so a new world shows the mod at its best.
 
 ## What happens in a year
@@ -95,7 +88,7 @@ Every spell of weather is random, rolled from what suits the season.
 
 Half of all thunderstorms are **severe**: strong wind and lightning all around. In winter it is too cold for them.
 
-**Only in Living Seasons Tornado:** four in ten severe storms bring a **tornado**.
+Four in ten severe storms bring a **tornado**.
 It forms far away, at least 140 blocks from everybody, and drifts past at a distance, so look for it on the horizon. Go up
 to it and it throws you, along with animals, monsters and items out in the open, and tears leaves off the trees. A roof is
 shelter, and it never breaks buildings.
@@ -154,6 +147,42 @@ X W X    X X X        X W X      X . X
 . . .    X X X        X W X      X . X
 ```
 
+## Food and winter
+
+**Nothing grows in winter.** Crops stand still, seeds will not go into frozen ground and bone meal does nothing. You get a
+message about three weeks before winter, so bring in the harvest and stock up. Deserts, badlands, savannas and jungles
+have no winter, so you can farm there all year.
+
+**Food spoils.** Point at it to see how long it has left, in Minecraft days (20 minutes each).
+
+| Food | Keeps |
+|---|---|
+| Raw meat and fish | 3 days |
+| Berries, melon slices, stews and soups | 5 days |
+| Cooked meat and fish | 8 days |
+| Bread, baked potatoes, pumpkin pie | 10 days |
+| Apples, carrots, potatoes, beetroot | 20 days |
+| Cookies | 40 days |
+| Wheat, honey, dried kelp, golden food | For good |
+
+- **Keep it on ice.** A chest or barrel that touches ice or a snow block keeps food six times as long: vegetables last the winter.
+- **Build a fridge.** Two blocks tall, 27 slots, keeps food 12 times as long: bread lasts the whole winter. It needs no ice around it and no power.
+- **Build a freezer.** One block, 27 slots, keeps food 30 times as long. Two side by side, facing the same way, join into a large freezer with 54.
+- **Store wheat, not bread.** Wheat never spoils, so bake as you go.
+- Only time you play counts. Nothing spoils while you are away.
+- The same food in your inventory and in the chest you have open shares one date, the average, so it stacks.
+- Three spoiled food make one bone meal. Eating it can make you hungry on Java.
+
+| Fridge | | | | Freezer | | |
+|---|---|---|---|---|---|---|
+| Iron ingot | Iron ingot | Iron ingot | | Iron ingot | Blue ice | Iron ingot |
+| Iron ingot | Chest | Iron ingot | | Blue ice | Chest | Blue ice |
+| Iron ingot | Packed ice | Iron ingot | | Iron ingot | Iron ingot | Iron ingot |
+
+On Bedrock, hit a fridge or freezer three times to take it down, and place the second freezer by clicking the ground beside the first. Hoppers do not reach into it there.
+
+Turn it off with **Food spoils** in the settings.
+
 ## How to keep your roof
 
 - Build it sloped, out of stairs. It sheds snow at four layers.
@@ -175,12 +204,12 @@ One Minecraft day is 20 real minutes. A year has 12 months and 365 days.
 | 1 year | about 5 days 2 hours |
 
 The calendar follows the real clock while you are away or paused, so a real week is about one year and four and a half
-months. When you come back the land around you catches up, nearest first. New worlds start in late August.
+months. When you come back the land around you catches up, nearest first. New worlds start in spring, in early May.
 
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-and a switch for each of falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires and severe storms. Living Seasons Tornado adds one for tornadoes.
+and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms and tornadoes.
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
 a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set
@@ -212,8 +241,8 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons skip <days>` | Move ahead this many Minecraft days |
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
-| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `tornado` needs Living Seasons Tornado |
-| `/seasons weather tornado <1 to 5>` | A tornado of that category. Only in Living Seasons Tornado |
+| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |
+| `/seasons weather tornado <1 to 5>` | A tornado of that category. |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
 | `/seasons avalanche` | Set off the slope you stand on |
 | `/seasons lightning` | Lightning ahead of you |
@@ -233,8 +262,8 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
-| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. `tornado` needs Living Seasons Tornado |
-| `/seasonweather tornado <1 to 5>` | A tornado of that category. Only in Living Seasons Tornado |
+| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |
+| `/seasonweather tornado <1 to 5>` | A tornado of that category. |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |
 | `/drylightning` | Lightning ahead of you |

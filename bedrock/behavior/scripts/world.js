@@ -302,7 +302,7 @@ export function climate(x, y, z) {
     } catch (e) {
       return 0;
     }
-    c = /desert|savanna|jungle|mesa|badlands|bamboo|hell|nether|end|cave|deep_dark/.test(id) && !/taiga/.test(id) ? 0 : /frozen|cold_|ice_|snowy|grove|_peaks|_slopes/.test(id) ? 2 : 1;
+    c = /desert|savanna|jungle|mesa|badlands|bamboo|hell|nether|end|cave|deep_dark/.test(id) && !/taiga/.test(id) ? 0 : /frozen|cold_|ice_|snowy|:grove|^grove|_peaks|_slopes/.test(id) ? 2 : 1;
     if (/ocean/.test(id)) c |= 4;
     if (biomes.size > 20000) biomes.clear();
     biomes.set(k, c);

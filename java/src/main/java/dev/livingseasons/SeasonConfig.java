@@ -12,8 +12,10 @@ public class SeasonConfig {
 	public double daysPerYear = 365;
 	/** Keep the calendar moving on the real clock while nobody is playing. */
 	public boolean timePassesWhileAway = true;
-	/** Where a brand new world starts: 0 spring, 1 summer, 2 fall, 3 winter. 1.9 = the last days of summer. */
-	public double startYear = 1.9;
+	/** Where a brand new world starts: 0 spring, 1 summer, 2 fall, 3 winter. 0.7 = early May: by then the highest hills are green too, and winter is far off. */
+	public double startYear = 0.7;
+	/** Food goes bad with the time played. */
+	public boolean foodSpoils = true;
 	public boolean leavesFall = true;
 	public boolean roofsCollapse = true;
 	public boolean avalanches = true;
@@ -22,6 +24,8 @@ public class SeasonConfig {
 	public boolean wildfires = true;
 	/** Half of all thunderstorms: strong wind and lightning all around. */
 	public boolean severeStorms = true;
+	/** Four in ten severe storms bring one, far away. */
+	public boolean tornadoes = true;
 	/** How many chunks away the land has seasons. Only land the game shows (its render distance) can have them. */
 	public int seasonDistance = 32;
 	/** Average number of dry-lightning strikes near each player during a summer drought. 0 disables them. */
@@ -47,6 +51,8 @@ public class SeasonConfig {
 				SeasonConfig read = gson.fromJson(Files.readString(file), SeasonConfig.class);
 				if (read != null) INSTANCE = read;
 			}
+			// New worlds used to start in late August, and older settings files still say so.
+			if (INSTANCE.startYear == 1.9) INSTANCE.startYear = new SeasonConfig().startYear;
 			if (!(INSTANCE.daysPerYear >= 1)) INSTANCE.daysPerYear = 1;
 			INSTANCE.seasonDistance = Math.clamp(INSTANCE.seasonDistance, 4, 32);
 			Files.writeString(file, gson.toJson(INSTANCE));

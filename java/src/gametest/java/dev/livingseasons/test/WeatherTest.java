@@ -1,9 +1,11 @@
 package dev.livingseasons.test;
 
 import dev.livingseasons.core.SeasonClock;
+import dev.livingseasons.core.Tornado;
 import dev.livingseasons.core.Weather;
 import dev.livingseasons.world.Indoors;
 import dev.livingseasons.world.SeasonEngine;
+import dev.livingseasons.world.Twister;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.BlockPos;
@@ -115,22 +117,110 @@ public class WeatherTest {
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, 3, -r), at.offset(r, 3, r))) level.setBlock(p, with, 2);
 	}
 
-	/** About half of all thunderstorms are severe, and they blow harder. */
-	@GameTest
-	public void severeStorms(GameTestHelper helper) {
+	/** Four in ten severe storms, always far off, and what it catches in the open flies while a house stands. */
+	@GameTest(maxTicks = 200)
+	public void tornadoesStayFar(GameTestHelper helper) {
 		RandomSource random = RandomSource.create(7);
-		int n = 0;
-		for (int i = 0; i < 10000; i++) if (Weather.severe(random)) n++;
-		double plain = 0, severe = 0;
-		for (int t = 0; t < 200000; t += 40) {
-			plain += Weather.wind(new SeasonClock(1.3, 0, 1, 0, false), t, 1);
-			severe += Weather.wind(new SeasonClock(1.3, 0, 1, 0, false, true), t, 1);
+		int hits = 0, formed = 0;
+		double least = 1e9, most = 0;
+		for (int i = 0; i < 10000; i++) if (Tornado.strikes(random)) hits++;
+		List<double[]> people = List.of(new double[]{0, 0}, new double[]{90, 40});
+		for (int i = 0; i < 2000; i++) {
+			Tornado t = Tornado.form(people, Tornado.roll(random), random);
+			if (t == null) continue;
+			formed++;
+			for (double[] p : people) least = Math.min(least, t.closest(p[0], p[1]));
+			most = Math.max(most, Math.min(Math.hypot(t.x(), t.z()), Math.hypot(t.x() - 90, t.z() - 40)));
 		}
-		boolean ok = Math.abs(n - 5000) < 250 && severe > plain * 1.2;
-		String text = "%d of 10000 severe, wind %.2f against %.2f".formatted(n, severe / 5000, plain / 5000);
-		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "severe storms: " + text);
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(0, 1, 0)).atY(150);
+		roof(level, at, 9, Blocks.STONE.defaultBlockState());
+		BlockPos floor = at.above(4);
+		var out = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		var in = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+		out.snapTo(floor.getX() + 4.5, floor.getY(), floor.getZ() + 0.5);
+		in.snapTo(floor.getX() - 3.5, floor.getY(), floor.getZ() + 0.5);
+		level.addFreshEntity(out);
+		level.addFreshEntity(in);
+		for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) level.setBlock(floor.offset(dx, 3, dz), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000, 5, false, 0);
+		double[] high = {0};
+		for (int i = 1; i <= 60; i++) helper.runAfterDelay(i, () -> {
+			Twister.rage(level, here);
+			high[0] = Math.max(high[0], out.getY() - floor.getY());
+		});
+		int count = hits, made = formed;
+		double close = least, far = most;
+		helper.runAfterDelay(65, () -> {
+			int planks = 0;
+			for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) if (level.getBlockState(floor.offset(dx, 3, dz)).is(Blocks.OAK_PLANKS)) planks++;
+			boolean calm = in.getY() - floor.getY() < 1.5 && Math.abs(in.getX() - floor.getX() + 3.5) < 6;
+			out.discard();
+			in.discard();
+			for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 3, -9), at.offset(9, 8, 9))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+			boolean ok = Math.abs(count - 4000) < 200 && made > 1900 && close >= Tornado.NEAREST - 1 && far < 320 && high[0] > 5 && planks == 20 && calm;
+			String text = "%d of 10000 storms, %d of 2000 found room, closest %.0f, furthest start %.0f, cow outside flew %.1f high, cow inside calm %s, roof %d of 20".formatted(count, made, close, far, high[0], calm, planks);
+			System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "tornadoes: " + text);
+			if (ok) helper.succeed();
+			else helper.fail(Component.literal(text));
+		});
+	}
+
+	/** Each category does more to the land than the one before, and none of them touches a house. */
+	@GameTest
+	public void categories(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		int r = 22;
+		BlockPos at = helper.absolutePos(new BlockPos(0, 1, 0)).atY(170);
+		for (int x = -r - 4; x <= r + 4; x += 4) for (int z = -r - 4; z <= r + 4; z += 4) level.getChunk(at.offset(x, 0, z));
+		StringBuilder text = new StringBuilder();
+		boolean ok = true;
+		int[] rolled = new int[5];
+		RandomSource random = RandomSource.create(3);
+		for (int i = 0; i < 10000; i++) rolled[Tornado.roll(random) - 1]++;
+		for (int n : rolled) ok &= Math.abs(n - 2000) < 200;
+		int[] last = new int[6];
+		int[] digs = {0, 0, 1, 2, 4}, draws = {1, 1, 2, 3, 5};
+		for (int category = 1; category <= 5; category++) {
+			// West: a meadow with a small and a big tree and a cabin. East: water. All of it six deep.
+			for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -7, -r), at.offset(r, 20, r))) {
+				int y = p.getY() - at.getY();
+				boolean land = p.getX() < at.getX() + 4 || p.getX() > at.getX() + r - 2 || Math.abs(p.getZ() - at.getZ()) > r - 2;
+				level.setBlock(p, (y > 1 ? Blocks.AIR : y == -7 ? Blocks.STONE : land ? y == 1 ? Blocks.SHORT_GRASS : y == 0 ? Blocks.GRASS_BLOCK : Blocks.DIRT : y == 1 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2 | 16);
+			}
+			BlockPos small = at.offset(-2, 1, 3), big = at.offset(-4, 1, -4), cabin = at.offset(-8, 1, 6);
+			for (int y = 0; y < 5; y++) level.setBlock(small.above(y), Blocks.OAK_LOG.defaultBlockState(), 2 | 16);
+			for (BlockPos p : BlockPos.betweenClosed(big, big.offset(1, 14, 1))) level.setBlock(p, Blocks.SPRUCE_LOG.defaultBlockState(), 2 | 16);
+			level.setBlock(small.above(5), Blocks.OAK_LEAVES.defaultBlockState(), 2 | 16);
+			level.setBlock(big.above(15), Blocks.SPRUCE_LEAVES.defaultBlockState(), 2 | 16);
+			int house = 0;
+			for (BlockPos p : BlockPos.betweenClosed(cabin, cabin.offset(3, 3, 3))) level.setBlock(p, (p.getY() == cabin.getY() + 3 ? Blocks.OAK_PLANKS : Blocks.OAK_LOG).defaultBlockState(), 2 | 16);
+			Twister.forget();
+			Tornado t = new Tornado(at.getX() + 0.5, at.getZ() + 0.5, 0, 0, 300, 1000, category, false, 0);
+			for (int i = 0; i < 1500; i++) Twister.rage(level, t);
+			int bare = 0, dug = 0, deepest = 0, drawn = 0;
+			for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+				BlockPos p = at.offset(x, 0, z);
+				boolean land = x < 4;
+				if (Math.abs(z) > r - 2 || x > r - 2) continue;
+				if (land && level.getBlockState(p.above()).isAir()) bare++;
+				int d = 0;
+				while (d < 7 && level.getBlockState(p.below(d)).isAir()) d++;
+				if (land && d > 0) dug++;
+				if (land) deepest = Math.max(deepest, d);
+				else drawn = Math.max(drawn, d);
+			}
+			for (BlockPos p : BlockPos.betweenClosed(cabin, cabin.offset(3, 3, 3))) if (!level.getBlockState(p).isAir()) house++;
+			boolean smallUp = level.getBlockState(small).is(Blocks.OAK_LOG), bigUp = level.getBlockState(big).is(Blocks.SPRUCE_LOG);
+			ok &= house == 64 && bare > last[0] && dug >= last[1] && deepest == digs[category - 1] && drawn == draws[category - 1] && smallUp == category < 3 && bigUp == category < 5;
+			last[0] = bare;
+			last[1] = dug;
+			text.append("%d: bare %d, dug %d up to %d deep, water %d, small tree %s, big tree %s, cabin %d of 64. ".formatted(category, bare, dug, deepest, drawn, smallUp ? "up" : "down", bigUp ? "up" : "down", house));
+		}
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-r, -7, -r), at.offset(r, 20, r))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "categories: " + java.util.Arrays.toString(rolled) + " " + text);
 		if (ok) helper.succeed();
-		else helper.fail(Component.literal(text));
+		else helper.fail(Component.literal(text.toString()));
 	}
 
 	/** Rain somebody asked for lasts, even in the drought. Rain that was only rolled stops when the drought comes. */

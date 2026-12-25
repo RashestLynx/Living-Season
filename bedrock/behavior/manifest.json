@@ -2,9 +2,13 @@
   "format_version": 2,
   "header": {
     "name": "Living Seasons",
-    "description": "Seasons that change the world. Needs the Living Seasons resources.",
+    "description": "Seasons that change the world: food, winter, severe storms and tornadoes. Needs the Living Seasons resources.",
     "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50001",
-    "version": [1, 4, 4],
+    "version": [
+      1,
+      7,
+      0
+    ],
     "min_engine_version": [
       1,
       26,
@@ -15,20 +19,32 @@
     {
       "type": "data",
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50002",
-      "version": [1, 4, 4]
+      "version": [
+        1,
+        7,
+        0
+      ]
     },
     {
       "type": "script",
       "language": "javascript",
       "entry": "scripts/main.js",
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50003",
-      "version": [1, 4, 4]
+      "version": [
+        1,
+        7,
+        0
+      ]
     }
   ],
   "dependencies": [
     {
       "uuid": "6c1f4b1e-7a52-4c0e-9d35-3f1a5ea50004",
-      "version": [1, 4, 4]
+      "version": [
+        1,
+        7,
+        0
+      ]
     },
     {
       "module_name": "@minecraft/server",

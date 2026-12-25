@@ -27,5 +27,11 @@
   },
   "ls:wildfire": {
     "sound": "cloth"
+  },
+  "ls:fridge": {
+    "sound": "iron"
+  },
+  "ls:freezer": {
+    "sound": "iron"
   }
 }

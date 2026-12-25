@@ -207,7 +207,8 @@ public class CatchUp {
 		until = SeasonEngine.total();
 		// Never visited: act as if the last year had happened to it, so land first seen in winter is snowy.
 		Double seen = chunk.getAttached(SEEN);
-		at = Math.max(seen == null ? until - fresh(SeasonClock.current.year()) : seen, until - REPLAY);
+		// A new world starts in a green spring: there was no winter before it began.
+		at = Math.max(seen == null ? Math.max(0, until - fresh(SeasonClock.current.year())) : seen, until - REPLAY);
 		boolean close = false;
 		for (ServerPlayer p : level.players()) close |= Math.hypot(p.chunkPosition().x - chunk.getPos().x, p.chunkPosition().z - chunk.getPos().z) <= CLOSE;
 		passes = close || level.players().isEmpty() ? PASSES : 1;

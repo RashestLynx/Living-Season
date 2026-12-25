@@ -21,6 +21,8 @@ const SWITCHES = [
   ["floods", "Spring floods"],
   ["wildfires", "Wildfires"],
   ["severeStorms", "Severe storms"],
+  ["tornadoes", "Tornadoes (tear up the land, never buildings)"],
+  ["foodSpoils", "Food spoils"],
 ];
 
 function real(minutes) {
@@ -76,15 +78,18 @@ async function season(player) {
   player.sendMessage(`It is now ${Engine.today()}. Give the land around you a minute to catch up.`);
 }
 
-const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Blizzard (only in winter)", true, true], ["Severe thunderstorm (not in winter)", "severe"]];
-const severe = () => (Engine.setSevere() ? "A severe thunderstorm rolls in" : "It is too cold for a thunderstorm in winter");
+const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Blizzard (only in winter)", true, true], ["Severe thunderstorm (4 in 10 bring a tornado)", "severe"], ["Severe thunderstorm with a tornado", "tornado"]];
+function severe(sky, category) {
+  if (!Engine.setSevere(sky === "tornado", category >= 1 ? Math.min(5, Math.floor(category)) : undefined)) return "It is too cold for a thunderstorm in winter";
+  return sky === "tornado" ? "A severe thunderstorm rolls in, and a tornado will form far away in a few seconds" : "A severe thunderstorm rolls in. Four in ten bring a tornado";
+}
 
 async function weather(player) {
   const { canceled, formValues } = await new ModalFormData().title("Change the weather").dropdown("Weather", SKIES.map((s) => s[0])).dropdown("Wind blowing toward the", ["(leave it)", ...COMPASS]).submitButton("Go").show(player);
   if (canceled) return;
   if (formValues[1] > 0) Engine.setWind((formValues[1] - 1) * 90);
   const [, wet, blizzard] = SKIES[formValues[0]];
-  if (typeof wet === "string") player.sendMessage(severe());
+  if (typeof wet === "string") player.sendMessage(severe(wet));
   else Engine.setStorm(wet, blizzard);
 }
 
@@ -101,7 +106,7 @@ function avalanche(player) {
 export function registerCommands(registry) {
   const { Any, GameDirectors } = CommandPermissionLevel, { Enum, Float } = CustomCommandParamType;
   registry.registerEnum("ls:season", SEASONS.map((s) => s.toLowerCase()));
-  registry.registerEnum("ls:sky", ["clear", "storm", "blizzard", "severe"]);
+  registry.registerEnum("ls:sky", ["clear", "storm", "blizzard", "severe", "tornado"]);
   registry.registerEnum("ls:direction", COMPASS);
   const add = (name, description, permissionLevel, mandatoryParameters, optionalParameters, run) =>
     registry.registerCommand({ name: "ls:" + name, description, permissionLevel, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
@@ -142,8 +147,8 @@ export function registerCommands(registry) {
     Engine.setSpeed(clamp(times, 0, 10000));
     return times <= 0 ? "Seasons paused" : `Seasons now run at x${times}`;
   });
-  add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [], (p, sky) => {
-    if (sky === "severe") return severe();
+  add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [{ name: "category", type: Float }], (p, sky, category) => {
+    if (sky === "severe" || sky === "tornado") return severe(sky, category);
     Engine.setStorm(sky !== "clear", sky === "blizzard");
     return sky === "clear" ? "Skies clear" : sky === "storm" ? "A storm rolls in" : "A blizzard hits (it only bites where it is cold enough to snow)";
   });

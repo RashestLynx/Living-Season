@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ls:freezer_store",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/ls_fridge_white"
+      },
+      "geometry": {
+        "default": "geometry.ls.cold_store"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

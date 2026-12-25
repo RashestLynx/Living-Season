@@ -72,6 +72,42 @@
     },
     "ls_leaf_pile_4": {
       "textures": "textures/blocks/ls_leaf_pile_4"
+    },
+    "ls_fridge_badge": {
+      "textures": "textures/blocks/ls_fridge_badge"
+    },
+    "ls_fridge_blue": {
+      "textures": "textures/blocks/ls_fridge_blue"
+    },
+    "ls_fridge_blue_door": {
+      "textures": "textures/blocks/ls_fridge_blue_door"
+    },
+    "ls_fridge_door": {
+      "textures": "textures/blocks/ls_fridge_door"
+    },
+    "ls_fridge_foot": {
+      "textures": "textures/blocks/ls_fridge_foot"
+    },
+    "ls_fridge_frost": {
+      "textures": "textures/blocks/ls_fridge_frost"
+    },
+    "ls_fridge_handle": {
+      "textures": "textures/blocks/ls_fridge_handle"
+    },
+    "ls_fridge_inside": {
+      "textures": "textures/blocks/ls_fridge_inside"
+    },
+    "ls_fridge_shelf": {
+      "textures": "textures/blocks/ls_fridge_shelf"
+    },
+    "ls_fridge_white": {
+      "textures": "textures/blocks/ls_fridge_white"
+    },
+    "ls_fridge_blue_left": {
+      "textures": "textures/blocks/ls_fridge_blue_left"
+    },
+    "ls_fridge_blue_right": {
+      "textures": "textures/blocks/ls_fridge_blue_right"
     }
   }
 }
