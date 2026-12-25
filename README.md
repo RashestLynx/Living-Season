@@ -1,10 +1,10 @@
 # Living Seasons
 
 A Minecraft mod where the seasons change the world, not just its colors. Fall rolls down the mountain, snow piles up,
-slides and breaks roofs, spring floods the valley, and summer drought catches fire. Food spoils, winter is a fight, and
-storms bring tornadoes. For Java and Bedrock.
+slides and breaks roofs, spring floods the valley, and summer drought catches fire. Glaciers creep down the mountains, food
+spoils, winter is a fight, and storms bring tornadoes. For Java and Bedrock.
 
-**[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) ·
+**[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) · [Everything in it](#everything-in-it) ·
 [The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) ·
 [Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
 
@@ -36,6 +36,20 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 | 1.6.0 | 1.9.0 | Spoiled food can give you [food poisoning](#food) |
 | 1.5.0 | 1.8.0 | [Harsh winter](#harsh-winter), [frost](#frost), snow kills crops, smooth fridge and freezer doors |
 | 1.4.0 | 1.7.0 | One mod with everything: [tornadoes](#severe-storms-and-tornadoes), food that spoils, [fridges and freezers](#fridge-and-freezer), no farming in winter |
+
+## Everything in it
+
+| | |
+|---|---|
+| **[Seasons](#what-happens-in-a-year)** | A 12-month calendar. Leaves turn, fall, pile up and grow back. Snow stacks, drifts and slides. Lakes freeze. Meltwater floods, ponds dry up |
+| **[Land](#grass)** | [Grass](#grass) dies in fall and returns in spring, [frost](#frost) in winter, [glaciers](#glaciers) in the mountains, burned forests that grow back |
+| **[Danger](#avalanches)** | [Avalanches](#avalanches), breaking [roofs](#how-to-keep-your-roof), thin ice, blizzards, wildfires |
+| **[Weather](#weather-and-wind)** | Weather that suits the season, wind you can see, [foggy mornings](#foggy-mornings), [severe storms, tornadoes and waterspouts](#severe-storms-and-tornadoes) |
+| **[Food](#food)** | Food that spoils, food poisoning, storage on ice, [fridges and freezers](#fridge-and-freezer) |
+| **[Winter](#winter)** | No farming, snow that kills crops, and a [harsh winter](#harsh-winter) with cold, firewood and scarce animals |
+| **[Staying warm](#staying-warm)** | A warmth bar, 24 pieces of [warm armor](#warm-armor), torches that light your way in your hand |
+| **[Footprints](#footprints)** | Different tracks for people, hooves, paws and chickens |
+| **Control** | [Settings](#settings) for all of it inside the game, and [commands](#commands) |
 
 ## Install (Java)
 
@@ -88,6 +102,20 @@ fills hollows and floods farms. Leaves grow back where they were.
 
 **Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that takes
 nearly everything, runs fastest with the wind, and stops at water. Burned ground grows trees fastest.
+
+### Avalanches
+
+A slope without trees that carries eight or more layers of snow can let go. A snowball or an explosion is enough to start it. The snow runs
+down, takes more with it, and buries what is at the bottom. Trees hold the snow in place, so leave the forest above your house standing.
+
+### Where there are seasons
+
+| Land | What happens there |
+|---|---|
+| Plains, forests, taiga, swamps, meadows and the like | The full year |
+| Snowy land and cold mountains | The full year, but some snow stays through summer |
+| Deserts, savannas, jungles and badlands | No seasons. It never snows there: they keep their own weather, and you can farm all year |
+| The Nether and the End | Nothing changes |
 
 ## Weather and wind
 
@@ -310,7 +338,26 @@ months. When you come back the land around you catches up, nearest first. New wo
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms, tornadoes, foggy mornings, footprints and glaciers.
+how harsh winter is, and a switch for each part of the mod.
+
+| Setting | Normally | What it does |
+|---|---|---|
+| How long a season lasts | 30 h 25 min | From 1 hour up to the real-life calendar, where a season takes three months |
+| Time passes while you are away | On | The calendar follows the real clock when nobody plays |
+| How far the seasons reach | 32 chunks on Java, 40 on Bedrock | See below |
+| Harsh winter | Normal | Off, Easy, Normal or Hard. See [Harsh winter](#harsh-winter) |
+| Food spoils | On | [Food](#food) goes bad with the time you play |
+| Falling leaves | On | Trees go bare in fall and grow back in spring |
+| Roofs break | On | Flat roofs give way under eight layers of snow |
+| Avalanches | On | Loaded slopes slide |
+| Blizzards | On | Winter storms that freeze you |
+| Spring floods | On | Melting snow turns into water |
+| Glaciers | On | [Ice](#glaciers) in the high mountains |
+| Wildfires | On | Lightning sets dry summer grass on fire |
+| Severe storms | On | Half of all thunderstorms |
+| Tornadoes | On | Four in ten severe storms bring one |
+| Foggy mornings | On | [Fog](#foggy-mornings) before sunrise |
+| Footprints | On | [Tracks](#footprints) in the snow |
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
 a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set
@@ -327,13 +374,19 @@ Distance** in the world's own settings to the same number or higher, because Min
 
 ![The settings screen](docs/settings.jpg)
 
-On Java the same settings are in `config/living_seasons.json`. On a server, use the commands below or that file.
+On Java the same settings are in `config/living_seasons.json`. On a server, use the commands below or that file. Three more are only in there:
+
+| In the file | Normally | What it does |
+|---|---|---|
+| `startYear` | 0.7 | When a new world starts: 0 is the first day of spring, 1 summer, 2 fall, 3 winter |
+| `droughtLightningPerSummer` | 1.5 | Dry lightning strikes near each player in a summer. 0 is none |
+| `meltwaterRunoff` | 0.3 | How much of the melting snow runs off as water, from 0 to 1 |
 
 ## Commands
 
 ### Java
 
-Everything except `/seasons` needs cheats or operator rights.
+Everything except `/seasons` needs cheats or operator rights. The percent is how far into the season: `/seasons set winter 50` is midwinter.
 
 | Command | What it does |
 |---|---|
@@ -345,7 +398,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons weather <clear\|storm\|severe\|tornado\|blizzard\|fog>` | Change the weather |
 | `/seasons weather tornado <1 to 5>` | A tornado of that category |
 | `/seasons winter <off\|easy\|normal\|hard>` | How harsh winter is |
-| `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
+| `/seasons wind <east\|south\|west\|north>` | Where the wind blows. A number of degrees works too |
 | `/seasons avalanche` | Set off the slope you stand on |
 | `/seasons lightning` | Lightning ahead of you |
 
@@ -353,7 +406,8 @@ Everything except `/seasons` needs cheats or operator rights.
 
 ### Bedrock
 
-`/seasons` opens a menu with everything in it. The rest are shortcuts for operators.
+`/seasons` opens a menu for whoever runs the world: settings, season, weather, speed and avalanches. Everybody else gets the date and the
+weather. The rest are shortcuts for operators.
 
 | Command | What it does |
 |---|---|
