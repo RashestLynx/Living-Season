@@ -18,7 +18,7 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.9.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.9.1) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
 | **Living Seasons, Bedrock** (1.12.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
@@ -30,6 +30,7 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 
 | Java | Bedrock | |
 |---|---|---|
+| **1.9.1** | | The settings screen fits in small windows again |
 | **1.9.0** | **1.12.0** | [Glaciers](#glaciers) on high mountains. Snow starts melting on the first day of spring, and none is left behind by summer |
 | 1.8.0 | 1.11.0 | [Grass dies in fall](#grass) and is bare dirt in winter, then grows back in spring. Fixes grass on Bedrock that stayed dirt after deep snow |
 | 1.7.0 | 1.10.0 | [Foggy mornings](#foggy-mornings) and [footprints in the snow](#footprints) |

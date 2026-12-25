@@ -6,7 +6,6 @@ import dev.livingseasons.world.Winter;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -21,7 +20,8 @@ public class SeasonScreen extends Screen {
 	/** Minecraft days per year the slider stops at. */
 	private static final double[] YEARS = {12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280};
 	private final Screen parent;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 24, 28);
+	/** Everything has to fit in 240 pixels, the least height the game gives a screen. */
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 20, 28);
 
 	public SeasonScreen(Screen parent) {
 		super(Component.translatable("living_seasons.settings"));
@@ -37,11 +37,10 @@ public class SeasonScreen extends Screen {
 	@Override
 	protected void init() {
 		SeasonConfig config = SeasonConfig.INSTANCE;
-		layout.addTitleHeader(title, font);
+		layout.addTitleHeader(title.copy().append("  -  ").append(Component.translatable("living_seasons.today", SeasonEngine.today())), font);
 		GridLayout grid = layout.addToContents(new GridLayout());
-		grid.defaultCellSetting().padding(4, 2, 4, 0).alignHorizontallyCenter();
+		grid.defaultCellSetting().padding(4, 1, 4, 0).alignHorizontallyCenter();
 		var rows = grid.createRowHelper(2);
-		rows.addChild(new StringWidget(Component.translatable("living_seasons.today", SeasonEngine.today()), font), 2);
 		rows.addChild(new LengthSlider(config.daysPerYear), 2);
 		rows.addChild(toggle("away", config.timePassesWhileAway, 150, (c, on) -> c.timePassesWhileAway = on));
 		rows.addChild(new DistanceSlider(config.seasonDistance));
