@@ -15,6 +15,7 @@
     "minecraft:dripstone_block",
     "minecraft:farmland",
     "minecraft:dirt_path",
-    "minecraft:magma_block"
+    "minecraft:magma_block",
+    "living_seasons:glacier"
   ]
 }

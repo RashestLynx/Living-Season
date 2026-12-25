@@ -7,6 +7,7 @@ import * as Frost from "./frost.js";
 import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
+import * as Glacier from "./glacier.js";
 import { players, stale, upToDate, awake, yellow, bury, tuft, pace } from "./engine.js";
 
 /**
@@ -54,6 +55,7 @@ function column(clock, x, z) {
   if (climate & 3) {
     const fell = Leaves.paint(clock, x, z);
     if (clock.leavesRegrow(c.g)) Leaves.regrow(clock, x, z, clamp((clock.local(c.g) - 0.2) * 650, 0, 650));
+    Glacier.visit(clock, x, z, Glacier.THICKEST, climate);
     c = col(x, z);
     const freezing = clock.freezing(c.g);
     if (freezing || climate & 2) {
@@ -82,14 +84,14 @@ function column(clock, x, z) {
 /** How long it has been freezing here, in seasons. */
 function frost(clock, y) {
   const l = clock.local(y);
-  return l < 0.02 ? 1.12 : Math.max(0, l - 2.88);
+  return Math.max(0, l - 2.88);
 }
 
 function whiten(clock, x, z, c, freezing) {
   const d = Snow.depth(x, c.g, z);
   let want = freezing ? Math.round(1 + frost(clock, c.g) * (8 + 8 * noise(x >> 2, 23, z >> 2))) : 2;
   if (c.stair >= 0) want = Math.min(want, Snow.STEEP_ROOF_LIMIT - 1);
-  want = Math.min(want, Snow.snowfallCap(c));
+  want = Math.min(want, Snow.snowfallCap(c, x, z));
   if (want <= d) return;
   // Roofs fill up to the brink and hold.
   if (want >= Snow.ROOF_LIMIT && Snow.unsupportedRoof(x, z)) want = Snow.ROOF_LIMIT - 1;
@@ -106,21 +108,22 @@ function ice(clock, x, z, c) {
 
 function thaw(clock, x, z, c) {
   // In fall any snow is out of season. In spring it goes bit by bit.
-  const gone = clock.local(c.g) >= 1 ? 1 : clamp(clock.thaw(c.g) * 1.5, 0, 1);
+  const l = clock.local(c.g), gone = clamp(l * 2 + 0.05, 0, 1);
   for (const y of c.bare < c.g ? [c.g, c.bare] : [c.g]) {
     const d = Snow.depth(x, y, z);
     if (d > 0) Snow.setDepth(x, y, z, Math.floor(d * (1 - gone)));
   }
+  Snow.leftover(x, z, Math.ceil(8 * gone));
   if (Snow.depth(x, c.bare, z) === 0) Snow.restorePlants(x, z);
-  if (gone > 0.4) Ice.thaw(x, z, 1);
+  if (l > 0.12) Ice.thaw(x, z, 1);
 }
 
 // ---------------------------------------------------------------- waking the land in the distance
 
 /** Land is woken in squares this many chunks wide, a few at once so there is always one ready to paint. */
 const SIDE = 4, LANES = 10, PREFIX = "ls_far_";
-/** Land in the distance is painted again once it is this far behind, in seasons. Fall comes down the mountains in smaller steps. */
-const late = () => (now.clock.year > 1.7 && now.clock.year < 3.1 ? 0.08 : 0.25);
+/** Land in the distance is painted again once it is this far behind, in seasons. Fall comes down the mountains, and snow melts, in smaller steps. */
+const late = () => ((now.clock.year > 1.7 && now.clock.year < 3.1) || now.clock.year < 0.7 ? 0.08 : 0.25);
 /** Ticks to look ahead of somebody who is travelling. */
 const AHEAD = 160;
 const AT_ONCE = 32;

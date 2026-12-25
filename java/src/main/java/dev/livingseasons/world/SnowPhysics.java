@@ -161,12 +161,33 @@ public class SnowPhysics {
 		}
 	}
 
+	/**
+	 * Snow that lies neither on the ground nor on top of the tree. It was left behind when the leaves under it went, or
+	 * covered when new ones grew above it. Hanging in the air it drops at once, and once it thaws up to `layers` of the rest go.
+	 */
+	public static void leftover(ServerLevel level, LevelChunk c, int x, int z, int layers) {
+		int g = ground(level, x, z), bare = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+		int top = Math.min(g + 32, c.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15));
+		if (g == NONE || top < bare) return;
+		int onTree = g + (depth(level, x, g, z) + 7) / 8, onGround = bare + (depth(level, x, bare, z) + 7) / 8;
+		for (int y = top; y >= bare; y--) {
+			if (y >= g && y < onTree || y < onGround) continue;
+			BlockPos p = new BlockPos(x, y, z);
+			BlockState s = c.getBlockState(p);
+			if (!isSnow(s)) continue;
+			int left = c.getBlockState(p.below()).isAir() ? 0 : s.getValue(SnowLayerBlock.LAYERS) - layers;
+			if (left <= 0) level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+			else if (layers > 0) level.setBlock(p, s.setValue(SnowLayerBlock.LAYERS, left), QUIET);
+		}
+	}
+
 	// ---------------------------------------------------------------- falling and sliding
 
 	/** Snow gets deeper with altitude, and the canopy only ever holds a dusting. */
 	public static int snowfallCap(ServerLevel level, int x, int g, int z) {
 		BlockState below = level.getBlockState(new BlockPos(x, g - 1, z));
 		if (below.getBlock() instanceof LeavesBlock) return 2;
+		if (below.is(ModBlocks.GLACIER)) return Glacier.dusting(x, z);
 		return 14 + Math.clamp((g - 66) / 3, 0, 20);
 	}
 
@@ -379,7 +400,7 @@ public class SnowPhysics {
 	// ---------------------------------------------------------------- wind
 
 	/** Height of whatever blocks the wind here. Tree trunks and canopies let it through. */
-	private static int windbreak(ServerLevel level, int x, int z) {
+	static int windbreak(ServerLevel level, int x, int z) {
 		LevelChunk c = chunk(level, x, z);
 		if (c == null) return NONE;
 		int y = c.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;

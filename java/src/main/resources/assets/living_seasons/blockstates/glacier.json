@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "blue=0": {
+      "model": "living_seasons:block/glacier_0"
+    },
+    "blue=1": {
+      "model": "living_seasons:block/glacier_1"
+    },
+    "blue=2": {
+      "model": "living_seasons:block/glacier_2"
+    }
+  }
+}

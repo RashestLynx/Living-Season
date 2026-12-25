@@ -51,6 +51,7 @@ public class SeasonScreen extends Screen {
 		rows.addChild(toggle("avalanches", config.avalanches, 150, (c, on) -> c.avalanches = on));
 		rows.addChild(toggle("blizzards", config.blizzards, 150, (c, on) -> c.blizzards = on));
 		rows.addChild(toggle("floods", config.floods, 150, (c, on) -> c.floods = on));
+		rows.addChild(toggle("glaciers", config.glaciers, 150, (c, on) -> c.glaciers = on));
 		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
 		rows.addChild(toggle("severe", config.severeStorms, 150, (c, on) -> c.severeStorms = on));
 		rows.addChild(toggle("tornadoes", config.tornadoes, 150, (c, on) -> c.tornadoes = on));

@@ -5,6 +5,7 @@ import { col, typeAt, block, perm, SIDES, NONE, SNOW, PILE, FLOOD, AIR, rnd } fr
 import * as Frost from "./frost.js";
 import { later } from "./later.js";
 import { pileAt } from "./leaves.js";
+import { dusting } from "./glacier.js";
 
 /** Snow is measured per column, in layers (8 layers = one block), sitting on the ground. */
 export const ROOF_LIMIT = 8, STEEP_ROOF_LIMIT = 4;
@@ -102,10 +103,32 @@ export function restorePlants(x, z) {
   }
 }
 
+const SNOWS = [SNOW, "minecraft:snow_layer"];
+
+/**
+ * Snow that lies neither on the ground nor on top of the tree. It was left behind when the leaves under it went, or
+ * covered when new ones grew above it. Hanging in the air it drops at once, and once it thaws up to `layers` of the rest go.
+ */
+export function leftover(x, z, layers) {
+  const { g, bare } = col(x, z);
+  if (g === NONE) return;
+  const tops = [bare, g].map((y) => [y, y + ((depth(x, y, z) + 7) >> 3)]);
+  let y = Math.min(319, g + 32);
+  for (let i = 0; i < 24 && y > bare; i++) {
+    const b = W.snowBelow(x, y, z, y - bare, SNOWS);
+    if (!b || b.y < bare) return;
+    y = b.y;
+    if (tops.some(([from, to]) => y >= from && y < to)) continue;
+    const left = typeAt(x, y - 1, z) === AIR ? 0 : layersOf(b) - layers;
+    if (left <= 0) W.clear(x, y, z);
+    else if (layers > 0) W.put(x, y, z, perm(SNOW, { "ls:layers": left }));
+  }
+}
+
 // ---------------------------------------------------------------- falling and sliding
 
 /** Snow gets deeper with altitude, and the canopy only ever holds a dusting. */
-export const snowfallCap = (c) => (W.isLeaf(c.top) ? 2 : 14 + clamp(Math.floor((c.g - 66) / 3), 0, 20));
+export const snowfallCap = (c, x, z) => (W.isLeaf(c.top) ? 2 : c.top === W.GLACIER ? dusting(x, z) : 14 + clamp(Math.floor((c.g - 66) / 3), 0, 20));
 
 /** Falling snow evens itself out: a flake lands on the lowest of the level columns around it. */
 export function snowfall(x, g, z, layers) {

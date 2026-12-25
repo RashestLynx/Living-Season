@@ -28,6 +28,8 @@ public class ModBlocks {
 		.replaceable().forceSolidOff().randomTicks().strength(0.1F).sound(SoundType.SNOW).noLootTable().pushReaction(PushReaction.DESTROY));
 	public static final Block THIN_ICE = register("thin_ice", ThinIceBlock::new, Properties.of().mapColor(MapColor.ICE)
 		.friction(0.98F).strength(0.2F).sound(SoundType.GLASS).noOcclusion().noLootTable());
+	public static final Block GLACIER = register("glacier", GlacierBlock::new, Properties.of().mapColor(MapColor.ICE)
+		.friction(0.98F).strength(0.8F).sound(SoundType.GLASS).noLootTable());
 	public static final Block FLOODWATER = register("floodwater", FloodwaterBlock::new, Properties.of().mapColor(MapColor.WATER)
 		.replaceable().forceSolidOff().noCollision().strength(100F).noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
 	public static final Block WILDFIRE = register("wildfire", WildfireBlock::new, Properties.of().mapColor(MapColor.FIRE)
@@ -65,6 +67,7 @@ public class ModBlocks {
 	public static void init() {
 		Items.registerBlock(LEAF_PILE);
 		Items.registerBlock(THIN_ICE);
+		Items.registerBlock(GLACIER);
 		Items.registerBlock(BURNED_GROUND);
 		Items.registerBlock(FRIDGE);
 		Items.registerBlock(FREEZER);
@@ -75,6 +78,7 @@ public class ModBlocks {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(e -> {
 			e.accept(LEAF_PILE);
 			e.accept(THIN_ICE);
+			e.accept(GLACIER);
 			e.accept(BURNED_GROUND);
 		});
 	}

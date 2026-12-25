@@ -18,9 +18,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.8.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.9.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.11.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.12.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -30,7 +30,8 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 
 | Java | Bedrock | |
 |---|---|---|
-| **1.8.0** | **1.11.0** | [Grass dies in fall](#grass) and is bare dirt in winter, then grows back in spring. Fixes grass on Bedrock that stayed dirt after deep snow |
+| **1.9.0** | **1.12.0** | [Glaciers](#glaciers) on high mountains. Snow starts melting on the first day of spring, and none is left behind by summer |
+| 1.8.0 | 1.11.0 | [Grass dies in fall](#grass) and is bare dirt in winter, then grows back in spring. Fixes grass on Bedrock that stayed dirt after deep snow |
 | 1.7.0 | 1.10.0 | [Foggy mornings](#foggy-mornings) and [footprints in the snow](#footprints) |
 | 1.6.0 | 1.9.0 | Spoiled food can give you [food poisoning](#food) |
 | 1.5.0 | 1.8.0 | [Harsh winter](#harsh-winter), [frost](#frost), snow kills crops, smooth fridge and freezer doors |
@@ -81,7 +82,8 @@ up bare. Spruce stays green.
 - Lakes freeze from the shore. Thin ice holds you if you walk and cracks if you sprint. Later it is thick enough to build on.
 - A loaded slope without trees is an avalanche waiting for one snowball.
 
-**Spring** sun melts the open ground first, and shadows keep their snow for weeks longer. The meltwater runs downhill,
+**Spring** snow starts melting on the first day, in the open first and in the shade last. High hills start a little later than
+valleys, and by summer it is gone everywhere but on cold mountains. The meltwater runs downhill,
 fills hollows and floods farms. Leaves grow back where they were.
 
 **Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that takes
@@ -219,6 +221,15 @@ Bare ground freezes over in winter: dirt and farmland turn pale with frost, so y
 nothing will grow. The frost comes down from the hilltops as winter starts and melts from the valleys up in spring. By the time a
 tenth of spring has passed everything is back to what it was.
 
+### Glaciers
+
+![A glacier filling a high mountain valley](docs/glacier.jpg)
+
+Ice gathers high in the mountains, thickest in hollows and valleys: blue at the sides, swept bare or dusted with snow on top, and
+split by cracks that move over the year. Its lower edge creeps down in winter and draws back in summer. The highest ice
+stays all year. Where a glacier meets water, pieces break off. It keeps clear of trees and of anything you build.
+Turn it off in the settings and the ice melts away.
+
 ### Harsh winter
 
 ![Warming up at a campfire indoors, with a fridge and a freezer beside it](docs/campfire.jpg)
@@ -299,7 +310,7 @@ months. When you come back the land around you catches up, nearest first. New wo
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms, tornadoes, foggy mornings and footprints.
+how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms, tornadoes, foggy mornings, footprints and glaciers.
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
 a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set

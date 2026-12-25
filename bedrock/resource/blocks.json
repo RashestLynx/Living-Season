@@ -42,5 +42,8 @@
   },
   "ls:frozen_crop": {
     "sound": "grass"
+  },
+  "ls:glacier": {
+    "sound": "glass"
   }
 }

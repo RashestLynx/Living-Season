@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "living_seasons:block/glacier_top",
+    "bottom": "living_seasons:block/glacier_0",
+    "side": "living_seasons:block/glacier_0"
+  }
+}

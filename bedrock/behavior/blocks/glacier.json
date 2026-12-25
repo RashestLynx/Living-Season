@@ -1,0 +1,80 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:glacier",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:blue": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_glacier_0",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "ls_glacier_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:friction": 0.02,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2,
+        "item_specific_speeds": [
+          {
+            "item": {
+              "tags": "q.any_tag('minecraft:is_pickaxe')"
+            },
+            "destroy_speed": 0.3
+          }
+        ]
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.5
+      },
+      "minecraft:loot": "loot_tables/blocks/ls_none.json",
+      "minecraft:map_color": "#a9cdf2"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:blue') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_glacier_1",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_glacier_top",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:blue') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_glacier_2",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "ls_glacier_1",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

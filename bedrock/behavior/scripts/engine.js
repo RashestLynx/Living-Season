@@ -7,6 +7,7 @@ import { col, block, typeAt, perm, NONE, AIR, GRASS, DRY, FLOOD, PILE, SNOW, rnd
 import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
+import * as Glacier from "./glacier.js";
 import * as Water from "./water.js";
 import * as Regrow from "./regrow.js";
 import * as Fire from "./fire.js";
@@ -18,6 +19,9 @@ import { daylight } from "./ambience.js";
 
 /** Drives everything. Work is done one random column at a time, scaled so a season always gets the same amount of it. */
 const VISITS_PER_SEASON = 650;
+/** How long it takes to look everywhere near the players for leftover snow, one column after another. */
+const TIDY_TICKS = 6000;
+let tidying = 0, round = [], spot = 0;
 /** Storms work at the same pace however long the year is: about five layers per stormy Minecraft day. */
 const WEATHER_VISITS_PER_DAY = 93, WEATHER_LUMP = 3;
 /** A gap in real time this long means nobody was playing. */
@@ -441,10 +445,35 @@ function advance() {
   Far.tick(t + (behind.length ? Math.min(spare, config.msPerTick / 2) : spare));
 }
 
+/** Looks for snow left behind between the trees and the ground, and in summer for any at all. However slowly the seasons go, every column near a player has its turn within a few minutes. */
+export function tidy(clock, x, z) {
+  const { g, bare } = col(x, z);
+  if (g === NONE) return;
+  const climate = W.climate(x, g, z), l = clock.local(g), warm = !clock.freezing(g) && !(climate & 2);
+  if (!(climate & 3)) return;
+  Snow.leftover(x, z, warm && l >= 0.5 ? 8 : 0);
+  // By summer whatever the sun missed is gone as well.
+  if (warm && l >= 1) for (const y of bare < g ? [g, bare] : [g]) Snow.setDepth(x, y, z, 0);
+}
+
 /** The ordinary course of the season, on random columns near the players. */
 function live(until) {
   if (!near.length) return;
   const clock = now.clock;
+  tidying += (near.length * 256) / TIDY_TICKS;
+  for (; tidying >= 1; tidying--) {
+    if (Date.now() > until) {
+      tidying = 0;
+      break;
+    }
+    // The same column of every chunk, then the next one.
+    if (!round.length) {
+      round = near.slice();
+      spot = (spot + 1) & 255;
+    }
+    const c = round.pop();
+    tidy(clock, c.x + (spot & 15), c.z + (spot >> 4));
+  }
   carry += near.length * 256 * VISITS_PER_SEASON * perTick();
   if (clock.freezing(320)) snowCarry += near.length * Math.max(256 * VISITS_PER_SEASON * perTick(), (256 * WEATHER_VISITS_PER_DAY * state.speed) / 24000) / WEATHER_LUMP;
   const room = Math.max(4, (until - Date.now()) / cost);
@@ -482,7 +511,7 @@ export function visit(clock, x, z, boost, weather, storm) {
     if (storm && weather > 0) {
       // Higher ground catches more. Blizzards dump twice as much.
       const layers = some(0.055 * (1 + clamp((g - 66) / 50, 0, 1.2)) * (clock.blizzard ? 2 : 1) * weather);
-      if (layers > 0 && d < Snow.snowfallCap(c)) Snow.snowfall(x, g, z, layers);
+      if (layers > 0 && d < Snow.snowfallCap(c, x, z)) Snow.snowfall(x, g, z, layers);
     }
     if (d > 0 && weather > 0) {
       if (W.warm(x, z)) {
@@ -504,6 +533,11 @@ export function visit(clock, x, z, boost, weather, storm) {
     if (clock.thaw(g) > 0.1) Ice.thaw(x, z, 0.05 * boost);
     if (clock.evaporating()) Water.evaporate(x, z, boost);
   }
+  // Everything else here goes by the ground as it was.
+  if (Glacier.visit(clock, x, z, some(0.15 * boost), climate)) return;
+  // It takes a look at the whole column, so only now and then.
+  const often = Math.min(1, 0.05 * boost);
+  if (Math.random() < often) Snow.leftover(x, z, freezing || climate & 2 ? 0 : some((0.3 * clock.thaw(g) * boost) / often));
   if (g !== c.bare) Leaves.canopy(clock, x, z, boost);
   if (clock.leavesRegrow(g)) Leaves.regrow(clock, x, z, boost);
   if (d > 0) return;

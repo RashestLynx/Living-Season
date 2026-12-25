@@ -125,6 +125,7 @@ public class SeasonEngine {
 		Meltwater.clear();
 		SnowPhysics.clear();
 		CatchUp.clear();
+		Glacier.clear();
 	}
 
 	public static void later(int ticks, Runnable run) {
@@ -430,10 +431,33 @@ public class SeasonEngine {
 	public static void tickChunk(ServerLevel level, LevelChunk chunk) {
 		if (level != overworld || speed <= 0) return;
 		if (!CatchUp.inReach(level, chunk) || CatchUp.behind(chunk)) return;
+		long turn = level.getGameTime() + chunk.getPos().x * 7L + chunk.getPos().z * 5L;
+		if (turn % TIDY_EVERY == 0) {
+			int n = (int) (turn / TIDY_EVERY & 255);
+			tidy(level, SeasonClock.current, chunk, chunk.getPos().getMinBlockX() + (n & 15), chunk.getPos().getMinBlockZ() + (n >> 4));
+		}
 		double season = 256 * VISITS_PER_SEASON * perTick();
 		work(level, chunk, season, true);
 		// Winter weather keeps its own pace.
 		if (SeasonClock.current.freezing(320)) work(level, chunk, Math.max(season, 256 * WEATHER_VISITS_PER_DAY / 24000 * speed), false);
+	}
+
+	/** Ticks between looks at one column after another for leftover snow. The whole chunk takes five minutes. */
+	private static final int TIDY_EVERY = 23;
+
+	/** Looks for snow left behind between the trees and the ground, and in summer for any at all. However slowly the seasons go, every column has its turn within a few minutes. */
+	public static void tidy(ServerLevel level, SeasonClock clock, LevelChunk chunk, int x, int z) {
+		int g = SnowPhysics.ground(level, x, z);
+		if (g == SnowPhysics.NONE || g <= level.getMinY()) return;
+		BlockPos at = new BlockPos(x, g, z);
+		Biome biome = level.getBiome(at).value();
+		if (!Seasonal.is(biome)) return;
+		boolean warm = !clock.freezing(g) && !biome.coldEnoughToSnow(at, level.getSeaLevel());
+		SnowPhysics.leftover(level, chunk, x, z, warm && clock.localYear(g) >= 0.5 ? 8 : 0);
+		if (!warm || clock.localYear(g) < 1) return;
+		// By summer whatever the sun missed is gone as well.
+		SnowPhysics.setDepth(level, x, g, z, 0);
+		SnowPhysics.setDepth(level, x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1, z, 0);
 	}
 
 	private static void work(ServerLevel level, LevelChunk chunk, double wanted, boolean season) {
@@ -518,6 +542,15 @@ public class SeasonEngine {
 			if (clock.evaporating()) Meltwater.evaporate(level, clock, x, z, boost);
 		}
 
+		// Everything else here goes by the ground as it was.
+		double creep = 0.15 * boost;
+		if (Glacier.visit(level, clock, chunk, x, z, (int) creep + (random.nextDouble() < creep - (int) creep ? 1 : 0), alwaysCold)) return;
+		// It takes a look at the whole column, so only now and then.
+		double often = Math.min(1, 0.05 * boost);
+		if (random.nextDouble() < often) {
+			double melts = clock.freezing(g) || alwaysCold ? 0 : 0.3 * clock.thaw(g) * boost / often;
+			SnowPhysics.leftover(level, chunk, x, z, (int) melts + (random.nextDouble() < melts - (int) melts ? 1 : 0));
+		}
 		if (SeasonConfig.INSTANCE.leavesFall && clock.leafDrop(g) > 0) FallLeaves.drop(level, clock, chunk, x, z, boost);
 		if (clock.leavesRegrow(g)) FallLeaves.regrow(level, clock, chunk, x, z, boost);
 		if (d == 0) {

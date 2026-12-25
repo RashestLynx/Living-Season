@@ -80,7 +80,7 @@ export class Clock {
   /** Precipitation falls as snow and water freezes. */
   freezing(y) {
     const l = this.local(y);
-    return l >= 2.88 || l < 0.02;
+    return l >= 2.88;
   }
 
   /** Is the ground frozen at this height? The edge is a clean line that comes down from the peaks in winter and goes back up in spring, all gone by a tenth of it. */
@@ -88,14 +88,14 @@ export class Clock {
     return this.year < 1 ? this.year < 0.02 + 0.06 * Math.min(1, Math.max(0, (y - 66) / 110)) : this.local(y) >= 2.9;
   }
 
-  /** 0 = no thaw, rising to 1 as the spring sun climbs. */
+  /** 0 = no thaw. Melting is under way from the first day of spring, and at its height a third of the way in. */
   thaw(y) {
     if (this.freezing(y)) return 0;
     const l = this.local(y);
-    return l < 2 ? ramp(l, 0.0, 0.45) : 0.15;
+    return l < 2 ? 0.15 + 0.85 * ramp(l, 0, 0.35) : 0.15;
   }
 
-  /** Shaded snow only gives way once spring is nearly over. */
+  /** Late in spring it is warm enough for shaded snow to go quickly too. */
   shadeThaws(y) {
     const l = this.local(y);
     return l > 0.75 && l < 2.4;

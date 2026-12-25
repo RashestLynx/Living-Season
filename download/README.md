@@ -7,6 +7,7 @@ world before you go back to one.
 
 | Version | Download |
 |---|---|
+| 1.8.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/381487df02b8daf58e68675932a6e5b540e82ad6/download/living-seasons-java.jar) |
 | 1.7.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/a598a1cac3b5ec7cb78b549119a06dda9c4f98b6/download/living-seasons-java.jar) |
 | 1.6.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/c141f3813d05be60fdca4955cea3bacbf7565004/download/living-seasons-java.jar) |
 | 1.5.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/3081830c9f5e9ec4cd1ad832f02f21062deadf49/download/living-seasons-java.jar) |
@@ -16,6 +17,7 @@ world before you go back to one.
 
 | Version | Download |
 |---|---|
+| 1.11.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/381487df02b8daf58e68675932a6e5b540e82ad6/download/living-seasons-bedrock.mcaddon) |
 | 1.10.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/a598a1cac3b5ec7cb78b549119a06dda9c4f98b6/download/living-seasons-bedrock.mcaddon) |
 | 1.9.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/c141f3813d05be60fdca4955cea3bacbf7565004/download/living-seasons-bedrock.mcaddon) |
 | 1.8.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/3081830c9f5e9ec4cd1ad832f02f21062deadf49/download/living-seasons-bedrock.mcaddon) |

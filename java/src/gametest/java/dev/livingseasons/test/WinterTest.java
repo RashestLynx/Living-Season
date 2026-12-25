@@ -62,7 +62,117 @@ public class WinterTest {
 			check(level.getBlockState(at.below()).is(Blocks.GRASS_BLOCK), "grass outlives a full block of " + cover, level.getBlockState(at.below()));
 			level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
 		}
-		helper.succeed();
+		if (wrong.isEmpty()) helper.succeed();
+		else helper.fail(Component.literal(String.join(", ", wrong)));
+	}
+
+	/** Ice fills a high hollow in winter, melts away on a low mountain in summer with nothing left behind, and never comes near a house. */
+	@GameTest
+	public void glaciersComeAndGo(GameTestHelper helper) {
+		var level = helper.getLevel();
+		SeasonClock clock = SeasonClock.current;
+		boolean floods = SeasonConfig.INSTANCE.floods;
+		SeasonConfig.INSTANCE.floods = false;
+		int cx = 9000, cz = 9000, size = 15; // well away from the village in VideoClaimsTest
+		long began = System.nanoTime();
+		var stone = Blocks.STONE.defaultBlockState();
+		java.util.function.IntBinaryOperator land = (x, z) -> 134 + Math.min(12, (x * x + z * z) / 60);
+		java.util.function.IntSupplier ice = () -> {
+			int n = 0;
+			for (int x = -size; x <= size; x++) for (int z = -size; z <= size; z++) for (int y = 134; y < 165; y++) if (level.getBlockState(new BlockPos(cx + x, y, cz + z)).is(dev.livingseasons.block.ModBlocks.GLACIER)) n++;
+			return n;
+		};
+		java.util.function.DoubleConsumer season = year -> {
+			dev.livingseasons.world.Glacier.clear();
+			SeasonClock.current = new SeasonClock(year, 1, 1, 0, false);
+			for (int x = -size; x <= size; x++) for (int z = -size; z <= size; z++)
+				for (int i = 0; i < 2; i++) dev.livingseasons.world.Glacier.visit(level, SeasonClock.current, level.getChunk(cx + x >> 4, cz + z >> 4), cx + x, cz + z, 14, false);
+		};
+		try {
+			for (int x = -39; x <= 39; x += 13) for (int z = -39; z <= 39; z += 13) level.getChunk(cx + x >> 4, cz + z >> 4);
+			for (int x = -40; x <= 40; x++) for (int z = -40; z <= 40; z++) level.setBlock(new BlockPos(cx + x, land.applyAsInt(x, z), cz + z), stone, 2 | 16);
+			season.accept(1.0);
+			check(ice.getAsInt() == 0, "no new ice in summer", ice.getAsInt());
+			season.accept(3.95);
+			int winter = ice.getAsInt(), mid = dev.livingseasons.world.SnowPhysics.ground(level, cx, cz) - 135;
+			check(winter > 2000 && mid >= 4, "ice fills the hollow in winter", winter + " blocks, " + mid + " deep in the middle");
+			season.accept(3.95);
+			check(ice.getAsInt() == winter, "and then it is settled", ice.getAsInt());
+			season.accept(1.95);
+			int summer = ice.getAsInt(), bare = 0;
+			for (int x = -size; x <= size; x++) for (int z = -size; z <= size; z++) if (level.getBlockState(new BlockPos(cx + x, land.applyAsInt(x, z), cz + z)).is(Blocks.STONE)) bare++;
+			check(summer < winter / 2 && bare == (2 * size + 1) * (2 * size + 1), "it retreats in summer and the land is as it was", summer + " of " + winter);
+			for (int x = 6; x < 11; x++) for (int z = 6; z < 11; z++) level.setBlock(new BlockPos(cx + x, land.applyAsInt(x, z) + 1, cz + z), Blocks.OAK_PLANKS.defaultBlockState(), 2 | 16);
+			SeasonConfig.INSTANCE.glaciers = false;
+			season.accept(1.95);
+			season.accept(1.95);
+			check(ice.getAsInt() == 0, "switched off, all of it goes", ice.getAsInt());
+			SeasonConfig.INSTANCE.glaciers = true;
+			season.accept(3.95);
+			int near = 0;
+			for (int x = 0; x < 17; x++) for (int z = 0; z < 17; z++) if (level.getBlockState(new BlockPos(cx + x, land.applyAsInt(x, z) + 1, cz + z)).is(dev.livingseasons.block.ModBlocks.GLACIER)) near++;
+			check(near == 0 && ice.getAsInt() > 300, "it keeps six blocks away from a house", near + " near, " + ice.getAsInt() + " elsewhere, " + (System.nanoTime() - began) / 1000000 + " ms");
+		} finally {
+			SeasonConfig.INSTANCE.glaciers = true;
+			SeasonConfig.INSTANCE.floods = floods;
+			SeasonClock.current = clock;
+			dev.livingseasons.world.Glacier.clear();
+		}
+		if (wrong.isEmpty()) helper.succeed();
+		else helper.fail(Component.literal(String.join(", ", wrong)));
+	}
+
+	/** Snow starts to melt on the first day of spring, in the shade as well, and none is left hanging where leaves used to be. */
+	@GameTest
+	public void snowMeltsFromTheFirstDayOfSpring(GameTestHelper helper) {
+		SeasonClock clock = SeasonClock.current;
+		boolean floods = SeasonConfig.INSTANCE.floods;
+		var level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(3, 0, 3));
+		int x = at.getX(), z = at.getZ(), g = dev.livingseasons.world.SnowPhysics.ground(level, x, z);
+		var floor = level.getBlockState(new BlockPos(x, g - 1, z));
+		var chunk = level.getChunkAt(at);
+		var leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+		var snow = Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 6);
+		java.util.function.IntFunction<Boolean> snowy = up -> level.getBlockState(new BlockPos(x, g + up, z)).is(Blocks.SNOW);
+		try {
+			SeasonConfig.INSTANCE.floods = false;
+			check(new SeasonClock(3.99, 0, 1, 0, false).freezing(64) && !new SeasonClock(0, 0, 1, 0, false).freezing(64), "it stops freezing on the first day of spring", "");
+			level.setBlockAndUpdate(new BlockPos(x, g - 1, z), Blocks.DIRT.defaultBlockState());
+			dev.livingseasons.world.SnowPhysics.setDepth(level, x, g, z, 12);
+			int before = dev.livingseasons.world.SnowPhysics.depth(level, x, z);
+			for (int i = 0; i < 65; i++) {
+				SeasonClock.current = new SeasonClock(i / 650.0, 1, 1, 0, false);
+				SeasonEngine.visit(level, chunk, x, z, 1);
+			}
+			int after = dev.livingseasons.world.SnowPhysics.depth(level, x, z);
+			check(before == 12 && after < 12, "melting is under way in the first tenth of spring", before + " to " + after + ", light " + level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, new BlockPos(x, g, z)) + ", was on " + floor);
+			dev.livingseasons.world.SnowPhysics.setDepth(level, x, g, z, 0);
+
+			int quiet = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+			level.setBlock(new BlockPos(x, g + 2, z), leaves, quiet);
+			level.setBlock(new BlockPos(x, g + 3, z), snow, quiet);
+			level.setBlock(new BlockPos(x, g + 5, z), leaves, quiet);
+			level.setBlock(new BlockPos(x, g + 8, z), snow, quiet);
+			SeasonClock.current = new SeasonClock(3.2, 1, 1, 0, false);
+			for (int i = 0; i < 400; i++) SeasonEngine.visit(level, chunk, x, z, 1);
+			check(!snowy.apply(8) && snowy.apply(3), "in winter snow drops out of the air and stays in the tree", snowy.apply(8) + " " + snowy.apply(3));
+			SeasonClock.current = new SeasonClock(0.5, 1, 1, 0, false);
+			for (int i = 0; i < 400; i++) SeasonEngine.visit(level, chunk, x, z, 1);
+			check(!snowy.apply(3) && level.getBlockState(new BlockPos(x, g + 5, z)).is(Blocks.OAK_LEAVES), "in spring it melts between the leaves too", snowy.apply(3));
+			level.setBlock(new BlockPos(x, g + 3, z), snow, quiet);
+			SeasonEngine.tidy(level, new SeasonClock(3.2, 0, 1, 0, false), chunk, x, z);
+			boolean winter = snowy.apply(3);
+			SeasonEngine.tidy(level, new SeasonClock(1.29, 0, 1, 0, false), chunk, x, z);
+			check(winter && !snowy.apply(3), "one look clears it in summer, and leaves it alone in winter", winter + " " + snowy.apply(3));
+		} finally {
+			level.setBlockAndUpdate(new BlockPos(x, g - 1, z), floor);
+			for (int up = 0; up < 12; up++) level.setBlockAndUpdate(new BlockPos(x, g + up, z), Blocks.AIR.defaultBlockState());
+			SeasonClock.current = clock;
+			SeasonConfig.INSTANCE.floods = floods;
+		}
+		if (wrong.isEmpty()) helper.succeed();
+		else helper.fail(Component.literal(String.join(", ", wrong)));
 	}
 
 	@GameTest

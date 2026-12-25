@@ -105,17 +105,17 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 	/** Precipitation falls as snow and water freezes. */
 	public boolean freezing(double y) {
 		double l = localYear(y);
-		return l >= 2.88 || l < 0.02;
+		return l >= 2.88;
 	}
 
-	/** 0 = no thaw, rising to 1 as the spring sun climbs. */
+	/** 0 = no thaw. Melting is under way from the first day of spring, and at its height a third of the way in. */
 	public double thaw(double y) {
 		if (freezing(y)) return 0;
 		double l = localYear(y);
-		return l < 2 ? ramp(l, 0.0, 0.45) : 0.15;
+		return l < 2 ? 0.15 + 0.85 * ramp(l, 0, 0.35) : 0.15;
 	}
 
-	/** Shaded snow only gives way once spring is nearly over. */
+	/** Late in spring it is warm enough for shaded snow to go quickly too. */
 	public boolean shadeThaws(double y) {
 		double l = localYear(y);
 		return l > 0.75 && l < 2.4;

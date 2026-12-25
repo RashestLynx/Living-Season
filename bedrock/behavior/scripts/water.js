@@ -33,8 +33,8 @@ export function melt(clock, x, g, z, d, boost) {
   const thaw = clock.thaw(g);
   if (thaw <= 0 || !(now.fast || now.replay || now.day)) return;
   const s = sun(clock, x, g + d / 8, z);
-  // Direct noon light does the work. Shade holds on until spring is almost over.
-  const rate = s >= 0.5 ? 0.45 * s * thaw : clock.shadeThaws(g) ? 0.3 : 0.004 * thaw;
+  // Direct noon light does the work. Shade melts slowly from the start and goes for good late in spring.
+  const rate = s >= 0.5 ? 0.45 * s * thaw : clock.shadeThaws(g) ? 0.3 : 0.03 * thaw;
   const layers = Math.min(some(rate * boost), d);
   if (!layers) return;
   setDepth(x, g, z, d - layers);

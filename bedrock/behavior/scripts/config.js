@@ -11,6 +11,8 @@ export const DEFAULTS = {
   avalanches: true,
   blizzards: true,
   floods: true,
+  /** Ice that gathers in high valleys, advances in winter and retreats in summer. */
+  glaciers: true,
   wildfires: true,
   /** Half of all thunderstorms: strong wind and lightning all around. */
   severeStorms: true,

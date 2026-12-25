@@ -55,8 +55,8 @@ public class Meltwater {
 		boolean day = level.isBrightOutside() || clock.yearPerTick() > 4.0 / (24000 * 8);
 		if (!day || thaw <= 0) return;
 		double sun = sun(level, clock, x, g + d / 8.0, z);
-		// Direct noon light does the work. Shade holds on until spring is almost over.
-		double rate = sun >= 0.5 ? 0.45 * sun * thaw : clock.shadeThaws(g) ? 0.3 : 0.004 * thaw;
+		// Direct noon light does the work. Shade melts slowly from the start and goes for good late in spring.
+		double rate = sun >= 0.5 ? 0.45 * sun * thaw : clock.shadeThaws(g) ? 0.3 : 0.03 * thaw;
 		rate *= boost;
 		int layers = (int) rate + (level.random.nextDouble() < rate - (int) rate ? 1 : 0);
 		if (layers == 0) return;

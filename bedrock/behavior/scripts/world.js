@@ -11,7 +11,7 @@ export const rnd = (n) => Math.floor(Math.random() * n);
 export const some = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
 
 export const AIR = "minecraft:air", GRASS = "minecraft:grass_block", DRY = "ls:dry_grass", BURNED = "ls:burned_ground", FROZEN = "ls:frozen_ground", FIELD = "ls:frozen_field", FROZEN_CROP = "ls:frozen_crop";
-export const SNOW = "ls:snow", PILE = "ls:leaf_pile", FLOOD = "ls:floodwater", FIRE = "ls:wildfire", THIN = "ls:thin_ice", LEAF = "ls:leaves";
+export const SNOW = "ls:snow", PILE = "ls:leaf_pile", FLOOD = "ls:floodwater", FIRE = "ls:wildfire", THIN = "ls:thin_ice", LEAF = "ls:leaves", GLACIER = "ls:glacier";
 /** Lies on the ground without being ground. */
 const LIGHT = "minecraft:light_block_14";
 const LOOSE = new Set([SNOW, PILE, FLOOD, FIRE, LIGHT, "minecraft:snow_layer"]);
@@ -19,7 +19,7 @@ const TALL = new Set(["tall_grass", "large_fern", "lilac", "peony", "rose_bush",
 /** Leaves that turn and drop. The position in this list is the ls:kind state of our own leaf block. */
 export const KINDS = ["oak_leaves", "dark_oak_leaves", "birch_leaves", "cherry_leaves", "azalea_leaves", "azalea_leaves_flowered",
   "orange_poplar_leaves", "red_poplar_leaves", "yellow_poplar_leaves"].map((n) => "minecraft:" + n);
-let leafTypes = [], logTypes = [], lightTypes = [], leafAll = new Set(), woodAll = new Set();
+let leafTypes = [], logTypes = [], lightTypes = [], homeTypes = [], leafAll = new Set(), woodAll = new Set();
 const leafSet = new Set(), logSet = new Set();
 const deciduous = new Set(KINDS);
 const PLANTS = new Set(("allium azure_bluet beetroot blue_orchid brown_mushroom bush carrots closed_eyeblossom cornflower dandelion deadbush fern firefly_bush " +
@@ -49,6 +49,7 @@ export function initWorld() {
   for (const { id } of BlockTypes.getAll()) {
     if (/leaves(_flowered)?$/.test(id) && id !== LEAF) leafSet.add(id);
     if (/(_log|_wood)$/.test(id)) logSet.add(id);
+    if (/door$|chest$|planks$|torch$|lantern$|bed$|furnace$|crafting_table|glass|campfire|rail$|fence|ladder|bricks$|_sign$|farmland|grass_path|^ls:(fridge|freezer)/.test(id)) homeTypes.push(id);
     if (/^minecraft:(torch|lantern|copper_torch|.*copper_lantern|campfire|glowstone|sea_lantern|shroomlight|lit_pumpkin|lit_redstone_lamp|lava|flowing_lava|fire|beacon|.*froglight|lit_.*furnace|end_rod|soul_.*nothing)$/.test(id)) lightTypes.push(id);
   }
   leafTypes = [LEAF, ...leafSet];
@@ -140,10 +141,11 @@ const now_replay = () => now.replay;
  *   top  what is under g
  *   bare the same as g, but looking through leaves
  *   wind the same again, but looking through tree trunks too
+ *   bed  the land under a glacier. Everywhere else the same as bare
  */
 const columns = new Map();
 const KEEP = 1200;
-const NOWHERE = { g: NONE, bare: NONE, wind: NONE, top: "", low: "", until: 0, water: false };
+const NOWHERE = { g: NONE, bare: NONE, wind: NONE, bed: NONE, top: "", low: "", until: 0, water: false };
 export const key = (x, z) => (x + 33554432) * 67108864 + (z + 33554432);
 
 export function forget(x, z) {
@@ -158,6 +160,8 @@ export function forgetNear(x, z, r) {
 const LYING = [FROZEN_CROP, ...LOOSE, ...PLANTS, "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle"];
 const lying = new Set(LYING), ANYTHING = { includeLiquidBlocks: true, includePassableBlocks: true };
 
+const underIce = new Set([GLACIER]);
+
 /** The first thing under here that isn't lying on the ground, nor one of `more`. */
 function below(x, y, z, more) {
   // Handing the game a long list of exceptions takes four times as long as looking, so only do it for a deep stack of them.
@@ -169,6 +173,15 @@ function below(x, y, z, more) {
     y = b.y;
   }
   return dim.getBlockBelow({ x, y, z }, { ...ANYTHING, excludeTypes: more ? [...LYING, ...more] : LYING });
+}
+
+/** The first of these kinds of snow under here, no further down than `far`. */
+export function snowBelow(x, y, z, far, kinds) {
+  try {
+    return dim.getBlockBelow({ x, y, z }, { ...ANYTHING, includeTypes: kinds, maxDistance: far });
+  } catch (e) {
+    return undefined;
+  }
 }
 
 /** Anything overhead that keeps the weather out, glass and leaves included. */
@@ -223,14 +236,15 @@ function look(x, z) {
   if (!solid) return undefined;
   let b = below(x, Math.min(319, Math.max(solid.y + 40, 70)), z);
   if (!b) return undefined;
-  const c = { g: b.y + 1, bare: b.y + 1, wind: b.y + 1, top: b.typeId, low: b.typeId, water: b.isLiquid, until: system.currentTick + KEEP + rnd(200), warm: undefined, stair: -1 };
+  const c = { g: b.y + 1, bare: b.y + 1, wind: b.y + 1, bed: b.y + 1, top: b.typeId, low: b.typeId, water: b.isLiquid, until: system.currentTick + KEEP + rnd(200), warm: undefined, stair: -1 };
   if (/_stairs$/.test(b.typeId)) c.stair = b.permutation.getState("upside_down_bit") ? -1 : b.permutation.getState("weirdo_direction") ?? -1;
   if (isLeaf(b.typeId)) {
     b = below(x, b.y, z, leafAll) ?? b;
-    c.bare = c.wind = b.y + 1;
+    c.bare = c.wind = c.bed = b.y + 1;
     c.low = b.typeId;
     c.water = b.isLiquid;
   }
+  if (b.typeId === GLACIER) c.bed = (below(x, b.y, z, underIce)?.y ?? b.y) + 1;
   if (isLog(b.typeId)) c.wind = (below(x, b.y, z, woodAll)?.y ?? b.y) + 1;
   return c;
 }
@@ -273,6 +287,15 @@ export function logsIn(x0, y0, z0, x1, y1, z1) {
 export function leafNear(x, y, z, r) {
   try {
     return dim.containsBlock(new BlockVolume({ x: x - r, y: y - 1, z: z - r }, { x: x + r, y: y + 3, z: z + r }), { includeTypes: leafTypes }, true);
+  } catch (e) {
+    return true;
+  }
+}
+
+/** Is there anything here that only people put down? */
+export function lived(x, y, z) {
+  try {
+    return dim.containsBlock(new BlockVolume({ x: x - 4, y: y - 3, z: z - 4 }, { x: x + 4, y: y + 3, z: z + 4 }), { includeTypes: homeTypes }, true);
   } catch (e) {
     return true;
   }

@@ -201,6 +201,18 @@
     },
     "ls_frozen_stem_7": {
       "textures": "textures/blocks/ls_frozen_stem_7"
+    },
+    "ls_glacier_0": {
+      "textures": "textures/blocks/ls_glacier_0"
+    },
+    "ls_glacier_1": {
+      "textures": "textures/blocks/ls_glacier_1"
+    },
+    "ls_glacier_2": {
+      "textures": "textures/blocks/ls_glacier_2"
+    },
+    "ls_glacier_top": {
+      "textures": "textures/blocks/ls_glacier_top"
     }
   }
 }
