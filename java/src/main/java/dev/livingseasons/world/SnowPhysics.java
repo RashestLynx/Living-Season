@@ -84,6 +84,11 @@ public class SnowPhysics {
 		return s != null && (s.is(Blocks.SHORT_GRASS) || s.is(Blocks.FERN) || s.is(Blocks.TALL_GRASS) || s.is(Blocks.LARGE_FERN));
 	}
 
+	/** What somebody sowed. Snow kills it: unlike the wild plants, it does not come back in spring. */
+	public static boolean isCrop(BlockState s) {
+		return s.is(BlockTags.CROPS) || s.getBlock() instanceof net.minecraft.world.level.block.AttachedStemBlock;
+	}
+
 	public static boolean warm(ServerLevel level, int x, int g, int z) {
 		return level.getBrightness(LightLayer.BLOCK, new BlockPos(x, g, z)) >= MELT_LIGHT;
 	}
@@ -121,9 +126,9 @@ public class SnowPhysics {
 			BlockState was = level.getBlockState(p);
 			int n = Math.clamp(layers - i * 8, 0, 8);
 			if (n > 0 && !isSnow(was) && !was.isAir() && !was.is(ModBlocks.LEAF_PILE) && !was.is(ModBlocks.HELD_LIGHT)) {
-				if (i == 0 || was.getBlock() instanceof DoublePlantBlock) memory.put(p, was);
+				if (!isCrop(was) && (i == 0 || was.getBlock() instanceof DoublePlantBlock)) memory.put(p, was);
 				if (was.getBlock() instanceof DoublePlantBlock && level.getBlockState(p.above()).is(was.getBlock())) {
-					memory.put(p.above(), level.getBlockState(p.above()));
+					if (!isCrop(was)) memory.put(p.above(), level.getBlockState(p.above()));
 					level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), QUIET);
 				}
 			}

@@ -7,14 +7,30 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/blocks/ls_fridge_white"
+        "default": "textures/entity/ls_cold_doors"
       },
       "geometry": {
-        "default": "geometry.ls.cold_store"
+        "default": "geometry.ls.freezer_lid"
       },
       "render_controllers": [
         "controller.render.default"
-      ]
+      ],
+      "animations": {
+        "swing": "animation.ls.freezer_lid"
+      },
+      "scripts": {
+        "initialize": [
+          "v.moved = 0;",
+          "v.swing = 0;"
+        ],
+        "pre_animation": [
+          "v.moved = math.clamp(v.moved + (q.property('ls:open') ? 2 : -2) * q.delta_time, 0, 1);",
+          "v.swing = 1 - math.pow(1 - v.moved, 3);"
+        ],
+        "animate": [
+          "swing"
+        ]
+      }
     }
   }
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.ChestLidController;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,6 +39,7 @@ public class ColdBoxEntity extends RandomizableContainerBlockEntity {
 
 		@Override
 		protected void openerCountChanged(Level level, BlockPos pos, BlockState s, int was, int is) {
+			level.blockEvent(pos, s.getBlock(), 1, is);
 		}
 
 		@Override
@@ -56,8 +58,47 @@ public class ColdBoxEntity extends RandomizableContainerBlockEntity {
 		return getBlockState().getBlock() instanceof ColdBoxBlock b ? b.slower() : 1;
 	}
 
+	/** The door swings like the lid of a chest. The block loses its own door at once and gets it back when this one has swung to. */
+	private static final int SWING = 11;
+	private final ChestLidController lid = new ChestLidController();
+	private boolean seen;
+	private long shutAt;
+
+	/** 0 = shut, 1 = wide open. */
+	public float openness(float partial) {
+		return lid.getOpenness(partial);
+	}
+
+	public static void swing(Level level, BlockPos pos, BlockState s, ColdBoxEntity box) {
+		// Somebody had it open before we got here.
+		if (!box.seen && s.getValue(ColdBoxBlock.OPEN)) box.lid.shouldBeOpen(true);
+		box.seen = true;
+		box.lid.tickLid();
+	}
+
+	@Override
+	public boolean triggerEvent(int what, int people) {
+		if (what != 1) return super.triggerEvent(what, people);
+		seen = true;
+		lid.shouldBeOpen(people > 0);
+		return true;
+	}
+
+	/** Has it swung to? */
+	private void settle() {
+		BlockState s = getBlockState();
+		if (remove || openers.getOpenerCount() > 0 || !s.getValue(ColdBoxBlock.OPEN)) return;
+		long left = shutAt - level.getGameTime();
+		if (left > 0 && left <= SWING) level.scheduleTick(worldPosition, s.getBlock(), (int) left);
+		else if (s.getBlock() instanceof ColdBoxBlock b) b.setOpen(level, worldPosition, s, false);
+	}
+
 	private void door(BlockState s, boolean open, SoundEvent sound) {
-		if (s.getBlock() instanceof ColdBoxBlock b) b.setOpen(level, worldPosition, s, open);
+		if (open && s.getBlock() instanceof ColdBoxBlock b) b.setOpen(level, worldPosition, s, true);
+		if (!open) {
+			shutAt = level.getGameTime() + SWING;
+			level.scheduleTick(worldPosition, s.getBlock(), SWING);
+		}
 		level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.35F, level.getRandom().nextFloat() * 0.1F + 1.3F);
 	}
 
@@ -118,5 +159,6 @@ public class ColdBoxEntity extends RandomizableContainerBlockEntity {
 
 	void recheckOpen() {
 		if (!remove) openers.recheckOpeners(level, worldPosition, getBlockState());
+		settle();
 	}
 }

@@ -172,7 +172,6 @@ public class FoodTest {
 				long left = c.getItem(0).getOrDefault(Spoilage.SPOILS, 0L) - Spoilage.now, want = 10 * DAY - (winter - 1) * DAY / (tall ? 12 : 30);
 				check(count(c, Items.BREAD) == 5 && Math.abs(left - want) < 5, "bread lasts the whole winter: " + block, left / (double) DAY + " days left");
 				menu.removed(player);
-				check(!level.getBlockState(at).getValue(ColdBoxBlock.OPEN), "and it shuts", level.getBlockState(at));
 				// Taking the top off a fridge takes all of it down.
 				level.destroyBlock(tall ? at.above() : at, true);
 				Map<Item, Integer> dropped = new HashMap<>();
@@ -183,6 +182,45 @@ public class FoodTest {
 			Spoilage.now = real;
 		}
 		done(helper);
+	}
+
+	/** The door swings for half a second before the box is shut. Somebody opening it meanwhile keeps it open. */
+	@GameTest(maxTicks = 100)
+	public void doorsSwing(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = helper.makeMockPlayer(GameType.SURVIVAL);
+		BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1)), a = helper.absolutePos(new BlockPos(3, 2, 3)), b = a.east();
+		level.setBlockAndUpdate(at, ModBlocks.FRIDGE.defaultBlockState());
+		level.setBlockAndUpdate(at.above(), ModBlocks.FRIDGE.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.DOUBLE_BLOCK_HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+		level.setBlockAndUpdate(a, ModBlocks.FREEZER.defaultBlockState().setValue(FreezerBlock.TYPE, ChestType.LEFT));
+		level.setBlockAndUpdate(b, ModBlocks.FREEZER.defaultBlockState().setValue(FreezerBlock.TYPE, ChestType.RIGHT));
+		List<BlockPos> all = List.of(at, at.above(), a, b);
+		java.util.function.IntSupplier open = () -> (int) all.stream().filter(p -> level.getBlockState(p).getValue(ColdBoxBlock.OPEN)).count();
+		var fridge = (ColdBoxEntity) level.getBlockEntity(at);
+		Container big = new CompoundContainer((ColdBoxEntity) level.getBlockEntity(b), (ColdBoxEntity) level.getBlockEntity(a));
+		List<String> bad = new ArrayList<>();
+		java.util.function.BiConsumer<String, Integer> want = (t, n) -> {
+			int is = open.getAsInt();
+			System.out.println((is == n ? "[claim ok]   " : "[claim FAIL] ") + t + "  (" + is + " of 4 open)");
+			if (is != n) bad.add(t);
+		};
+		fridge.startOpen(player);
+		big.startOpen(player);
+		want.accept("all four blocks open", 4);
+		fridge.stopOpen(player);
+		big.stopOpen(player);
+		want.accept("shutting takes a moment", 4);
+		helper.runAfterDelay(6, () -> {
+			want.accept("still swinging", 4);
+			fridge.startOpen(player);
+		});
+		helper.runAfterDelay(9, () -> fridge.stopOpen(player));
+		helper.runAfterDelay(14, () -> want.accept("the freezer has shut, the fridge was opened again", 2));
+		helper.runAfterDelay(24, () -> {
+			want.accept("all shut", 0);
+			if (bad.isEmpty()) helper.succeed();
+			else helper.fail(Component.literal(bad.toString()));
+		});
 	}
 
 	@GameTest
@@ -217,7 +255,6 @@ public class FoodTest {
 				all.setItem(53, new ItemStack(Items.BREAD, 7));
 				Spoilage.check(player.getInventory(), open);
 				menu.removed(player);
-				check(!level.getBlockState(a).getValue(ColdBoxBlock.OPEN) && !level.getBlockState(b).getValue(ColdBoxBlock.OPEN), "and shuts", "");
 				// Nobody looks for 150 days, then half of it is taken down.
 				Spoilage.now += 150 * DAY;
 				int kept = ((Container) level.getBlockEntity(a)).countItem(Items.BREAD);

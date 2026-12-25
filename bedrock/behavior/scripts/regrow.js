@@ -36,7 +36,7 @@ export function grow(clock, x, z, boost) {
     return W.forget(x, z);
   }
   let grass = 0.0008;
-  for (const [dx, dz] of SIDES) for (let dy = -1; dy <= 1; dy++) if ([GRASS, W.DRY].includes(typeAt(x + dx, y + dy, z + dz))) grass += 0.006;
+  for (const [dx, dz] of SIDES) for (let dy = -1; dy <= 1; dy++) if ([GRASS, W.DRY, W.FROZEN].includes(typeAt(x + dx, y + dy, z + dz))) grass += 0.006;
   if (Math.random() >= grass * boost) return;
   W.put(x, y, z, perm(GRASS));
   if (rnd(4) === 0 && typeAt(x, y + 1, z) === AIR) W.put(x, y + 1, z, perm("minecraft:short_grass"));

@@ -4,6 +4,7 @@ import { config, reach, sight, FARTHEST, FARTHEST_VIEW } from "./config.js";
 import { clamp, SEASONS } from "./clock.js";
 import * as Engine from "./engine.js";
 import * as Avalanche from "./avalanche.js";
+import { LEVELS } from "./survive.js";
 
 /** Settings and controls, all inside the game: type /seasons. Works without cheats for whoever runs the world. */
 const YEARS = [12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280];
@@ -58,11 +59,12 @@ async function settings(player) {
     .dropdown("How long a season lasts, in real time", YEARS.map((d) => `${real((d / 4) * 20)} (${Math.round(d / 4)} Minecraft days)`), { defaultValueIndex: at })
     .slider("Chunks away the land looks like the season (40 is normal, 0 is only close to you)", 0, FARTHEST_VIEW, { valueStep: VIEW_STEP, defaultValue: see })
     .dropdown("How far snowfall, wind and melting reach around you. Never past the world's Simulation Distance", REACHES.map((r) => `${r} chunks (${r * 16} blocks)${r === 4 ? ", normal" : r === 2 ? ", for slow devices" : r === FARTHEST ? ", for fast devices" : ""}`), { defaultValueIndex: far });
+  form.dropdown("Harsh winter: the cold drains you, fires need logs, animals are scarce and berry bushes are bare", LEVELS, { defaultValueIndex: config.winterSurvival });
   for (const [key, label] of SWITCHES) form.toggle(label, { defaultValue: config[key] });
   form.submitButton("Save");
   const { canceled, formValues } = await form.show(player);
   if (canceled) return;
-  const [length, view, distance, ...on] = formValues, changes = {};
+  const [length, view, distance, winterSurvival, ...on] = formValues, changes = { winterSurvival };
   if (length !== at) changes.daysPerYear = YEARS[length];
   if (view !== see) changes.view = view;
   if (distance !== far) changes.radius = REACHES[distance];
@@ -108,6 +110,7 @@ export function registerCommands(registry) {
   registry.registerEnum("ls:season", SEASONS.map((s) => s.toLowerCase()));
   registry.registerEnum("ls:sky", ["clear", "storm", "blizzard", "severe", "tornado"]);
   registry.registerEnum("ls:direction", COMPASS);
+  registry.registerEnum("ls:toughness", LEVELS.map((l) => l.toLowerCase()));
   const add = (name, description, permissionLevel, mandatoryParameters, optionalParameters, run) =>
     registry.registerCommand({ name: "ls:" + name, description, permissionLevel, cheatsRequired: false, mandatoryParameters, optionalParameters }, (origin, ...args) => {
       const who = origin.sourceEntity ?? origin.initiator;
@@ -134,6 +137,10 @@ export function registerCommands(registry) {
   add("yearlength", "How many Minecraft days a year lasts", GameDirectors, [{ name: "days", type: Float }], [], (p, days) => {
     Engine.configure({ daysPerYear: clamp(days, 1, 1e6) });
     return `A season now lasts ${real((config.daysPerYear / 4) * 20)} of real time`;
+  });
+  add("harshwinter", "How hard winter is on people", GameDirectors, [{ name: "ls:toughness", type: Enum }], [], (p, level) => {
+    Engine.configure({ winterSurvival: LEVELS.findIndex((l) => l.toLowerCase() === level) });
+    return `Harsh winter: ${level}`;
   });
   add("seasondistance", "How many chunks around each player have seasons", GameDirectors, [{ name: "chunks", type: Float }], [], (p, chunks) => {
     Engine.configure({ radius: reach(chunks) });

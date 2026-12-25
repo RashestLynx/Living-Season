@@ -1,0 +1,738 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:frozen_crop",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "ls:kind": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "ls:growth": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.crop",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_v_wheat_stage_0",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          6,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:loot": "loot_tables/blocks/ls_none.json",
+      "minecraft:map_color": "#7a6a3c"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_5",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_6",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 0 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_wheat_stage_7",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 1 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_carrots_stage_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 2 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_potatoes_stage_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 3 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.crop",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_v_beetroots_stage_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_5",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_6",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 4 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_7",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_0",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_1",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_2",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_3",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 4",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_4",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 5",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_5",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 6",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_6",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:kind') == 5 && q.block_state('ls:growth') == 7",
+        "components": {
+          "minecraft:geometry": "geometry.ls.stem",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_frozen_stem_7",
+              "render_method": "alpha_test",
+              "ambient_occlusion": false,
+              "face_dimming": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

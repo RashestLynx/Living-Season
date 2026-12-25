@@ -8,6 +8,11 @@ package dev.livingseasons.core;
  * colder, so fall reaches them first and spring reaches them last.
  */
 public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe) {
+	/** Is the ground frozen at this height? The edge is a clean line that comes down from the peaks in winter and goes back up in spring, all gone by a tenth of it. */
+	public boolean frosty(double y) {
+		return year < 1 ? year < 0.02 + 0.06 * Math.clamp((y - 66) / 110.0, 0, 1) : localYear(y) >= 2.9;
+	}
+
 	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
 		this(year, yearPerTick, windX, windZ, blizzard, false);
 	}

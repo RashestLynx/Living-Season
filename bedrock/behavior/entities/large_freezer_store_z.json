@@ -4,7 +4,23 @@
     "description": {
       "identifier": "ls:large_freezer_store_z",
       "is_spawnable": false,
-      "is_summonable": true
+      "is_summonable": true,
+      "properties": {
+        "ls:open": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "ls:facing": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": 2,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {

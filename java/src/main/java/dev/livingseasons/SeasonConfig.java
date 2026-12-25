@@ -16,6 +16,8 @@ public class SeasonConfig {
 	public double startYear = 0.7;
 	/** Food goes bad with the time played. */
 	public boolean foodSpoils = true;
+	/** Getting through the winter: the cold outside, firewood, scarce animals. 0 = off, 1 = easy, 2 = normal, 3 = hard. */
+	public int winterSurvival = 2;
 	public boolean leavesFall = true;
 	public boolean roofsCollapse = true;
 	public boolean avalanches = true;

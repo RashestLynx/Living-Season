@@ -3,7 +3,7 @@ import { config } from "./config.js";
 import { now } from "./clock.js";
 import * as W from "./world.js";
 import { later } from "./later.js";
-import { block, typeAt, perm, AIR, GRASS, DRY, BURNED, FIRE, FLOOD, PILE, SIDES, rnd } from "./world.js";
+import { FROZEN, block, typeAt, perm, AIR, GRASS, DRY, BURNED, FIRE, FLOOD, PILE, SIDES, rnd } from "./world.js";
 
 /** Fire that runs through dry grass, fastest with the wind, takes nearly everything with it, and stops at water. */
 const BUILT = /planks|_wood$|fence|bookshelf|hay_block|wool|(oak|spruce|birch|jungle|acacia|cherry|mangrove|bamboo|poplar)_(stairs|slab|double_slab|door|trapdoor)$/;
@@ -53,7 +53,7 @@ function catchFire(x, near, z, first) {
   const y = surface(x, near, z);
   if (y === undefined) return false;
   const soil = typeAt(x, y - 1, z), over = typeAt(x, y, z);
-  if ((soil !== GRASS && soil !== DRY && over !== PILE) || over === FIRE || over === FLOOD || W.isSnow(over)) return false;
+  if ((soil !== GRASS && soil !== DRY && soil !== FROZEN && over !== PILE) || over === FIRE || over === FLOOD || W.isSnow(over)) return false;
   if ((W.climate(x, y, z) & 3) !== 1) return false;
   if (damp(x, y, z)) {
     if (!first && rnd(3) === 0) {
@@ -88,7 +88,7 @@ export function burn(b) {
   alight = Math.max(0, alight - 1);
   W.clear(x, y, z);
   const soil = typeAt(x, y - 1, z);
-  if (soil === GRASS || soil === DRY) W.put(x, y - 1, z, perm(BURNED, { "ls:fertile": false }));
+  if (soil === GRASS || soil === DRY || soil === FROZEN) W.put(x, y - 1, z, perm(BURNED, { "ls:fertile": false }));
   for (const [dx, dy, dz] of [...SIDES.map(([a, c]) => [a, 0, c]), [0, 1, 0]]) {
     const t = typeAt(x + dx, y + dy, z + dz);
     if (W.isLog(t)) {
@@ -199,10 +199,10 @@ function remains(lx, ly, lz) {
       if (BURNING.has(at(x, y, z)) || W.leafNear(x, y, z, 2)) return false;
       const over = typeAt(x, y + 1, z), under = typeAt(x, y - 1, z);
       if (!W.isLog(over) && !OPEN(over)) return false;
-      if (!W.isLog(under) && !OPEN(under) && under !== BURNED && under !== DRY && !EARTH.test(under)) return false;
+      if (!W.isLog(under) && !OPEN(under) && under !== BURNED && under !== DRY && under !== FROZEN && !EARTH.test(under)) return false;
       return SIDES.every(([dx, dz]) => {
         const t = typeAt(x + dx, y, z + dz);
-        return OPEN(t) || t === BURNED || t === DRY || EARTH.test(t);
+        return OPEN(t) || t === BURNED || t === DRY || t === FROZEN || EARTH.test(t);
       });
     });
     if (!bare) continue;
@@ -217,7 +217,7 @@ function ash(lx, ly, lz) {
     const x = lx + dx, z = lz + dz, y = surface(x, ly, z);
     if (y === undefined) continue;
     const t = typeAt(x, y - 1, z);
-    if (t === BURNED || t === GRASS || t === DRY || (t === "minecraft:dirt" && dx === 0 && dz === 0)) W.put(x, y - 1, z, perm(BURNED, { "ls:fertile": true }));
+    if (t === BURNED || t === GRASS || t === DRY || t === FROZEN || (t === "minecraft:dirt" && dx === 0 && dz === 0)) W.put(x, y - 1, z, perm(BURNED, { "ls:fertile": true }));
   }
 }
 

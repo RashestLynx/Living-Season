@@ -75,7 +75,7 @@ public class SeasonEngine {
 	private static long wall;
 	/** Ticks played, for food to go bad by. Time away does not count, or every pantry would be ruined overnight. */
 	private static double food;
-	/** 0 = nothing to say, 1 = winter is close, 2 = winter. -1 = just loaded. */
+	/** 0 = nothing to say, 1 = winter is close, 2 = winter, 3 = its last days, after the new year of the seasons. -1 = just loaded. */
 	private static int stage;
 	private static String note;
 	private static long noteUntil;
@@ -301,10 +301,12 @@ public class SeasonEngine {
 	/** Time to fill the pantry, and then the word that it is too late. */
 	private static void winterIsComing(MinecraftServer server) {
 		int was = stage;
-		stage = SeasonClock.current.dormant(66) && year > 2 ? 2 : year >= 2.6 && year < 2.88 ? 1 : 0;
-		if (was < 0 || stage == was || stage == 0) return;
-		var say = stage == 2 ? net.minecraft.network.chat.Component.translatable("living_seasons.winter.here")
-			: net.minecraft.network.chat.Component.translatable("living_seasons.winter.soon", Math.max(1, Math.round((2.88 - year) / 4 * SeasonConfig.INSTANCE.daysPerYear)));
+		stage = SeasonClock.current.dormant(66) && year > 2 ? 2 : SeasonClock.current.freezing(66) || SeasonClock.current.dormant(66) ? 3 : year >= 2.6 && year < 2.88 ? 1 : 0;
+		boolean harsh = Winter.harsh() > 0, over = was >= 2 && stage == 0 && year < 1;
+		if (was < 0 || stage == was || stage == 3 || stage == 0 && !(over && harsh)) return;
+		var say = over ? net.minecraft.network.chat.Component.translatable("living_seasons.winter.over")
+			: stage == 2 ? net.minecraft.network.chat.Component.translatable("living_seasons.winter.here" + (harsh ? ".harsh" : ""))
+			: net.minecraft.network.chat.Component.translatable("living_seasons.winter.soon" + (harsh ? ".harsh" : ""), Math.max(1, Math.round((2.88 - year) / 4 * SeasonConfig.INSTANCE.daysPerYear)));
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) p.sendSystemMessage(say);
 	}
 

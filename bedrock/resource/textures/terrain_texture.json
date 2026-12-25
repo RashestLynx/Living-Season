@@ -108,6 +108,105 @@
     },
     "ls_fridge_blue_right": {
       "textures": "textures/blocks/ls_fridge_blue_right"
+    },
+    "ls_frost_grass_top": {
+      "textures": "textures/blocks/ls_frost_grass_top"
+    },
+    "ls_frost_grass_side": {
+      "textures": "textures/blocks/ls_frost_grass_side"
+    },
+    "ls_frost_dirt_top": {
+      "textures": "textures/blocks/ls_frost_dirt_top"
+    },
+    "ls_frost_dirt_side": {
+      "textures": "textures/blocks/ls_frost_dirt_side"
+    },
+    "ls_frost_field_top": {
+      "textures": "textures/blocks/ls_frost_field_top"
+    },
+    "ls_v_wheat_stage_0": {
+      "textures": "textures/blocks/wheat_stage_0"
+    },
+    "ls_v_wheat_stage_1": {
+      "textures": "textures/blocks/wheat_stage_1"
+    },
+    "ls_v_wheat_stage_2": {
+      "textures": "textures/blocks/wheat_stage_2"
+    },
+    "ls_v_wheat_stage_3": {
+      "textures": "textures/blocks/wheat_stage_3"
+    },
+    "ls_v_wheat_stage_4": {
+      "textures": "textures/blocks/wheat_stage_4"
+    },
+    "ls_v_wheat_stage_5": {
+      "textures": "textures/blocks/wheat_stage_5"
+    },
+    "ls_v_wheat_stage_6": {
+      "textures": "textures/blocks/wheat_stage_6"
+    },
+    "ls_v_wheat_stage_7": {
+      "textures": "textures/blocks/wheat_stage_7"
+    },
+    "ls_v_carrots_stage_0": {
+      "textures": "textures/blocks/carrots_stage_0"
+    },
+    "ls_v_carrots_stage_1": {
+      "textures": "textures/blocks/carrots_stage_1"
+    },
+    "ls_v_carrots_stage_2": {
+      "textures": "textures/blocks/carrots_stage_2"
+    },
+    "ls_v_carrots_stage_3": {
+      "textures": "textures/blocks/carrots_stage_3"
+    },
+    "ls_v_potatoes_stage_0": {
+      "textures": "textures/blocks/potatoes_stage_0"
+    },
+    "ls_v_potatoes_stage_1": {
+      "textures": "textures/blocks/potatoes_stage_1"
+    },
+    "ls_v_potatoes_stage_2": {
+      "textures": "textures/blocks/potatoes_stage_2"
+    },
+    "ls_v_potatoes_stage_3": {
+      "textures": "textures/blocks/potatoes_stage_3"
+    },
+    "ls_v_beetroots_stage_0": {
+      "textures": "textures/blocks/beetroots_stage_0"
+    },
+    "ls_v_beetroots_stage_1": {
+      "textures": "textures/blocks/beetroots_stage_1"
+    },
+    "ls_v_beetroots_stage_2": {
+      "textures": "textures/blocks/beetroots_stage_2"
+    },
+    "ls_v_beetroots_stage_3": {
+      "textures": "textures/blocks/beetroots_stage_3"
+    },
+    "ls_frozen_stem_0": {
+      "textures": "textures/blocks/ls_frozen_stem_0"
+    },
+    "ls_frozen_stem_1": {
+      "textures": "textures/blocks/ls_frozen_stem_1"
+    },
+    "ls_frozen_stem_2": {
+      "textures": "textures/blocks/ls_frozen_stem_2"
+    },
+    "ls_frozen_stem_3": {
+      "textures": "textures/blocks/ls_frozen_stem_3"
+    },
+    "ls_frozen_stem_4": {
+      "textures": "textures/blocks/ls_frozen_stem_4"
+    },
+    "ls_frozen_stem_5": {
+      "textures": "textures/blocks/ls_frozen_stem_5"
+    },
+    "ls_frozen_stem_6": {
+      "textures": "textures/blocks/ls_frozen_stem_6"
+    },
+    "ls_frozen_stem_7": {
+      "textures": "textures/blocks/ls_frozen_stem_7"
     }
   }
 }

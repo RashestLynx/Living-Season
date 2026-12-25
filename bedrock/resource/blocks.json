@@ -33,5 +33,14 @@
   },
   "ls:freezer": {
     "sound": "iron"
+  },
+  "ls:frozen_ground": {
+    "sound": "grass"
+  },
+  "ls:frozen_field": {
+    "sound": "gravel"
+  },
+  "ls:frozen_crop": {
+    "sound": "grass"
   }
 }

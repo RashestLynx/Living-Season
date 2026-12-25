@@ -28,7 +28,7 @@ export function clear() {
   standing.clear();
 }
 
-const loose = (t) => t === DRY || t === BURNED || LOOSE.test(t);
+const loose = (t) => t === DRY || t === W.FROZEN || t === BURNED || LOOSE.test(t);
 const land = (t) => loose(t) || LAND.test(t);
 /** Nothing there, or something that grew by itself. */
 const wild = (t) => t === AIR || W.isWater(t) || (W.isPlant(t) && !W.isCrop(t) && !/_stem$|crop$/.test(t)) || W.isLoose(t) || W.isLeaf(t) || GROWN.test(t);
@@ -71,7 +71,7 @@ function hit(x, z, category, might) {
   if (loose(t) && gone < Math.round(DIG[category - 1] * might) && [1, 2, 3].every((i) => land(typeAt(x, y - i, z)))) {
     W.clear(x, y, z);
     W.puff("minecraft:falling_dust_gravel_particle", x + 0.5, y + 1.5, z + 0.5);
-  } else if (category >= 2 && (t === GRASS || t === DRY) && Math.random() < (might * category) / 4) W.put(x, y, z, perm(category >= 4 ? "minecraft:coarse_dirt" : "minecraft:dirt"));
+  } else if (category >= 2 && (t === GRASS || t === DRY || t === W.FROZEN) && Math.random() < (might * category) / 4) W.put(x, y, z, perm(category >= 4 ? "minecraft:coarse_dirt" : "minecraft:dirt"));
   W.forget(x, z);
 }
 

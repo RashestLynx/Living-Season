@@ -31,6 +31,8 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		BlockRenderLayerMap.putBlock(ModBlocks.THIN_ICE, ChunkSectionLayer.TRANSLUCENT);
 		SeasonColors.register();
 		WarmthBar.register();
+		ColdBoxDoors.register();
+		FrostModel.register();
 
 		var particles = ParticleFactoryRegistry.getInstance();
 		particles.register(LivingSeasons.DRIFTING_LEAF, SeasonParticles.Leaf::provider);

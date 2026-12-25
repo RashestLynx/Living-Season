@@ -3,6 +3,18 @@
 For the newest version, use the links on the [front page](../README.md#download). These are the older ones, kept as they were. Back up your
 world before you go back to one.
 
+## Living Seasons, Java
+
+| Version | Download |
+|---|---|
+| 1.4.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/d9fa047e0ad95b152c523f628290dd933394d817/download/living-seasons-java.jar) |
+
+## Living Seasons, Bedrock
+
+| Version | Download |
+|---|---|
+| 1.7.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/d9fa047e0ad95b152c523f628290dd933394d817/download/living-seasons-bedrock.mcaddon) |
+
 ## Living Seasons Tornado, Java
 
 | Version | Download |

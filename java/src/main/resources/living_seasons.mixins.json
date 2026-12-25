@@ -11,6 +11,8 @@
     "SnowballMixin",
     "ServerExplosionMixin",
     "PlayerMixin",
+    "CampfireBlockEntityMixin",
+    "PathfinderMobMixin",
     "CompoundContainerAccessor"
   ],
   "client": [

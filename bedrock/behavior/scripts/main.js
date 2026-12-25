@@ -9,9 +9,11 @@ import { tickWarmth, sweepLights } from "./warmth.js";
 import { tickAmbience } from "./ambience.js";
 import { registerCommands } from "./menu.js";
 import { later } from "./later.js";
+import * as Frost from "./frost.js";
 import { tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
-import { tickWinter, tooCold } from "./winter.js";
+import { tickWinter, tooCold, lookAgain } from "./winter.js";
+import * as Survive from "./survive.js";
 
 const overworld = (d) => d.id === "minecraft:overworld";
 
@@ -42,7 +44,10 @@ world.afterEvents.worldLoad.subscribe(() => {
   every(Fridge.tickDoors);
   every(tickWinter);
 });
-system.beforeEvents.shutdown.subscribe(() => Engine.stop());
+system.beforeEvents.shutdown.subscribe(() => {
+  Survive.saveFires();
+  Engine.stop();
+});
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) later(60, () => player.isValid && Engine.greet(player));
@@ -64,7 +69,8 @@ world.afterEvents.explosion.subscribe((e) => {
     for (let i = 0; i < 4; i++) if (Avalanche.trigger(x + (i - 2) * 4, z + (((i * 3) % 4) - 2) * 4)) return;
   });
 });
-world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+  if (entity.isValid) Survive.spawned(entity, cause);
   if (!entity.isValid || entity.typeId !== "minecraft:lightning_bolt" || !overworld(entity.dimension)) return;
   const { x, z } = entity.location;
   later(3, () => Fire.ignite(Math.floor(x), Math.floor(z), 2));
@@ -76,10 +82,14 @@ world.afterEvents.playerInteractWithBlock.subscribe(({ player, block }) => {
   // A hoe or a shovel just changed the ground here. Going by what it was would undo that.
   if (overworld(block.dimension)) W.forget(block.x, block.z);
 });
-world.beforeEvents.playerInteractWithEntity.subscribe(({ player, target }) => Fridge.touched(player, target));
+world.beforeEvents.playerInteractWithEntity.subscribe((e) => {
+  if (Survive.refuses(e.player, e.target, e.itemStack)) e.cancel = true;
+  else Fridge.touched(e.player, e.target);
+});
 // The window itself opening and closing says it best, where the game tells us.
 world.afterEvents.entityContainerOpened?.subscribe((e) => Fridge.touched(e.openSource?.entity, e.entity));
 world.afterEvents.entityContainerClosed?.subscribe((e) => Fridge.left(e.closeSource?.entity, e.entity));
+world.afterEvents.entityLoad.subscribe(({ entity }) => entity.isValid && Fridge.loaded(entity));
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => Fridge.struck(damagingEntity, hitEntity));
 world.afterEvents.itemStartUse.subscribe(({ source }) => eating(source, true));
 world.afterEvents.itemStopUse.subscribe(({ source }) => eating(source, false));
@@ -87,30 +97,51 @@ world.afterEvents.itemStopUse.subscribe(({ source }) => eating(source, false));
 /** Nothing takes root in frozen ground. */
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   const { player, block, itemStack } = e;
+  if (Survive.tendFire(e)) return void (e.cancel = true);
   if (!itemStack || !tooCold(block, itemStack.typeId)) return;
   e.cancel = true;
   later(0, () => player.isValid && player.onScreenDisplay.setActionBar("The ground is frozen. Nothing grows until spring."));
 });
 
-/** Straw and faded grass are still grass: a tool or a plant turns the block back so it can do its work. */
+/** Straw, faded grass and frozen ground are still what they were: a tool or a plant turns the block back so it can do its work. */
 world.beforeEvents.playerInteractWithBlock.subscribe(({ block, itemStack }) => {
   const id = itemStack?.typeId;
-  if (!id || block.typeId !== W.DRY || !(W.isPlant(id) || /_hoe$|_shovel$|sapling|propagule|azalea$|bone_meal/.test(id))) return;
+  if (!id || (block.typeId !== W.DRY && block.typeId !== W.FROZEN) || !(W.isPlant(id) || /_hoe$|_shovel$|sapling|propagule|azalea$|bone_meal/.test(id))) return;
   const { x, y, z } = block;
-  later(0, () => W.typeAt(x, y, z) === W.DRY && W.put(x, y, z, W.perm(W.GRASS)));
+  later(0, () => Frost.unfreeze(x, y, z) || (W.typeAt(x, y, z) === W.DRY && W.put(x, y, z, W.perm(W.GRASS))));
 });
 
 /** Anything built or dug changes what the seasons see there. */
 world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
   Fridge.placed(block);
+  if (block.typeId === Survive.CAMPFIRE && overworld(block.dimension)) {
+    Survive.forgetFire(block);
+    lookAgain(block.x, block.z);
+  }
   W.forgetNear(block.x, block.z, 2);
 });
 world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation }) => {
   broken(block);
   Fridge.broken(player, block, brokenBlockPermutation);
   if (!overworld(block.dimension)) return;
+  if (brokenBlockPermutation.type.id === Survive.CAMPFIRE) Survive.forgetFire(block);
   W.forgetNear(block.x, block.z, 2);
   if (brokenBlockPermutation.type.id === W.THIN) W.put(block.x, block.y, block.z, W.perm("minecraft:water", { liquid_depth: 0 }));
+});
+
+/** Frozen farmland and crops are dug up as what they really are, so they drop what they should. */
+world.beforeEvents.playerBreakBlock.subscribe((e) => {
+  const { player, block } = e;
+  if (block.typeId !== W.FIELD && block.typeId !== W.FROZEN_CROP) return;
+  e.cancel = true;
+  const { x, y, z } = block, creative = player.getGameMode() === "Creative";
+  later(0, () => {
+    const b = W.block(x, y, z);
+    if (!b || !Frost.thawAt(b)) return;
+    if (creative) W.clear(x, y, z);
+    else W.smash(x, y, z);
+    W.forgetNear(x, z, 2);
+  });
 });
 
 world.beforeEvents.entityHurt.subscribe((e) => {

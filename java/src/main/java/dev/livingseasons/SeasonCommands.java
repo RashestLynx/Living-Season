@@ -61,6 +61,14 @@ public class SeasonCommands {
 				return say(c, "The wind now blows toward the " + name);
 			}));
 		}
+		var winter = literal("winter");
+		for (int i = 0; i < Winter.LEVELS.length; i++) {
+			int how = i;
+			winter.then(literal(Winter.LEVELS[i]).executes(c -> {
+				SeasonEngine.configure(config -> config.winterSurvival = how);
+				return say(c, "Harsh winter: " + Winter.LEVELS[how]);
+			}));
+		}
 		var weather = literal("weather")
 			.then(literal("clear").executes(c -> {
 				SeasonEngine.setStorm(level(c), false, false);
@@ -94,6 +102,7 @@ public class SeasonCommands {
 					SeasonEngine.configure(config -> config.daysPerYear = days);
 					return say(c, "A year now lasts %.0f Minecraft days, so a season is %.1f real hours".formatted(days, days / 12));
 				})))
+			.then(winter.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)))
 			.then(literal("skip").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(argument("days", DoubleArgumentType.doubleArg(0, 100000)).executes(c -> {
 					SeasonEngine.skip(DoubleArgumentType.getDouble(c, "days") * 24000);

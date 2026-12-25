@@ -13,9 +13,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.4.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.5.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.7.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.8.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -127,7 +127,7 @@ hunger bar that burn down first. When they are gone you lose half a heart a seco
 | Full warm set | 5 minutes |
 | Full warm set and a torch | for good |
 
-Inside any building you take no damage and warm up again in 15 seconds. Beside a campfire, fire, lava or lit furnace it
+Inside any building the cold cannot get at you. You warm up again in 15 seconds there, except in winter, when it takes a fire. Beside a campfire, fire, lava or lit furnace it
 takes 5. A torch in your hand also lights the way.
 
 On Bedrock, a normal torch only fits the main hand. Turn it into a **Hand Torch** by putting it alone in a crafting grid,
@@ -149,7 +149,8 @@ X W X    X X X        X W X      X . X
 
 ## Food and winter
 
-**Nothing grows in winter.** Crops stand still, seeds will not go into frozen ground and bone meal does nothing. You get a
+**Nothing grows in winter.** Crops stand still, seeds will not go into frozen ground and bone meal does nothing. **Snow kills
+crops** for good, so harvest before it falls, or grow them under a roof. You get a
 message about three weeks before winter, so bring in the harvest and stock up. Deserts, badlands, savannas and jungles
 have no winter, so you can farm there all year.
 
@@ -182,6 +183,33 @@ have no winter, so you can farm there all year.
 On Bedrock, hit a fridge or freezer three times to take it down, and place the second freezer by clicking the ground beside the first. Hoppers do not reach into it there.
 
 Turn it off with **Food spoils** in the settings.
+
+The doors swing open and shut the way a chest does.
+
+### Frost
+
+![Frosted grass, dirt and farmland in winter](docs/frost.jpg)
+
+Bare ground freezes over in winter: grass, dirt and farmland turn pale with frost, so you can see at a glance that
+nothing will grow. The frost comes down from the hilltops as winter starts and melts from the valleys up in spring. By the time a
+tenth of spring has passed everything is back to what it was.
+
+### Harsh winter
+
+Winter is something to get ready for.
+
+- **The cold bites every day**, not only in blizzards. Outside, your flames burn down slowly. Under a roof they stay where they are, and only a fire fills them up. Warm armor and a torch make them last longer. When they are gone, you get hurt.
+- **Campfires need wood.** Click one with a log to feed it. It holds eight. With an empty hand you see how long it will burn. One that went out needs flint and steel. Soul campfires burn for good.
+- **Animals are scarce** and have no young. Those already around stay.
+- **Berry bushes are bare**, and being out in the cold makes you hungry sooner.
+
+| Harsh winter | Warm to freezing, with nothing warm on | One log burns |
+|---|---|---|
+| Easy | 10 minutes | 20 minutes |
+| Normal | 5 minutes | 10 minutes |
+| Hard | 2 and a half minutes | 5 minutes |
+
+Pick one under **Harsh winter** in the settings, or switch it off. It starts on Normal. On Easy a roof is enough to warm you up.
 
 ## How to keep your roof
 
@@ -243,6 +271,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
 | `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |
 | `/seasons weather tornado <1 to 5>` | A tornado of that category. |
+| `/seasons winter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
 | `/seasons avalanche` | Set off the slope you stand on |
 | `/seasons lightning` | Lightning ahead of you |
@@ -260,6 +289,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/skipdays <days>` | Move ahead this many Minecraft days |
 | `/yearlength <days>` | Minecraft days in a year |
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
+| `/harshwinter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
 | `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |

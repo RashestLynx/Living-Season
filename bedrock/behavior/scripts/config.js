@@ -18,6 +18,8 @@ export const DEFAULTS = {
   tornadoes: true,
   /** Food goes bad with the time played. */
   foodSpoils: true,
+  /** How hard winter is on people: 0 off, 1 easy, 2 normal, 3 hard. */
+  winterSurvival: 2,
   /** Average number of dry-lightning strikes near each player during a summer drought. */
   droughtLightningPerSummer: 1.5,
   /** Fraction of melted layers that runs off as water instead of soaking into the ground. */
@@ -42,6 +44,8 @@ export const reach = (chunks) => Math.min(FARTHEST, Math.max(1, Math.round(chunk
 export const FARTHEST_VIEW = 64;
 export const sight = (chunks) => Math.min(FARTHEST_VIEW, Math.max(0, Number.isFinite(chunks) ? Math.round(chunks) : DEFAULTS.view));
 
+export const toughness = (n) => Math.min(3, Math.max(0, Number.isFinite(n) ? Math.round(n) : DEFAULTS.winterSurvival));
+
 export function loadConfig() {
   try {
     Object.assign(config, JSON.parse(world.getDynamicProperty("config") ?? "{}"));
@@ -50,6 +54,7 @@ export function loadConfig() {
   }
   config.radius = reach(config.radius);
   config.view = sight(config.view);
+  config.winterSurvival = toughness(config.winterSurvival);
 }
 
 export function saveConfig() {

@@ -10,7 +10,7 @@ export const rnd = (n) => Math.floor(Math.random() * n);
 /** A whole number that averages out to x. */
 export const some = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
 
-export const AIR = "minecraft:air", GRASS = "minecraft:grass_block", DRY = "ls:dry_grass", BURNED = "ls:burned_ground";
+export const AIR = "minecraft:air", GRASS = "minecraft:grass_block", DRY = "ls:dry_grass", BURNED = "ls:burned_ground", FROZEN = "ls:frozen_ground", FIELD = "ls:frozen_field", FROZEN_CROP = "ls:frozen_crop";
 export const SNOW = "ls:snow", PILE = "ls:leaf_pile", FLOOD = "ls:floodwater", FIRE = "ls:wildfire", THIN = "ls:thin_ice", LEAF = "ls:leaves";
 /** Lies on the ground without being ground. */
 const LIGHT = "minecraft:light_block_14";
@@ -33,6 +33,7 @@ const BAD_TOP = /ice$|water|lava|slab|fence|wall$|pane|bars|chain|lantern|campfi
 
 export const isPlant = (t) => PLANTS.has(t);
 export const isCrop = (t) => CROPS.has(t);
+export const isSown = (t) => CROPS.has(t) || /_stem$/.test(t);
 export const isLoose = (t) => LOOSE.has(t);
 export const isLight = (t) => t === LIGHT;
 export const isTall = (t) => TALL.has(t);
@@ -154,7 +155,7 @@ export function forgetNear(x, z, r) {
 }
 
 /** The game calls leaves, water and farmland passable, so ask for everything and leave out what only lies on the ground. */
-const LYING = [...LOOSE, ...PLANTS, "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle"];
+const LYING = [FROZEN_CROP, ...LOOSE, ...PLANTS, "minecraft:kelp", "minecraft:seagrass", "minecraft:sea_pickle"];
 const lying = new Set(LYING), ANYTHING = { includeLiquidBlocks: true, includePassableBlocks: true };
 
 /** The first thing under here that isn't lying on the ground, nor one of `more`. */

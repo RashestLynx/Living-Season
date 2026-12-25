@@ -3,10 +3,12 @@ import { clamp, now } from "./clock.js";
 import * as W from "./world.js";
 import { perm, AIR } from "./world.js";
 import { players } from "./engine.js";
+import * as Survive from "./survive.js";
 
 /**
  * Works like breath under water: a blizzard uses it up, and once it is gone the cold starts to hurt.
- * Without warm clothes or a torch there is nothing to use up, and it hurts at once.
+ * Without warm clothes or a torch there is nothing to use up, and it hurts at once. An ordinary winter day does the
+ * same, only slowly, and then it takes a fire to get warm again.
  */
 /** Seconds from warm to freezing with next to nothing on, and from freezing to warm out of the wind and beside a fire. */
 const BARE = 30, SHELTER = 15, FIRE = 5;
@@ -59,6 +61,18 @@ export function inBlizzard(p) {
   return climate > 0 && (climate === 2 || now.clock.freezing(y)) && !underRoof(p);
 }
 
+/** The cold gets at somebody here: out in the open, or in the water under the ice. */
+function outside(p) {
+  const eye = eyeOf(p);
+  if (!W.roofOver(eye)) return true;
+  if (!p.isInWater) return false;
+  try {
+    return /ice$/.test(W.dim.getTopmostBlock({ x: eye.x, z: eye.z })?.typeId ?? "");
+  } catch (e) {
+    return false;
+  }
+}
+
 function byFire(p) {
   const { x, y, z } = p.location, a = Math.floor(x), b = Math.floor(y), c = Math.floor(z);
   return W.hearth(a - 3, b - 1, c - 3, a + 3, b + 2, c + 3);
@@ -89,25 +103,32 @@ function cold(p, me, tick) {
     return show(p, me);
   }
   const wasOut = me.out;
-  me.out = inBlizzard(p);
+  const storm = inBlizzard(p), eye = eyeOf(p), winter = Survive.harsh() > 0 && Survive.coldAt(eye.x, eye.y, eye.z);
+  me.out = storm || (winter && outside(p));
   if (!me.out && me.left >= 1) return show(p, me);
   const was = me.left, chill = 1 - protection(p);
   if (tick % (EVERY * 3) === 0 || me.out !== wasOut) me.fire = byFire(p);
   if (me.fire) me.left += EVERY / (FIRE * 20);
-  else if (!me.out) me.left += EVERY / (SHELTER * 20);
+  // In winter walls keep the cold out, but only a fire makes you warm. On easy, walls are enough.
+  else if (!me.out && (!winter || Survive.harsh() === 1)) me.left += EVERY / (SHELTER * 20);
   if (me.out) {
-    me.left = chill >= 0.999 && !me.fire ? 0 : me.left - (chill * EVERY) / (BARE * 20);
+    if (!storm) me.left -= Survive.drain(p) * chill * EVERY;
+    else me.left = chill >= 0.999 && !me.fire ? 0 : me.left - (chill * EVERY) / (BARE * 20);
     // Shivering makes you hungry.
     const tired = p.getComponent("minecraft:player.exhaustion");
-    if (tired) tired.setCurrentValue(clamp(tired.currentValue + 0.01 * chill * EVERY, tired.effectiveMin, tired.effectiveMax));
+    if (tired) tired.setCurrentValue(clamp(tired.currentValue + (storm ? 0.01 : Survive.hunger()) * chill * EVERY, tired.effectiveMin, tired.effectiveMax));
   }
   me.left = clamp(me.left, 0, 1);
   if (me.out && me.left <= 0) {
-    // Half a heart a second.
-    if (tick - me.hurt >= 20) {
+    // Half a heart a second in a blizzard.
+    if (tick - me.hurt >= (storm ? 20 : Survive.hurts())) {
       me.hurt = tick;
       p.applyDamage(1, { cause: "freezing" });
     }
+  }
+  if (winter && !me.told && was >= 0.5 && me.left < 0.5) {
+    me.told = true;
+    p.sendMessage("You are getting cold. Warm up beside a fire. Warm armor or a torch in your hand keeps the cold off longer.");
   }
   if (me.left !== was && tick % 40 === 0) p.setDynamicProperty("ls:warmth", me.left);
   show(p, me);

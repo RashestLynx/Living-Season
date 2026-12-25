@@ -2,6 +2,7 @@ import { config } from "./config.js";
 import { clamp, now } from "./clock.js";
 import * as W from "./world.js";
 import { col, typeAt, block, perm, SIDES, NONE, SNOW, PILE, FLOOD, AIR, rnd } from "./world.js";
+import * as Frost from "./frost.js";
 import { later } from "./later.js";
 import { pileAt } from "./leaves.js";
 
@@ -37,7 +38,11 @@ export function setDepth(x, g, z, layers) {
   if (g === NONE) return 0;
   const old = depth(x, g, z);
   if (old === layers) return old;
-  if (layers > 0 && old === 0 && !canLie(x, z)) return 0;
+  if (layers > 0 && old === 0) {
+    // What melts out of the snow in spring is the field as it was.
+    if (typeAt(x, g, z) === W.FROZEN_CROP) Frost.unfreeze(x, g - 1, z);
+    if (!canLie(x, z)) return 0;
+  }
   const cells = Math.max((old + 7) >> 3, (layers + 7) >> 3);
   if (layers > old) {
     for (let i = old >> 3; i < (layers + 7) >> 3; i++) {
@@ -52,7 +57,11 @@ export function setDepth(x, g, z, layers) {
     if (!was) return old;
     const n = clamp(layers - i * 8, 0, 8), t = was.typeId;
     if (n > 0) {
-      if (W.isPlant(t)) cover(was);
+      if (W.isPlant(t)) {
+        cover(was);
+        // Wild plants come back in spring. What somebody sowed does not: the snow kills it.
+        if (W.isSown(t)) for (const h of [y, y + 1]) W.drop(x, h, z);
+      }
       if (t !== SNOW || layersOf(was) !== n) W.put(x, y, z, perm(SNOW, { "ls:layers": n }));
     } else if (W.isSnow(t)) W.clear(x, y, z);
   }
@@ -84,10 +93,10 @@ export function restorePlants(x, z) {
     W.drop(x, y, z);
     if (there !== AIR) continue;
     const under = typeAt(x, y - 1, z);
-    if (under === W.DRY) W.put(x, y - 1, z, perm(W.GRASS));
+    if (under === W.DRY || under === W.FROZEN) W.put(x, y - 1, z, perm(W.GRASS));
     // The weight of snow turns farmland to dirt. Put the field back as well as the crop.
     if (W.isCrop(type) && under === "minecraft:dirt") W.put(x, y - 1, z, perm("minecraft:farmland"));
-    if (under === type || (SOIL.test(under) && under !== W.BURNED)) W.put(x, y, z, saved);
+    if (under === type || (SOIL.test(under) && under !== W.BURNED) || under === W.FROZEN) W.put(x, y, z, saved);
   }
 }
 

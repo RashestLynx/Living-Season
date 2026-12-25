@@ -2,6 +2,7 @@ package dev.livingseasons.client;
 
 import dev.livingseasons.SeasonConfig;
 import dev.livingseasons.world.SeasonEngine;
+import dev.livingseasons.world.Winter;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -53,6 +54,9 @@ public class SeasonScreen extends Screen {
 		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
 		rows.addChild(toggle("severe", config.severeStorms, 150, (c, on) -> c.severeStorms = on));
 		rows.addChild(toggle("tornadoes", config.tornadoes, 150, (c, on) -> c.tornadoes = on));
+		rows.addChild(CycleButton.<Integer>builder(v -> Component.translatable("living_seasons.settings.winter." + Winter.LEVELS[v]), Winter.harsh()).withValues(0, 1, 2, 3)
+			.withTooltip(v -> Tooltip.create(Component.translatable("living_seasons.settings.winter.tip")))
+			.create(0, 0, 150, 20, Component.translatable("living_seasons.settings.winter"), (button, value) -> change(c -> c.winterSurvival = value)));
 		layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).width(200).build());
 		layout.visitWidgets(this::addRenderableWidget);
 		repositionElements();

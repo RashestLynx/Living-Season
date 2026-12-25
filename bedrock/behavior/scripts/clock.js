@@ -72,6 +72,11 @@ export class Clock {
     return l >= 2.88 || l < 0.02;
   }
 
+  /** Is the ground frozen at this height? The edge is a clean line that comes down from the peaks in winter and goes back up in spring, all gone by a tenth of it. */
+  frosty(y) {
+    return this.year < 1 ? this.year < 0.02 + 0.06 * Math.min(1, Math.max(0, (y - 66) / 110)) : this.local(y) >= 2.9;
+  }
+
   /** 0 = no thaw, rising to 1 as the spring sun climbs. */
   thaw(y) {
     if (this.freezing(y)) return 0;
