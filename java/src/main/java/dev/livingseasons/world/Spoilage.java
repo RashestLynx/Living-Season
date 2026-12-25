@@ -25,6 +25,7 @@ import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.*;
@@ -56,9 +57,32 @@ public class Spoilage {
 	/** When somebody last looked into this cold chest, fridge or freezer. */
 	private static final AttachmentType<Long> LOOKED = AttachmentRegistry.createPersistent(LivingSeasons.id("looked"), Codec.LONG);
 
-	public static final Item SPOILED = Items.registerItem(ResourceKey.create(Registries.ITEM, LivingSeasons.id("spoiled_food")), Item::new, new Item.Properties()
+	public static final Item SPOILED = Items.registerItem(ResourceKey.create(Registries.ITEM, LivingSeasons.id("spoiled_food")), Bad::new, new Item.Properties()
 		.food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).build(), Consumables.defaultFood()
 			.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.HUNGER, 600, 0), 0.8F)).build()));
+
+	/** The chance that a bite of spoiled food makes you ill. */
+	public static final float POISONED = 0.5F;
+
+	/** Spoiled food. Half the time it gives food poisoning, which milk cures. */
+	private static class Bad extends Item {
+		Bad(Properties props) {
+			super(props);
+		}
+
+		@Override
+		public ItemStack finishUsingItem(ItemStack s, Level level, LivingEntity who) {
+			if (!level.isClientSide() && who.getRandom().nextFloat() < POISONED) sicken(who);
+			return super.finishUsingItem(s, level, who);
+		}
+	}
+
+	/** Poison stops at half a heart, so this alone kills nobody. */
+	public static void sicken(LivingEntity who) {
+		who.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 300, 0));
+		who.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 0));
+		if (who instanceof ServerPlayer p) p.displayClientMessage(Component.translatable("living_seasons.food.poisoning"), true);
+	}
 
 	/** Minecraft days each food keeps. 0 = for good. */
 	private static final Map<Item, Integer> DAYS = new HashMap<>();

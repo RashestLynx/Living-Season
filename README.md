@@ -13,9 +13,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.5.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.6.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.8.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.9.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -172,7 +172,8 @@ have no winter, so you can farm there all year.
 - **Store wheat, not bread.** Wheat never spoils, so bake as you go.
 - Only time you play counts. Nothing spoils while you are away.
 - The same food in your inventory and in the chest you have open shares one date, the average, so it stacks.
-- Three spoiled food make one bone meal. Eating it can make you hungry on Java.
+- **Do not eat spoiled food.** Half the time it gives you food poisoning: 15 seconds of nausea and 8 seconds of poison, about three hearts. It cannot kill you by itself, and milk cures it. It often makes you hungry too.
+- Three spoiled food make one bone meal.
 
 | Fridge | | | | Freezer | | |
 |---|---|---|---|---|---|---|

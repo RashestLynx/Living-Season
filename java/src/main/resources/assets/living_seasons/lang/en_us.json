@@ -20,6 +20,7 @@
   "living_seasons.food.days": "Spoils in %s days",
   "living_seasons.food.today": "Spoils within a day",
   "living_seasons.food.gone": "Some of your food has spoiled",
+  "living_seasons.food.poisoning": "You got food poisoning. Milk helps.",
   "living_seasons.winter.soon": "Winter is about %s days away. Bring in the harvest and stock up: nothing grows until spring, and snow kills crops left in the field.",
   "living_seasons.winter.here": "Winter is here. The ground is frozen and nothing grows until spring.",
   "living_seasons.winter.frozen": "The ground is frozen. Nothing grows until spring.",

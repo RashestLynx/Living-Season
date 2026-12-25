@@ -10,7 +10,7 @@ import { tickAmbience } from "./ambience.js";
 import { registerCommands } from "./menu.js";
 import { later } from "./later.js";
 import * as Frost from "./frost.js";
-import { tickFood, opened, broken, eating } from "./food.js";
+import { ate, tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
 import { tickWinter, tooCold, lookAgain } from "./winter.js";
 import * as Survive from "./survive.js";
@@ -93,6 +93,7 @@ world.afterEvents.entityLoad.subscribe(({ entity }) => entity.isValid && Fridge.
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => Fridge.struck(damagingEntity, hitEntity));
 world.afterEvents.itemStartUse.subscribe(({ source }) => eating(source, true));
 world.afterEvents.itemStopUse.subscribe(({ source }) => eating(source, false));
+world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => ate(source, itemStack));
 
 /** Nothing takes root in frozen ground. */
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {

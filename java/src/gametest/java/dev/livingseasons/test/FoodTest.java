@@ -84,6 +84,19 @@ public class FoodTest {
 			CraftingInput in = CraftingInput.of(3, 1, List.of(new ItemStack(Spoilage.SPOILED), new ItemStack(Spoilage.SPOILED), new ItemStack(Spoilage.SPOILED)));
 			ItemStack out = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, in, level).map(r -> r.value().assemble(in, level.registryAccess())).orElse(ItemStack.EMPTY);
 			check(out.is(Items.BONE_MEAL), "spoiled food makes bone meal", out);
+			int ill = 0, odd = 0, meals = 600;
+			var eater = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+			for (int i = 0; i < meals; i++) {
+				eater.removeAllEffects();
+				ItemStack rest = new ItemStack(Spoilage.SPOILED, 2).finishUsingItem(level, eater);
+				boolean sick = eater.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+				if (sick) ill++;
+				if (sick != eater.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA) || rest.getCount() != 1) odd++;
+			}
+			check(ill > meals * 0.4 && ill < meals * 0.6 && odd == 0, "about half of all spoiled meals give food poisoning", ill + " of " + meals + ", " + odd + " odd");
+			eater.removeAllEffects();
+			for (int i = 0; i < 100; i++) new ItemStack(Items.BREAD).finishUsingItem(level, eater);
+			check(eater.getActiveEffects().isEmpty(), "good bread is safe", eater.getActiveEffects());
 		} finally {
 			Spoilage.now = real;
 			SeasonConfig.INSTANCE.foodSpoils = true;

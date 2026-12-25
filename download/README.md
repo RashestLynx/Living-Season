@@ -7,12 +7,14 @@ world before you go back to one.
 
 | Version | Download |
 |---|---|
+| 1.5.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/3081830c9f5e9ec4cd1ad832f02f21062deadf49/download/living-seasons-java.jar) |
 | 1.4.0 | [living-seasons-java.jar](https://raw.githubusercontent.com/RashestLynx/Living-Season/d9fa047e0ad95b152c523f628290dd933394d817/download/living-seasons-java.jar) |
 
 ## Living Seasons, Bedrock
 
 | Version | Download |
 |---|---|
+| 1.8.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/3081830c9f5e9ec4cd1ad832f02f21062deadf49/download/living-seasons-bedrock.mcaddon) |
 | 1.7.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/d9fa047e0ad95b152c523f628290dd933394d817/download/living-seasons-bedrock.mcaddon) |
 
 ## Living Seasons Tornado, Java

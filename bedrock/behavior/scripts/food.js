@@ -22,6 +22,19 @@ keeps(10, "bread baked_potato pumpkin_pie");
 keeps(20, "apple carrot potato beetroot");
 keeps(40, "cookie");
 
+/** The chance that a bite of spoiled food makes you ill. */
+const POISONED = 0.5;
+
+/** Somebody finished a meal. Half the time spoiled food gives food poisoning, which milk cures and which alone kills nobody. */
+export function ate(player, item) {
+  if (item?.typeId !== SPOILED || !player?.isValid) return;
+  if (Math.random() < 0.8) player.addEffect("hunger", 600);
+  if (Math.random() >= POISONED) return;
+  player.addEffect("nausea", 300);
+  player.addEffect("poison", 160);
+  player.onScreenDisplay.setActionBar("You got food poisoning. Milk helps.");
+}
+
 // ---------------------------------------------------------------- the date
 
 /**
