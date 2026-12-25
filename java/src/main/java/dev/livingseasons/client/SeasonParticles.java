@@ -105,6 +105,42 @@ public class SeasonParticles {
 		}
 	}
 
+	/** A bank of fog lying in a hollow or on the water. It creeps along and thins out. */
+	public static class Mist extends SingleQuadParticle {
+		private final float peak = 0.07F + random.nextFloat() * 0.09F;
+
+		Mist(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites) {
+			super(level, x, y, z, sprites.get(level.random));
+			this.xd = xd;
+			this.yd = yd;
+			this.zd = zd;
+			quadSize = 5 + random.nextFloat() * 5;
+			lifetime = 120 + random.nextInt(100);
+			gravity = 0;
+			friction = 1;
+			hasPhysics = false;
+			setColor(0.90F, 0.92F, 0.94F);
+			setAlpha(0);
+		}
+
+		@Override
+		public void tick() {
+			super.tick();
+			// Nobody should see one go past their nose.
+			double away = Math.sqrt(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position().distanceToSqr(x, y, z));
+			setAlpha(peak * (float) (Math.sin(Math.PI * Math.min(1, (age + 1F) / lifetime)) * Math.clamp((away - 9) / 10, 0, 1)));
+		}
+
+		@Override
+		protected Layer getLayer() {
+			return Layer.TRANSLUCENT;
+		}
+
+		static ParticleProvider<SimpleParticleType> provider(SpriteSet sprites) {
+			return (type, level, x, y, z, xd, yd, zd, random) -> new Mist(level, x, y, z, xd, yd, zd, sprites);
+		}
+	}
+
 	/** Billowing white powder from slides and avalanches. */
 	public static class Powder extends SingleQuadParticle {
 		private final SpriteSet sprites;

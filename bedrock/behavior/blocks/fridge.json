@@ -56,7 +56,14 @@
       "minecraft:destructible_by_explosion": false,
       "minecraft:map_color": "#e4e8ea",
       "minecraft:loot": "loot_tables/blocks/ls_none.json",
-      "ls:cold_box": {}
+      "ls:cold_box": {},
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      }
     },
     "permutations": [
       {
@@ -149,14 +156,7 @@
               "render_method": "opaque"
             }
           },
-          "minecraft:light_emission": 8,
-          "minecraft:tick": {
-            "interval_range": [
-              20,
-              20
-            ],
-            "looping": true
-          }
+          "minecraft:light_emission": 8
         }
       },
       {
@@ -193,14 +193,7 @@
               "render_method": "opaque"
             }
           },
-          "minecraft:light_emission": 8,
-          "minecraft:tick": {
-            "interval_range": [
-              20,
-              20
-            ],
-            "looping": true
-          }
+          "minecraft:light_emission": 8
         }
       },
       {

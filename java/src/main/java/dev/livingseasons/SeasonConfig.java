@@ -28,6 +28,10 @@ public class SeasonConfig {
 	public boolean severeStorms = true;
 	/** Four in ten severe storms bring one, far away. */
 	public boolean tornadoes = true;
+	/** Fog that gathers before dawn in low land and over water, mostly in spring and fall. */
+	public boolean foggyMornings = true;
+	/** Everybody who walks through snow leaves a trail. */
+	public boolean footprints = true;
 	/** How many chunks away the land has seasons. Only land the game shows (its render distance) can have them. */
 	public int seasonDistance = 32;
 	/** Average number of dry-lightning strikes near each player during a summer drought. 0 disables them. */

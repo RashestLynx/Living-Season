@@ -102,7 +102,8 @@ export function register(registry) {
       if (!at(dimension, { x, y: y + 1, z })?.isAir) e.cancel = true;
     },
     onTick({ block }) {
-      // Only an open one ticks. Nobody at it: it falls shut.
+      if (!block.permutation.getState(OPEN)) return;
+      // Nobody at it: it falls shut.
       const all = cells(block, block.permutation);
       if (![...using.values()].some((u) => u.dim.id === block.dimension.id && same(u.all[0], all[0]))) door(block.dimension, all, false);
     },

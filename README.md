@@ -18,9 +18,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.6.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.7.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.9.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.10.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -30,7 +30,8 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 
 | Java | Bedrock | |
 |---|---|---|
-| **1.6.0** | **1.9.0** | Spoiled food can give you [food poisoning](#food) |
+| **1.7.0** | **1.10.0** | [Foggy mornings](#foggy-mornings) and [footprints in the snow](#footprints) |
+| 1.6.0 | 1.9.0 | Spoiled food can give you [food poisoning](#food) |
 | 1.5.0 | 1.8.0 | [Harsh winter](#harsh-winter), [frost](#frost), snow kills crops, smooth fridge and freezer doors |
 | 1.4.0 | 1.7.0 | One mod with everything: [tornadoes](#severe-storms-and-tornadoes), food that spoils, [fridges and freezers](#fridge-and-freezer), no farming in winter |
 
@@ -100,6 +101,30 @@ Every spell of weather is random, rolled from what suits the season.
 Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
 
 The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+
+### Foggy mornings
+
+On some mornings fog gathers before sunrise. It fills valleys and lies thickest over water, so from a hilltop you look
+over it. The sun burns it off by the middle of the morning. It stays out of buildings.
+
+| Season | Foggy mornings |
+|---|---|
+| Fall | 4 in 10 |
+| Spring | 3 in 10 |
+| Early summer | 1 in 10 |
+| Drought and winter | None |
+
+There is none while it rains, nor in deserts, savannas, jungles and badlands. Turn it off with **Foggy mornings** in the settings.
+
+![A river in the fog at sunrise](docs/fog.jpg)
+
+### Footprints
+
+Everybody who walks through snow leaves a trail: boots for people and two-legged monsters, hooves for cows, sheep, pigs,
+horses and deer, paws for wolves and cats, and three toes for chickens. They fade after a few minutes, much sooner while it
+snows. Turn them off with **Footprints** in the settings.
+
+![Tracks of a player, a chicken, a wolf and a cow in the snow](docs/footprints.jpg)
 
 ### Severe storms and tornadoes
 
@@ -265,7 +290,7 @@ months. When you come back the land around you catches up, nearest first. New wo
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms and tornadoes.
+how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms, tornadoes, foggy mornings and footprints.
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
 a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set
@@ -297,7 +322,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons skip <days>` | Move ahead this many Minecraft days |
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
-| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather |
+| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard\|fog>` | Change the weather |
 | `/seasons weather tornado <1 to 5>` | A tornado of that category |
 | `/seasons winter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
@@ -320,7 +345,7 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/harshwinter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
-| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather |
+| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard\|fog>` | Change the weather |
 | `/seasonweather tornado <1 to 5>` | A tornado of that category |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |

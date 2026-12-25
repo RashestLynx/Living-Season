@@ -29,6 +29,21 @@ export function next(clock, wetNow, fresh, blizzards) {
 /** Every other thunderstorm is a severe one. */
 export const severe = () => Math.random() < 0.5;
 
+/** How many mornings out of ten are foggy: most in fall and spring, none when it is too dry or too cold. */
+const FOGGY = { spring: 0.3, summer: 0.1, drought: 0, fall: 0.4, winter: 0 };
+
+/** Which morning this is, or which one comes next, given the ticks since the world began. A new one starts before dawn. */
+export const morning = (time) => Math.floor((time + 4000) / 24000);
+
+/** Is it a foggy one? The same answer however often it is asked, so nothing has to be remembered. */
+export const foggy = (clock, morning, seed) => noise(morning, 31, seed) < FOGGY[kind(clock)];
+
+/** How thick fog is at this time of day, 0 to 1: it gathers before dawn and the sun has burned it off by the middle of the morning. */
+export function fogAt(time) {
+  const t = (((time + 4000) % 24000) + 24000) % 24000;
+  return clamp((t - 1500) / 2000, 0, 1) * (1 - clamp((t - 5000) / 3000, 0, 1));
+}
+
 function wave(t) {
   const i = Math.floor(t), f = t - i, s = f * f * (3 - 2 * f);
   return noise(i, 13, i * 7) * (1 - s) + noise(i + 1, 13, i * 7 + 7) * s;

@@ -7,14 +7,18 @@ package dev.livingseasons.core;
  * Everything that depends on altitude goes through {@link #localYear}: higher blocks are
  * colder, so fall reaches them first and spring reaches them last.
  */
-public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe) {
+public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe, float fog) {
 	/** Is the ground frozen at this height? The edge is a clean line that comes down from the peaks in winter and goes back up in spring, all gone by a tenth of it. */
 	public boolean frosty(double y) {
 		return year < 1 ? year < 0.02 + 0.06 * Math.clamp((y - 66) / 110.0, 0, 1) : localYear(y) >= 2.9;
 	}
 
 	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
-		this(year, yearPerTick, windX, windZ, blizzard, false);
+		this(year, yearPerTick, windX, windZ, blizzard, false, 0);
+	}
+
+	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe) {
+		this(year, yearPerTick, windX, windZ, blizzard, severe, 0);
 	}
 
 	public static final double SPRING = 0, SUMMER = 1, FALL = 2, WINTER = 3;
@@ -128,7 +132,7 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 	}
 
 	public SeasonClock advance(double ticks) {
-		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard, severe);
+		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard, severe, fog);
 	}
 
 	/** Cheap deterministic noise, used so colours and drops look patchy rather than uniform. */

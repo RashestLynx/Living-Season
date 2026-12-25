@@ -21,7 +21,7 @@ public class SeasonScreen extends Screen {
 	/** Minecraft days per year the slider stops at. */
 	private static final double[] YEARS = {12, 28, 60, 120, 180, 270, 365, 540, 864, 2016, 4032, 8760, 26280};
 	private final Screen parent;
-	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+	private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 24, 28);
 
 	public SeasonScreen(Screen parent) {
 		super(Component.translatable("living_seasons.settings"));
@@ -39,7 +39,7 @@ public class SeasonScreen extends Screen {
 		SeasonConfig config = SeasonConfig.INSTANCE;
 		layout.addTitleHeader(title, font);
 		GridLayout grid = layout.addToContents(new GridLayout());
-		grid.defaultCellSetting().padding(4, 4, 4, 0).alignHorizontallyCenter();
+		grid.defaultCellSetting().padding(4, 2, 4, 0).alignHorizontallyCenter();
 		var rows = grid.createRowHelper(2);
 		rows.addChild(new StringWidget(Component.translatable("living_seasons.today", SeasonEngine.today()), font), 2);
 		rows.addChild(new LengthSlider(config.daysPerYear), 2);
@@ -54,6 +54,8 @@ public class SeasonScreen extends Screen {
 		rows.addChild(toggle("wildfires", config.wildfires, 150, (c, on) -> c.wildfires = on));
 		rows.addChild(toggle("severe", config.severeStorms, 150, (c, on) -> c.severeStorms = on));
 		rows.addChild(toggle("tornadoes", config.tornadoes, 150, (c, on) -> c.tornadoes = on));
+		rows.addChild(toggle("fog", config.foggyMornings, 150, (c, on) -> c.foggyMornings = on));
+		rows.addChild(toggle("footprints", config.footprints, 150, (c, on) -> c.footprints = on));
 		rows.addChild(CycleButton.<Integer>builder(v -> Component.translatable("living_seasons.settings.winter." + Winter.LEVELS[v]), Winter.harsh()).withValues(0, 1, 2, 3)
 			.withTooltip(v -> Tooltip.create(Component.translatable("living_seasons.settings.winter.tip")))
 			.create(0, 0, 150, 20, Component.translatable("living_seasons.settings.winter"), (button, value) -> change(c -> c.winterSurvival = value)));

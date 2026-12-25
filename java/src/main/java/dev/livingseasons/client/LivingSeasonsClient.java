@@ -38,6 +38,8 @@ public class LivingSeasonsClient implements ClientModInitializer {
 		particles.register(LivingSeasons.DRIFTING_LEAF, SeasonParticles.Leaf::provider);
 		particles.register(LivingSeasons.SNOW_STREAK, SeasonParticles.Streak::provider);
 		particles.register(LivingSeasons.WIND_LINE, SeasonParticles.WindLine::provider);
+		particles.register(LivingSeasons.MIST, SeasonParticles.Mist::provider);
+		particles.register(LivingSeasons.FOOTPRINT, Footprints.Print::provider);
 		particles.register(LivingSeasons.SNOW_POWDER, SeasonParticles.Powder::provider);
 
 		particles.register(LivingSeasons.FUNNEL, Funnel.Ring::provider);

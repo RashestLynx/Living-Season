@@ -24,8 +24,8 @@ const WEATHER_VISITS_PER_DAY = 93, WEATHER_LUMP = 3;
 const AWAY_MS = 60000;
 /** The category somebody asked for. Nothing leaves it to chance. */
 let category;
-/** asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
-const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0 };
+/** fog: ticks left of a fog somebody asked for. quiet: a morning that stays clear, because somebody chose other weather. asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
+const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0 };
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
@@ -54,6 +54,7 @@ export function start() {
   const saved = world.getDynamicProperty("clock");
   if (typeof saved === "string") Object.assign(state, JSON.parse(saved));
   else state.wind = Math.random() * 360;
+  state.seed ||= 1 + Math.floor(Math.random() * 1e6);
   windTarget = state.wind;
   const gone = Date.now() - state.wall;
   publish();
@@ -73,9 +74,19 @@ function publish() {
   const a = (state.wind * Math.PI) / 180;
   now.clock = new Clock(state.year, Math.cos(a), Math.sin(a), state.blizzard, state.severe);
   now.storm = state.wet;
+  now.fog = fogNow();
   now.total = state.total;
   now.food = Math.floor(state.food);
   now.fast = perTick() > 4 / (24000 * 8);
+}
+
+/** Fog lies under a dry sky only. */
+function fogNow() {
+  if (state.wet) return 0;
+  if (state.fog > 0) return Math.min(1, state.fog / 1200);
+  const time = world.getAbsoluteTime(), thick = config.foggyMornings ? Weather.fogAt(time) : 0;
+  if (!thick || Weather.morning(time) === state.quiet || !world.gameRules.doWeatherCycle) return 0;
+  return Weather.foggy(now.clock, Weather.morning(time), state.seed) ? thick : 0;
 }
 
 function save() {
@@ -150,8 +161,15 @@ export function setWind(degrees) {
 }
 
 export function setStorm(wet, blizzard, thunder = false) {
-  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, severe: false, tornado: -1, storm: 12000, asked: true });
+  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, severe: false, tornado: -1, storm: 12000, asked: true, fog: 0, quiet: Weather.morning(world.getAbsoluteTime()) });
   sky();
+  publish();
+}
+
+/** Fog for the next ten minutes, whatever the time of day. */
+export function setFog() {
+  setStorm(false, false);
+  state.fog = 12000;
   publish();
 }
 
@@ -395,6 +413,7 @@ function advance() {
     }
   }
   weather();
+  if (state.fog > 0) state.fog--;
   severeStorm();
   publish();
   winterIsComing();
@@ -527,6 +546,6 @@ export function yellow(clock, x, bare, z, low) {
 export function status(player) {
   const c = now.clock, { x, y, z } = player.location, bx = Math.floor(x), bz = Math.floor(z);
   const compass = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
-  const sky = c.blizzard ? "blizzard" : !now.storm ? "clear" : c.freezing(66) ? "snowing" : state.severe ? "severe thunderstorm" : state.thunder ? "thunderstorm" : "raining";
+  const sky = c.blizzard ? "blizzard" : !now.storm ? (now.fog > 0.3 ? "foggy" : "clear") : c.freezing(66) ? "snowing" : state.severe ? "severe thunderstorm" : state.thunder ? "thunderstorm" : "raining";
   return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (Tornado.current() ? ` ${Tornado.name()} ${Tornado.where(player.location, compass)}.` : "") + (behind.length ? ` ${behind.length} chunks are still catching up.` : "") + (Far.waiting() ? " The land in the distance is still changing." : "");
 }

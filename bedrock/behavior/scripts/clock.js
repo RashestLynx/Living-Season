@@ -124,6 +124,8 @@ export const now = {
   clock: new Clock(0.7),
   /** It is raining, or snowing in winter. */
   storm: false,
+  /** How thick the fog is, 0 to 1. */
+  fog: 0,
   /** Seasons elapsed since the world began. Never goes back. */
   total: 0,
   /** Ticks played, for food to go bad by. Time away does not count, or every pantry would be ruined overnight. */

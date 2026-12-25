@@ -5,6 +5,7 @@ import { col, NONE, LEAF } from "./world.js";
 import { players, pace } from "./engine.js";
 import { wind } from "./weather.js";
 import { underRoof, inBlizzard } from "./warmth.js";
+import { walk } from "./prints.js";
 
 /** Falling snow, whiteouts, leaves in the air and the wind. Everyone gets their own, just around them. */
 const views = new Map();
@@ -57,11 +58,15 @@ export function tickAmbience() {
     if (tick % 10 === 0) {
       v.roof = underRoof(p);
       v.snow = snowing(ex, ey, ez);
-      const room = v.snow && clock.blizzard ? W.room(ex, ey, ez) : 0;
-      fog(p, v, !v.snow || room === W.DEEP ? "" : clock.blizzard ? whiteout(room) : "snowfall");
+      const misty = !v.snow && now.fog > 0 && (W.climate(ex, ey, ez) & 3) > 0;
+      if (misty && tick % 20 === 0) survey(v, ex, ez);
+      const room = (v.snow && clock.blizzard) || misty ? W.room(ex, ey, ez) : 0;
+      v.misty = misty && v.low !== undefined;
+      fog(p, v, room === W.DEEP ? "" : v.snow ? (clock.blizzard ? whiteout(room) : "snowfall") : v.misty ? mist(v, y + 1.6, room) : "");
       // Bedrock's own weather stays clear in winter, so a blizzard brings its own grey clouds to hide the blue.
       if (v.snow && clock.blizzard && room !== W.DEEP) overcast(p, x, y + 1.6, z);
     }
+    if (v.misty && tick % 2 === 0 && Math.random() < now.fog * share(p) * 1.4) bank(p, v, x, z, clock);
     if (v.snow) snow(p, x, y, z, clock);
     else if (tick % 2 === 0) {
       if (Math.random() < (blow - 0.3) * 1.6) {
@@ -76,6 +81,7 @@ export function tickAmbience() {
       if (loud > 0.03) p.playSound("ls.wind", { volume: loud, pitch: 0.6 + blow * 0.4 });
     }
   }
+  walk(here, tick, pace());
   if (tick % 200 === 0) for (const id of views.keys()) if (!here.some((p) => p.id === id)) views.delete(id);
 }
 
@@ -98,6 +104,36 @@ function leaves(p, x, z, clock, blow) {
     if (l < 2.3 || l > 3.15) continue;
     spawn(p, "ls:falling_leaf", cx + Math.random(), c.g - Math.random() * 3, cz + Math.random(), vars({ wx: clock.windX * (0.5 + blow * 3), wz: clock.windZ * (0.5 + blow * 3) }));
   }
+}
+
+/** Fog lies in valleys and hollows and over water: finds the low land around somebody. */
+const FOG_DEPTH = 9, FOG_EDGE = 12;
+function survey(v, x, z) {
+  const heights = [];
+  let wet = 0;
+  for (let i = 0; i < 17; i++) {
+    const c = col(x + Math.floor(Math.cos(i * 2.4) * i * 3), z + Math.floor(Math.sin(i * 2.4) * i * 3));
+    if (c.g === NONE) continue;
+    heights.push(c.bare);
+    if (/water|kelp|seagrass/.test(c.low)) wet++;
+  }
+  if (!heights.length) return;
+  heights.sort((a, b) => a - b);
+  v.low = heights[heights.length >> 2];
+  v.wet = wet * 3 > heights.length;
+}
+
+/** Which of the fogs suits it: none high above the low land, thickest over water, and beyond the walls in a room. */
+function mist(v, eye, room) {
+  const thick = now.fog * clamp((v.low + FOG_DEPTH + FOG_EDGE - eye) / FOG_EDGE, 0, 1), level = Math.ceil(thick * 4 - 0.2);
+  return level <= 0 ? "" : room ? (level > 1 ? "mist_room" : "") : level === 4 && v.wet ? "mist_water" : "mist_" + level;
+}
+
+/** A bank of fog in a hollow or on the water, seen from anywhere. */
+function bank(p, v, x, z, clock) {
+  const a = Math.random() * 2 * Math.PI, r = 12 + Math.random() * 44, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, c = col(Math.floor(bx), Math.floor(bz));
+  if (c.g === NONE || c.g !== c.bare || c.bare > v.low + 4) return;
+  spawn(p, "ls:mist", bx, c.bare + 0.5 + Math.random() * 2.5, bz, vars({ wx: clock.windX * 0.3, wz: clock.windZ * 0.3, light: daylight() }));
 }
 
 /** Indoors the fog of a blizzard begins beyond the walls. There is one ready for each of these sizes of room. */

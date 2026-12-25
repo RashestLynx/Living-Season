@@ -67,6 +67,10 @@ public class SeasonEngine {
 	private static int tornado = -1;
 	/** The category somebody asked for, or 0 to leave it to chance. */
 	private static int category;
+	/** How thick the fog is, 0 to 1. fogLeft: ticks left of a fog somebody asked for. quiet: a morning that stays clear, because somebody chose other weather. */
+	private static float fog;
+	private static int fogLeft;
+	private static long quiet;
 	static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 	private static long now;
 	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
@@ -102,6 +106,8 @@ public class SeasonEngine {
 		Spoilage.now = (long) food;
 		raining = overworld.getLevelData().isRaining();
 		now = 0;
+		fog = fogLeft = 0;
+		quiet = -1;
 		stage = -1;
 		note = null;
 		long gone = System.currentTimeMillis() - s.wall;
@@ -131,7 +137,7 @@ public class SeasonEngine {
 
 	private static void publish() {
 		double a = Math.toRadians(wind);
-		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard, severe);
+		SeasonClock.current = new SeasonClock(year, perTick(), (float) Math.cos(a), (float) Math.sin(a), blizzard, severe, fog);
 		overworld.setAttached(SAVE, new Save(year, speed, wind, stormTimer, blizzard, total, wall, asked, severe, tornado, food));
 	}
 
@@ -219,10 +225,31 @@ public class SeasonEngine {
 		tornado = -1;
 		stormTimer = 12000;
 		asked = true;
+		fog = fogLeft = 0;
+		quiet = Weather.morning(level.getDayTime());
 		raining = snow;
 		// A little longer than ours, so that the game does not change it first.
 		level.setWeatherParameters(snow ? 0 : 12200, snow ? 12200 : 0, snow, false);
 		sync();
+	}
+
+	/** Fog for the next ten minutes, whatever the time of day. */
+	public static void setFog(ServerLevel level) {
+		setStorm(level, false, false);
+		fogLeft = 12000;
+		fog = 1;
+		sync();
+	}
+
+	/** Fog lies under a dry sky only. */
+	private static float fogNow(ServerLevel level) {
+		if (fogLeft > 0) fogLeft--;
+		if (level.isRaining()) return 0;
+		if (fogLeft > 0) return Math.min(1, fogLeft / 1200F);
+		long time = level.getDayTime(), morning = Weather.morning(time);
+		if (!SeasonConfig.INSTANCE.foggyMornings || morning == quiet || !level.getGameRules().get(GameRules.ADVANCE_WEATHER)) return 0;
+		float thick = Weather.fogAt(time);
+		return thick > 0 && Weather.foggy(SeasonClock.current, morning, level.getSeed()) ? thick : 0;
 	}
 
 	/** A severe thunderstorm. False in winter, when it is too cold for one. */
@@ -287,6 +314,7 @@ public class SeasonEngine {
 		Spoilage.now = (long) food;
 		weather(level);
 		severeStorm(level);
+		fog = fogNow(level);
 		publish();
 		winterIsComing(level.getServer());
 		if (now % 20 == 0) sync();
@@ -511,7 +539,7 @@ public class SeasonEngine {
 		var t = dev.livingseasons.core.Tornado.current;
 		return "%s. %s, %.0f%% through (year %.2f), speed x%s. At your height it feels like %.2f. Wind blowing %s%s. Snow here: %d layers.%s%s".formatted(c.date(),
 			s.display(), (year - (int) year) * 100, year, speed == (long) speed ? String.valueOf((long) speed) : String.valueOf(speed), c.localYear(at.getY()),
-			COMPASS[(int) Math.round(wind / 45) % 8], c.blizzard() ? ", BLIZZARD" : !level.isRaining() ? "" : c.freezing(66) ? ", snowing" : severe ? ", SEVERE THUNDERSTORM" : level.isThundering() ? ", thunderstorm" : ", raining",
+			COMPASS[(int) Math.round(wind / 45) % 8], c.blizzard() ? ", BLIZZARD" : !level.isRaining() ? fog > 0.3F ? ", foggy" : "" : c.freezing(66) ? ", snowing" : severe ? ", SEVERE THUNDERSTORM" : level.isThundering() ? ", thunderstorm" : ", raining",
 			g == SnowPhysics.NONE ? 0 : SnowPhysics.depth(level, at.getX(), g, at.getZ()),
 			tornado == null ? "" : " CATEGORY " + t.category() + (t.water() ? " WATERSPOUT " : " TORNADO ") + tornado + ".",
 			CatchUp.waiting() == 0 ? "" : " " + CatchUp.waiting() + " chunks are still catching up.");

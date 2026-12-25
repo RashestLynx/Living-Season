@@ -78,6 +78,10 @@ public class SeasonCommands {
 				SeasonEngine.setStorm(level(c), true, false);
 				return say(c, "A storm rolls in");
 			}))
+			.then(literal("fog").executes(c -> {
+				SeasonEngine.setFog(level(c));
+				return say(c, "Fog gathers in the low land");
+			}))
 			.then(literal("severe").executes(c -> say(c, SeasonEngine.setSevere(level(c), false, 0) ? "A severe thunderstorm rolls in. Four in ten bring a tornado" : "It is too cold for a thunderstorm in winter")))
 			.then(literal("tornado").executes(c -> tornado(c, 0))
 				.then(argument("category", IntegerArgumentType.integer(1, 5)).executes(c -> tornado(c, IntegerArgumentType.getInteger(c, "category")))))

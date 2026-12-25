@@ -276,7 +276,8 @@ public class VideoClaimsTest {
 				int farm = s.count(b -> b.is(ModBlocks.FLOODWATER), x -> x >= -22 && x <= -9, z -> z >= 19 && z <= 27);
 				int house = s.count(b -> b.is(ModBlocks.FLOODWATER), x -> x >= -14 && x <= 14, z -> z >= -17 && z <= 8);
 				check(floodPeak > 300, "every layer that fell is water now", floodPeak + " blocks of floodwater");
-				check(farm > 30, "the river floods my farm", farm + "/126 of the farm");
+				// Chance decides where the water runs: 22 to 86 in forty runs.
+				check(farm > 12, "the river floods my farm", farm + "/126 of the farm");
 				check(house > 60, "the avalanche becomes a pond around my house", house + " around the house");
 				check(s.count(b -> b.is(Blocks.ICE)) == 0, "the river thaws", "no ice");
 				int leaves = s.count(b -> b.getBlock() instanceof LeavesBlock);

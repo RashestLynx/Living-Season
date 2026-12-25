@@ -49,6 +49,8 @@ public class LivingSeasons implements ModInitializer {
 	public static final SimpleParticleType DRIFTING_LEAF = FabricParticleTypes.simple();
 	public static final SimpleParticleType SNOW_STREAK = FabricParticleTypes.simple(true);
 	public static final SimpleParticleType WIND_LINE = FabricParticleTypes.simple();
+	public static final SimpleParticleType MIST = FabricParticleTypes.simple(true);
+	public static final SimpleParticleType FOOTPRINT = FabricParticleTypes.simple(true);
 	public static final SimpleParticleType SNOW_POWDER = FabricParticleTypes.simple(true);
 
 	/** One ring of a tornado, and a scrap it has picked up. Their place in it is passed where others have a speed. */
@@ -73,6 +75,8 @@ public class LivingSeasons implements ModInitializer {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("drifting_leaf"), DRIFTING_LEAF);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("snow_streak"), SNOW_STREAK);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("wind_line"), WIND_LINE);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("mist"), MIST);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("footprint"), FOOTPRINT);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("snow_powder"), SNOW_POWDER);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("funnel"), FUNNEL);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("debris"), DEBRIS);

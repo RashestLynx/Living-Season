@@ -68,6 +68,36 @@ public class WeatherTest {
 		else helper.fail(Component.literal(wrong.toString()));
 	}
 
+	/** Foggy mornings come with spring and fall, lie from dawn to mid-morning, and only under a dry sky. */
+	@GameTest
+	public void morningsAreFoggy(GameTestHelper helper) {
+		List<String> wrong = new ArrayList<>();
+		double[] at = {0.5, 1.15, 1.8, 2.5, 3.4}, want = {0.3, 0.1, 0, 0.4, 0}, got = new double[5];
+		int row = 0, longest = 0;
+		for (int s = 0; s < 5; s++) {
+			SeasonClock clock = new SeasonClock(at[s], 0, 1, 0, false);
+			for (int m = 0; m < 20000; m++) {
+				boolean foggy = Weather.foggy(clock, m, 987654321L);
+				got[s] += foggy ? 1 / 20000.0 : 0;
+				if (s == 3) longest = Math.max(longest, row = foggy ? row + 1 : 0);
+			}
+			if (Math.abs(got[s] - want[s]) > 0.015) wrong.add("season " + s + ": " + got[s]);
+		}
+		if (longest > 14) wrong.add(longest + " in a row");
+		// Sunrise, noon, dusk, midnight, and the time a bed wakes you at.
+		if (Weather.fogAt(23500) != 1 || Weather.fogAt(24000) != 1 || Weather.fogAt(6000) != 0 || Weather.fogAt(12000) != 0 || Weather.fogAt(18000) != 0) wrong.add("time of day");
+		if (Weather.morning(23500) != Weather.morning(24000 + 3000) || Weather.morning(18000) == Weather.morning(23000)) wrong.add("one morning in two");
+		float was = 0;
+		for (int t = 20000; t <= 24000 + 6000; t += 10) {
+			float f = Weather.fogAt(t);
+			if (Math.abs(f - was) > 0.01F) wrong.add("jump at " + t);
+			was = f;
+		}
+		System.out.println("[claim " + (wrong.isEmpty() ? "ok]   " : "FAIL] ") + "foggy mornings " + java.util.Arrays.toString(got) + " longest row " + longest + " " + wrong);
+		if (wrong.isEmpty()) helper.succeed();
+		else helper.fail(Component.literal(wrong.toString()));
+	}
+
 	/** Fall comes down the mountain: at any moment a higher tree is at least as far along, and even a hill is clearly ahead. */
 	@GameTest
 	public void fallRollsDownhill(GameTestHelper helper) {
@@ -142,6 +172,9 @@ public class WeatherTest {
 		in.snapTo(floor.getX() - 3.5, floor.getY(), floor.getZ() + 0.5);
 		level.addFreshEntity(out);
 		level.addFreshEntity(in);
+		// It must be the wind that moves them, not their own feet.
+		out.removeAllGoals(g -> true);
+		in.removeAllGoals(g -> true);
 		for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) level.setBlock(floor.offset(dx, 3, dz), Blocks.OAK_PLANKS.defaultBlockState(), 2);
 		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000, 5, false, 0);
 		double[] high = {0};
@@ -248,11 +281,17 @@ public class WeatherTest {
 				lasted[way]++;
 			}
 		}
+		SeasonEngine.setFog(level);
+		boolean fog = SeasonClock.current.fog() == 1 && !level.getLevelData().isRaining();
+		SeasonEngine.setStorm(level, true, false);
+		fog &= SeasonClock.current.fog() == 0;
 		SeasonEngine.setStorm(level, false, false);
+		fog &= SeasonClock.current.fog() == 0;
+		System.out.println("[claim " + (fog ? "ok]   " : "FAIL] ") + "fog comes when asked for and goes with other weather");
 		level.setRainLevel(0);
 		SeasonClock.current = before;
 		rules.set(GameRules.ADVANCE_WEATHER, cycle, level.getServer());
-		boolean ok = lasted[0] == 11000 && lasted[1] == 11000 && lasted[2] < 400;
+		boolean ok = lasted[0] == 11000 && lasted[1] == 11000 && lasted[2] < 400 && fog;
 		String seen = "ticks of rain in the drought: chosen " + lasted[0] + ", /weather " + lasted[1] + ", rolled " + lasted[2];
 		System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "chosen rain lasts: " + seen);
 		if (ok) helper.succeed();

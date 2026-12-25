@@ -16,6 +16,10 @@ export const DEFAULTS = {
   severeStorms: true,
   /** Four in ten severe storms bring one, far away. */
   tornadoes: true,
+  /** Fog that gathers before dawn in low land and over water, mostly in spring and fall. */
+  foggyMornings: true,
+  /** Everybody who walks through snow leaves a trail. */
+  footprints: true,
   /** Food goes bad with the time played. */
   foodSpoils: true,
   /** How hard winter is on people: 0 off, 1 easy, 2 normal, 3 hard. */

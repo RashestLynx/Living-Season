@@ -51,6 +51,28 @@ public class Weather {
 		return random.nextBoolean();
 	}
 
+	/** How many mornings out of ten are foggy: most in fall and spring, none when it is too dry or too cold. */
+	public static double fogChance(SeasonClock clock) {
+		Climate c = climate(clock);
+		return c == FALL ? 0.4 : c == SPRING ? 0.3 : c == SUMMER ? 0.1 : 0;
+	}
+
+	/** Which morning this is, or which one comes next. A new one starts before dawn. */
+	public static long morning(long dayTime) {
+		return Math.floorDiv(dayTime + 4000, 24000L);
+	}
+
+	/** Is it a foggy one? The same answer however often it is asked, so nothing has to be remembered. */
+	public static boolean foggy(SeasonClock clock, long morning, long seed) {
+		return hash(morning * 104729 + seed) < fogChance(clock);
+	}
+
+	/** How thick fog is at this time of day, 0 to 1: it gathers before dawn and the sun has burned it off by the middle of the morning. */
+	public static float fogAt(long dayTime) {
+		double t = Math.floorMod(dayTime + 4000, 24000L);
+		return (float) (Math.clamp((t - 1500) / 2000, 0, 1) * (1 - Math.clamp((t - 5000) / 3000, 0, 1)));
+	}
+
 	private static double hash(long n) {
 		n = (n ^ n >>> 30) * 0xbf58476d1ce4e5b9L;
 		n = (n ^ n >>> 27) * 0x94d049bb133111ebL;

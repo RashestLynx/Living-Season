@@ -13,12 +13,19 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Blizzards close in to a grey whiteout. Indoors it begins beyond the walls. */
+/** Fog in the morning, and blizzards that close in to a grey whiteout. Indoors both begin beyond the walls. */
 @Mixin(AtmosphericFogEnvironment.class)
 public class AtmosphericFogMixin {
 	@Inject(method = "setupFog", at = @At("TAIL"))
 	private void livingSeasons$whiteout(FogData fog, Camera camera, ClientLevel level, float distance, DeltaTracker delta, CallbackInfo ci) {
-		float b = Ambience.blizzard;
+		float f = Ambience.fog, b = Ambience.blizzard;
+		if (f > 0) {
+			float far = Math.max(72 - 26 * Ambience.water, Ambience.room + 34);
+			fog.environmentalStart = Mth.lerp(f, Math.min(fog.environmentalStart, 96), Ambience.room);
+			fog.environmentalEnd = Mth.lerp(f, Math.min(fog.environmentalEnd, 320), far);
+			fog.skyEnd = Mth.lerp(f, fog.skyEnd, far * 1.5F);
+			fog.cloudEnd = Mth.lerp(f, fog.cloudEnd, far * 1.5F);
+		}
 		if (b <= 0) return;
 		float end = Math.max(38, Ambience.room + 20);
 		fog.environmentalStart = Mth.lerp(b, Math.min(fog.environmentalStart, 64), 2 + Ambience.room);
@@ -29,8 +36,7 @@ public class AtmosphericFogMixin {
 
 	@Inject(method = "getBaseColor", at = @At("RETURN"), cancellable = true)
 	private void livingSeasons$grey(ClientLevel level, Camera camera, int renderDistance, float partial, CallbackInfoReturnable<Integer> cir) {
-		float b = Ambience.blizzard;
-		if (b <= 0) return;
+		if (Ambience.veil() <= 0) return;
 		cir.setReturnValue(Ambience.grey(cir.getReturnValue()));
 	}
 }
