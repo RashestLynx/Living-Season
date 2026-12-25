@@ -1,7 +1,12 @@
 # Living Seasons
 
 A Minecraft mod where the seasons change the world, not just its colors. Fall rolls down the mountain, snow piles up,
-slides and breaks roofs, spring floods the valley, and summer drought catches fire.
+slides and breaks roofs, spring floods the valley, and summer drought catches fire. Food spoils, winter is a fight, and
+storms bring tornadoes. For Java and Bedrock.
+
+**[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) ·
+[The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) ·
+[Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
 
@@ -20,6 +25,14 @@ These links always give you the newest version, with everything in it: seasons, 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
 **[old versions page](download/README.md)**.
+
+## What is new
+
+| Java | Bedrock | |
+|---|---|---|
+| **1.6.0** | **1.9.0** | Spoiled food can give you [food poisoning](#food) |
+| 1.5.0 | 1.8.0 | [Harsh winter](#harsh-winter), [frost](#frost), snow kills crops, smooth fridge and freezer doors |
+| 1.4.0 | 1.7.0 | One mod with everything: [tornadoes](#severe-storms-and-tornadoes), food that spoils, [fridges and freezers](#fridge-and-freezer), no farming in winter |
 
 ## Install (Java)
 
@@ -44,8 +57,8 @@ packs for the new ones. The calendar and your settings stay.
 Friends who join your world get the packs from it. Consoles cannot open the file themselves, but they can join a world
 hosted on a phone or PC, or a Realm that has the add-on.
 
-The Bedrock version is new. It has been played and checked on a Windows PC, but not on a phone or console yet. If
-something looks wrong, please open an issue.
+The Bedrock version has been played and checked on a Windows PC, but not on a phone or console yet. If something looks
+wrong, please open an issue.
 
 ## Before you start
 
@@ -84,6 +97,10 @@ Every spell of weather is random, rolled from what suits the season.
 | Fall | Wet about 40% of the time, and the windiest season |
 | Winter | Snowstorms, two in five of them blizzards |
 
+Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
+
+The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+
 ### Severe storms and tornadoes
 
 Half of all thunderstorms are **severe**: strong wind and lightning all around. In winter it is too cold for them.
@@ -108,9 +125,84 @@ wider its track and the harder it throws. The damage to the land stays.
 
 Seas and lakes fill up again after it has passed. Land with anything built on it or within three blocks is left alone.
 
-The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+## Food
 
-Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
+**Food spoils.** Point at it to see how long it has left, in Minecraft days (20 minutes each).
+
+| Food | Keeps |
+|---|---|
+| Raw meat and fish | 3 days |
+| Berries, melon slices, stews and soups | 5 days |
+| Cooked meat and fish | 8 days |
+| Bread, baked potatoes, pumpkin pie | 10 days |
+| Apples, carrots, potatoes, beetroot | 20 days |
+| Cookies | 40 days |
+| Wheat, honey, dried kelp, golden food | For good |
+
+- **Keep it on ice.** A chest or barrel that touches ice or a snow block keeps food six times as long: vegetables last the winter.
+- **Build a [fridge or a freezer](#fridge-and-freezer).** They keep it far longer.
+- **Store wheat, not bread.** Wheat never spoils, so bake as you go.
+- Only time you play counts. Nothing spoils while you are away.
+- The same food in your inventory and in the chest you have open shares one date, the average, so it stacks.
+- **Do not eat spoiled food.** Half the time it gives you food poisoning: 15 seconds of nausea and 8 seconds of poison, about three hearts. It cannot kill you by itself, and milk cures it. It often makes you hungry too.
+- Three spoiled food make one bone meal.
+
+Turn it off with **Food spoils** in the settings.
+
+### Fridge and freezer
+
+![A fridge with its door open, and two freezers joined into a large one with its lid up](docs/fridge.jpg)
+
+| | Size | Slots | Keeps food |
+|---|---|---|---|
+| Chest or barrel touching ice | | | 6 times as long |
+| **Fridge** | Two blocks tall | 27 | 12 times as long: bread lasts the whole winter |
+| **Freezer** | One block | 27 | 30 times as long |
+| **Large freezer** | Two freezers side by side, facing the same way | 54 | 30 times as long |
+
+They need no power and no ice around them.
+
+| Fridge | | | | Freezer | | |
+|---|---|---|---|---|---|---|
+| Iron ingot | Iron ingot | Iron ingot | | Iron ingot | Blue ice | Iron ingot |
+| Iron ingot | Chest | Iron ingot | | Blue ice | Chest | Blue ice |
+| Iron ingot | Packed ice | Iron ingot | | Iron ingot | Iron ingot | Iron ingot |
+
+On Bedrock, hit a fridge or freezer three times to take it down, and place the second freezer by clicking the ground beside the first. Hoppers do not reach into it there.
+
+## Winter
+
+**Nothing grows in winter.** Crops stand still, seeds will not go into frozen ground and bone meal does nothing. **Snow kills
+crops** for good, so harvest before it falls, or grow them under a roof. You get a
+message about three weeks before winter, so bring in the harvest and stock up. Deserts, badlands, savannas and jungles
+have no winter, so you can farm there all year.
+
+### Frost
+
+![Frosted grass, dirt and farmland in winter](docs/frost.jpg)
+
+Bare ground freezes over in winter: grass, dirt and farmland turn pale with frost, so you can see at a glance that
+nothing will grow. The frost comes down from the hilltops as winter starts and melts from the valleys up in spring. By the time a
+tenth of spring has passed everything is back to what it was.
+
+### Harsh winter
+
+![Warming up at a campfire indoors, with a fridge and a freezer beside it](docs/campfire.jpg)
+
+Winter is something to get ready for.
+
+- **The cold bites every day**, not only in blizzards. Outside, your flames burn down slowly. Under a roof they stay where they are, and only a fire fills them up. Warm armor and a torch make them last longer. When they are gone, you get hurt.
+- **Campfires need wood.** Click one with a log to feed it. It holds eight. With an empty hand you see how long it will burn. One that went out needs flint and steel. Soul campfires burn for good.
+- **Animals are scarce** and have no young. Those already around stay.
+- **Berry bushes are bare**, and being out in the cold makes you hungry sooner.
+
+| Harsh winter | Warm to freezing, with nothing warm on | One log burns |
+|---|---|---|
+| Easy | 10 minutes | 20 minutes |
+| Normal | 5 minutes | 10 minutes |
+| Hard | 2 and a half minutes | 5 minutes |
+
+Pick one under **Harsh winter** in the settings, or switch it off. It starts on Normal. On Easy a roof is enough to warm you up.
 
 ## Staying warm
 
@@ -147,71 +239,6 @@ X W X    X X X        X W X      X . X
 . . .    X X X        X W X      X . X
 ```
 
-## Food and winter
-
-**Nothing grows in winter.** Crops stand still, seeds will not go into frozen ground and bone meal does nothing. **Snow kills
-crops** for good, so harvest before it falls, or grow them under a roof. You get a
-message about three weeks before winter, so bring in the harvest and stock up. Deserts, badlands, savannas and jungles
-have no winter, so you can farm there all year.
-
-**Food spoils.** Point at it to see how long it has left, in Minecraft days (20 minutes each).
-
-| Food | Keeps |
-|---|---|
-| Raw meat and fish | 3 days |
-| Berries, melon slices, stews and soups | 5 days |
-| Cooked meat and fish | 8 days |
-| Bread, baked potatoes, pumpkin pie | 10 days |
-| Apples, carrots, potatoes, beetroot | 20 days |
-| Cookies | 40 days |
-| Wheat, honey, dried kelp, golden food | For good |
-
-- **Keep it on ice.** A chest or barrel that touches ice or a snow block keeps food six times as long: vegetables last the winter.
-- **Build a fridge.** Two blocks tall, 27 slots, keeps food 12 times as long: bread lasts the whole winter. It needs no ice around it and no power.
-- **Build a freezer.** One block, 27 slots, keeps food 30 times as long. Two side by side, facing the same way, join into a large freezer with 54.
-- **Store wheat, not bread.** Wheat never spoils, so bake as you go.
-- Only time you play counts. Nothing spoils while you are away.
-- The same food in your inventory and in the chest you have open shares one date, the average, so it stacks.
-- **Do not eat spoiled food.** Half the time it gives you food poisoning: 15 seconds of nausea and 8 seconds of poison, about three hearts. It cannot kill you by itself, and milk cures it. It often makes you hungry too.
-- Three spoiled food make one bone meal.
-
-| Fridge | | | | Freezer | | |
-|---|---|---|---|---|---|---|
-| Iron ingot | Iron ingot | Iron ingot | | Iron ingot | Blue ice | Iron ingot |
-| Iron ingot | Chest | Iron ingot | | Blue ice | Chest | Blue ice |
-| Iron ingot | Packed ice | Iron ingot | | Iron ingot | Iron ingot | Iron ingot |
-
-On Bedrock, hit a fridge or freezer three times to take it down, and place the second freezer by clicking the ground beside the first. Hoppers do not reach into it there.
-
-Turn it off with **Food spoils** in the settings.
-
-The doors swing open and shut the way a chest does.
-
-### Frost
-
-![Frosted grass, dirt and farmland in winter](docs/frost.jpg)
-
-Bare ground freezes over in winter: grass, dirt and farmland turn pale with frost, so you can see at a glance that
-nothing will grow. The frost comes down from the hilltops as winter starts and melts from the valleys up in spring. By the time a
-tenth of spring has passed everything is back to what it was.
-
-### Harsh winter
-
-Winter is something to get ready for.
-
-- **The cold bites every day**, not only in blizzards. Outside, your flames burn down slowly. Under a roof they stay where they are, and only a fire fills them up. Warm armor and a torch make them last longer. When they are gone, you get hurt.
-- **Campfires need wood.** Click one with a log to feed it. It holds eight. With an empty hand you see how long it will burn. One that went out needs flint and steel. Soul campfires burn for good.
-- **Animals are scarce** and have no young. Those already around stay.
-- **Berry bushes are bare**, and being out in the cold makes you hungry sooner.
-
-| Harsh winter | Warm to freezing, with nothing warm on | One log burns |
-|---|---|---|
-| Easy | 10 minutes | 20 minutes |
-| Normal | 5 minutes | 10 minutes |
-| Hard | 2 and a half minutes | 5 minutes |
-
-Pick one under **Harsh winter** in the settings, or switch it off. It starts on Normal. On Easy a roof is enough to warm you up.
-
 ## How to keep your roof
 
 - Build it sloped, out of stairs. It sheds snow at four layers.
@@ -238,7 +265,7 @@ months. When you come back the land around you catches up, nearest first. New wo
 ## Settings
 
 On Java, press Esc, then **Seasons...**. On Bedrock, type `/seasons` and pick **Settings**. Changes apply at once: how long a season lasts, whether time passes while you are away,
-and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms and tornadoes.
+how harsh winter is, and a switch for each of food spoiling, falling leaves, breaking roofs, avalanches, blizzards, floods, wildfires, severe storms and tornadoes.
 
 **How far the seasons reach (Java):** as far as you can see. Land in the distance gets its snow, ice and bare trees a piece at
 a time, starting with what is ahead of you, so give it a moment in a new place. The slider goes from 4 to 32 chunks. To see that far, set
@@ -270,8 +297,8 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/seasons skip <days>` | Move ahead this many Minecraft days |
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
-| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |
-| `/seasons weather tornado <1 to 5>` | A tornado of that category. |
+| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather |
+| `/seasons weather tornado <1 to 5>` | A tornado of that category |
 | `/seasons winter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows |
 | `/seasons avalanche` | Set off the slope you stand on |
@@ -293,8 +320,8 @@ Everything except `/seasons` needs cheats or operator rights.
 | `/harshwinter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
-| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather. |
-| `/seasonweather tornado <1 to 5>` | A tornado of that category. |
+| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard>` | Change the weather |
+| `/seasonweather tornado <1 to 5>` | A tornado of that category |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |
 | `/drylightning` | Lightning ahead of you |
