@@ -17,11 +17,11 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ls_frost_grass_side",
+          "texture": "ls_frost_dirt_side",
           "render_method": "opaque"
         },
         "up": {
-          "texture": "ls_frost_grass_top",
+          "texture": "ls_frost_dirt_top",
           "render_method": "opaque"
         },
         "down": {
@@ -45,27 +45,6 @@
       },
       "minecraft:loot": "loot_tables/blocks/ls_dirt.json",
       "minecraft:map_color": "#c3d2d2"
-    },
-    "permutations": [
-      {
-        "condition": "q.block_state('ls:soil') == 1",
-        "components": {
-          "minecraft:material_instances": {
-            "*": {
-              "texture": "ls_frost_dirt_side",
-              "render_method": "opaque"
-            },
-            "up": {
-              "texture": "ls_frost_dirt_top",
-              "render_method": "opaque"
-            },
-            "down": {
-              "texture": "ls_dirt",
-              "render_method": "opaque"
-            }
-          }
-        }
-      }
-    ]
+    }
   }
 }

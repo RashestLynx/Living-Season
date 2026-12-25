@@ -79,6 +79,18 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 		return ramp(l, 2.25, 2.5);
 	}
 
+	/** 0 = alive, 1 = all the grass has died back to bare earth. It goes late in fall and comes back with spring. */
+	public double wither(double y) {
+		double l = localYear(y);
+		return l < 1 ? 1 - ramp(l, 0.04, 0.2) : ramp(l, 2.55, 2.85);
+	}
+
+	/** Has the grass in this very spot died? It goes in patches. */
+	public boolean dead(int x, int y, int z) {
+		double w = wither(y);
+		return w > 0 && w > noise(x >> 1, 17, z >> 1) * 0.5 + noise(x, 19, z) * 0.35 + 0.05;
+	}
+
 	/** Chance weight for a deciduous leaf to let go. */
 	public double leafDrop(double y) {
 		double l = leafYear(y);

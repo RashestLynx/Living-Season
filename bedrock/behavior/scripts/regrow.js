@@ -3,6 +3,22 @@ import * as W from "./world.js";
 import { block, typeAt, perm, AIR, BURNED, GRASS, SIDES, rnd } from "./world.js";
 import { depth } from "./snow.js";
 
+const EARTH = "minecraft:dirt";
+/** What a yard or a path is made of is no meadow. */
+const WILD = /^$|^minecraft:(grass_block|dirt|coarse_dirt|dirt_with_roots|podzol|mycelium|mud|moss_block|sand|gravel|clay|stone|granite|diorite|andesite|water|flowing_water|ice|snow|powder_snow)$|_log$|_leaves|^ls:(dry_grass|leaves|frozen_ground|burned_ground|thin_ice)$/;
+
+/** Grass creeps back over bare earth from the grass next to it, in spring and summer. */
+function green(clock, x, y, z, boost) {
+  const l = clock.local(y);
+  if (l < 0.2 || l > 2 || !(typeAt(x, y + 1, z) === AIR || W.isTuft(typeAt(x, y + 1, z))) || Math.random() >= 0.08 * boost) return;
+  let beside = 0;
+  for (const [dx, dz] of SIDES) for (let dy = -1; dy <= 1; dy++) if ([GRASS, W.DRY].includes(typeAt(x + dx, y + dy, z + dz))) beside++;
+  if (Math.random() >= beside / 4) return;
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) if (!WILD.test(W.col(x + dx, z + dz).low)) return;
+  W.put(x, y, z, perm(GRASS));
+  W.forget(x, z);
+}
+
 /** Burned ground grows trees fastest: a stump, then a rising trunk, then the crown, then grass creeping back in. */
 export function grow(clock, x, z, boost) {
   const c = W.col(x, z);
@@ -12,7 +28,9 @@ export function grow(clock, x, z, boost) {
     y--;
     trunk++;
   }
-  if ((trunk ? typeAt(x, y, z) : c.low) !== BURNED || clock.dormant(y)) return;
+  const low = trunk ? typeAt(x, y, z) : c.low;
+  if (low === EARTH) return green(clock, x, y, z, boost);
+  if (low !== BURNED || clock.dormant(y)) return;
   const soil = block(x, y, z);
   if (soil?.typeId !== BURNED) return;
   if (trunk > 0) {

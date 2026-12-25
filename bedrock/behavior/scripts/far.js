@@ -2,12 +2,12 @@ import { world, system } from "@minecraft/server";
 import { config } from "./config.js";
 import { now, clamp, noise } from "./clock.js";
 import * as W from "./world.js";
-import { col, block, typeAt, perm, NONE, AIR, PILE, DRY } from "./world.js";
+import { col, block, typeAt, perm, NONE, AIR, PILE } from "./world.js";
 import * as Frost from "./frost.js";
 import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
-import { players, stale, upToDate, awake, yellow, pace } from "./engine.js";
+import { players, stale, upToDate, awake, yellow, bury, tuft, pace } from "./engine.js";
 
 /**
  * The look of the season, painted in one go instead of lived through day by day. It brings land that is far behind up to
@@ -57,7 +57,11 @@ function column(clock, x, z) {
     c = col(x, z);
     const freezing = clock.freezing(c.g);
     if (freezing || climate & 2) {
-      if (c.low === DRY && Snow.depth(x, c.g, z) === 0) yellow(clock, x, c.bare, z, c.low);
+      if (freezing) {
+        tuft(clock, x, c.bare, z);
+        bury(clock, x, z, c);
+        c = col(x, z);
+      }
       whiten(clock, x, z, c, freezing);
       if (Snow.depth(x, c.g, z) > 0) {
         Frost.unfreeze(x, c.bare - 1, z);
@@ -68,7 +72,7 @@ function column(clock, x, z) {
       if (typeAt(x, c.bare, z) === PILE && clock.local(c.g) < 2) Leaves.clearPile(x, c.bare, z);
       else if (fell && clock.local(c.bare) > 2) Leaves.addPile(x, z, 1 + Math.floor(noise(x, 21, z) * 3));
       c = col(x, z);
-      const on = typeAt(x, c.bare, z);
+      const on = tuft(clock, x, c.bare, z);
       if (!Frost.freeze(clock, x, c.bare, z, c.low, on) && on === AIR) yellow(clock, x, c.bare, z, col(x, z).low);
     }
   }

@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Bare ground is frosted over in winter. Only drawn on top: the blocks in the world stay the dirt and grass they are.
+ * Grass dies back to bare earth before winter, and bare ground is frosted over in winter. Only drawn on top: the blocks in the world stay the dirt and grass they are.
  */
 public record FrostModel(BlockStateModel ground) implements BlockStateModel {
 	private static final Direction[] SEEN = {Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -37,7 +37,15 @@ public record FrostModel(BlockStateModel ground) implements BlockStateModel {
 	}
 
 	static boolean frosted(BlockAndTintGetter view, BlockPos pos) {
-		if (!SeasonClock.current.frosty(pos.getY() + 1)) return false;
+		return SeasonClock.current.frosty(pos.getY() + 1) && open(view, pos);
+	}
+
+	/** Has the grass on this block died? */
+	static boolean dead(BlockAndTintGetter view, BlockPos pos) {
+		return SeasonClock.current.dead(pos.getX(), pos.getY() + 1, pos.getZ()) && open(view, pos);
+	}
+
+	private static boolean open(BlockAndTintGetter view, BlockPos pos) {
 		BlockPos over = pos.above();
 		// Not in caves and not indoors.
 		return view.getBrightness(LightLayer.SKY, over) >= 10 && !view.getBlockState(over).canOcclude() && SeasonColors.seasonal(pos);
@@ -45,10 +53,16 @@ public record FrostModel(BlockStateModel ground) implements BlockStateModel {
 
 	@Override
 	public void emitQuads(QuadEmitter to, BlockAndTintGetter view, BlockPos pos, BlockState s, RandomSource random, Predicate<Direction> hidden) {
+		if (s.is(Blocks.GRASS_BLOCK) && dead(view, pos)) {
+			// The model of dirt sees to its own frost.
+			BlockState dirt = Blocks.DIRT.defaultBlockState();
+			Minecraft.getInstance().getBlockRenderer().getBlockModel(dirt).emitQuads(to, view, pos, dirt, random, hidden);
+			return;
+		}
 		ground.emitQuads(to, view, pos, s, random, hidden);
 		if (!frosted(view, pos)) return;
 		boolean field = s.is(Blocks.FARMLAND);
-		String own = field ? "frost_field" : s.is(Blocks.GRASS_BLOCK) ? "frost_grass" : "frost_dirt";
+		String own = field ? "frost_field" : "frost_dirt";
 		float high = field ? 15 / 16F : 1;
 		for (Direction d : SEEN) {
 			boolean top = d == Direction.UP;

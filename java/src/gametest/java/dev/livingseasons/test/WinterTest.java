@@ -38,6 +38,33 @@ public class WinterTest {
 		if (!ok) wrong.add(claim);
 	}
 
+	/** Grass is alive in summer, bare earth in winter and green again well before spring is over, and real snow and leaves never kill the block itself. */
+	@GameTest
+	public void grassDiesBackAndReturns(GameTestHelper helper) {
+		for (int y : new int[]{62, 100, 180, 300}) {
+			int summer = 0, winter = 0, spring = 0;
+			for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) {
+				if (new SeasonClock(1.6, 0, 1, 0, false).dead(x, y, z)) summer++;
+				if (new SeasonClock(3.2, 0, 1, 0, false).dead(x, y, z)) winter++;
+				if (new SeasonClock(0.7, 0, 1, 0, false).dead(x, y, z)) spring++;
+			}
+			check(summer == 0 && winter == 1024 && spring == 0, "grass lives, dies and returns at " + y, summer + " " + winter + " " + spring);
+		}
+		int late = 0;
+		for (int x = 0; x < 32; x++) for (int z = 0; z < 32; z++) if (new SeasonClock(2.68, 0, 1, 0, false).dead(x, 64, z)) late++;
+		check(late > 100 && late < 924, "it dies in patches late in fall", late);
+		var level = helper.getLevel();
+		BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+		for (var cover : List.of(dev.livingseasons.block.ModBlocks.LEAF_PILE.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 8), Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 8))) {
+			level.setBlockAndUpdate(at.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+			level.setBlockAndUpdate(at, cover);
+			for (int i = 0; i < 50; i++) level.getBlockState(at.below()).randomTick(level, at.below(), level.random);
+			check(level.getBlockState(at.below()).is(Blocks.GRASS_BLOCK), "grass outlives a full block of " + cover, level.getBlockState(at.below()));
+			level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+		}
+		helper.succeed();
+	}
+
 	@GameTest
 	public void gettingThroughTheWinter(GameTestHelper helper) {
 		SeasonClock clock = SeasonClock.current;

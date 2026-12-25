@@ -25,7 +25,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public class SeasonColors {
 	private static final int RUST = 0xA8381A, ORANGE = 0xC4661C, GOLD = 0xB98E22, OLIVE = 0x85802A;
 	private static final int RIME = 0xFFD9E6EA;
-	private static final int GRASS_FALL = 0x948A3C, GRASS_DRY = 0xBFA043, GRASS_WINTER = 0x848238;
+	private static final int GRASS_FALL = 0x948A3C, GRASS_DRY = 0xBFA043, GRASS_WINTER = 0x848238, GRASS_DEAD = 0x8A6E48;
 
 	private static final Long2IntOpenHashMap SEEN = new Long2IntOpenHashMap();
 	private static ClientLevel seenLevel;
@@ -81,6 +81,8 @@ public class SeasonColors {
 			double patch = SeasonClock.noise(pos.getX() >> 3, 1, pos.getZ() >> 3) * 0.35 + SeasonClock.noise(pos.getX(), 2, pos.getZ()) * 0.15;
 			c = ARGB.srgbLerp((float) Math.clamp((dry - patch) / 0.5, 0, 1), c, ARGB.opaque(GRASS_DRY));
 		}
+		// Tufts wither with the ground they stand on.
+		if (!s.is(Blocks.GRASS_BLOCK) && !s.is(ModBlocks.FLOODWATER) && FrostModel.dead(view, pos.below())) c = ARGB.opaque(GRASS_DEAD);
 		// Rime on every blade that stands on frozen ground.
 		if (!s.is(Blocks.GRASS_BLOCK) && !s.is(ModBlocks.FLOODWATER) && clock.frosty(pos.getY()) && FrostModel.frosted(view, pos.below())) c = ARGB.srgbLerp(0.6F, c, RIME);
 		return c;
@@ -96,7 +98,7 @@ public class SeasonColors {
 	/** A number that changes whenever the colours in the section starting at this height have visibly moved on. Its top turns well before its bottom. */
 	private static int phase(SeasonClock clock, int bottom) {
 		int y = bottom + 8;
-		return (((int) (clock.leafTurn(bottom) * 14) * 15 + (int) (clock.leafTurn(bottom + 15) * 14)) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0)) * 17 + frost(clock, bottom);
+		return (((int) (clock.leafTurn(bottom) * 14) * 15 + (int) (clock.leafTurn(bottom + 15) * 14)) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0)) * 17 + frost(clock, bottom) + 400_000 * ((int) (clock.wither(bottom) * 14) * 15 + (int) (clock.wither(bottom + 15) * 14));
 	}
 
 	public static void refresh(Minecraft mc, ClientLevel level) {

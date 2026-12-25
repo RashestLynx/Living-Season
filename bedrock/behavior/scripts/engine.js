@@ -474,8 +474,8 @@ export function visit(clock, x, z, boost, weather, storm) {
   const climate = W.climate(x, g, z);
   if (!(climate & 3)) return stray(x, c, boost, z);
   const d = Snow.depth(x, g, z), freezing = clock.freezing(g);
-  // Straw never goes under the snow: the rains of fall have faded it by then.
-  if (d === 0 && c.low === DRY && freezing) yellow(clock, x, c.bare, z, c.low);
+  // No grass goes green under the snow: what melts out of it in spring is bare earth, which greens up from there.
+  if (freezing) bury(clock, x, z, c);
   // Neither does frozen ground: what melts off it is what was there before.
   if (d > 0) Frost.unfreeze(x, c.bare - 1, z);
   if (freezing || climate & 2) {
@@ -507,9 +507,11 @@ export function visit(clock, x, z, boost, weather, storm) {
   if (g !== c.bare) Leaves.canopy(clock, x, z, boost);
   if (clock.leavesRegrow(g)) Leaves.regrow(clock, x, z, boost);
   if (d > 0) return;
-  const bare = col(x, z).bare, on = typeAt(x, bare, z);
+  const bare = col(x, z).bare, on = tuft(clock, x, bare, z);
   if (on === PILE) {
     const y = clock.local(g);
+    // A full block of leaves turns the game's own grass to dirt for good. Ours outlives it.
+    if (y > 2) yellow(clock, x, bare, z, c.low);
     if (y > 2 && y < 3 && Math.random() < 0.1 * boost) Leaves.sweep(clock, x, bare, z);
     else if (y < 2 && Math.random() < 0.05 * boost) Leaves.rot(x, bare, z);
   } else if (!Frost.freeze(clock, x, bare, z, c.low, on) && on === AIR) yellow(clock, x, bare, z, col(x, z).low);
@@ -526,17 +528,34 @@ function stray(x, c, boost, z) {
   }
 }
 
-/** Bare grass turns to straw in a drought, fades to olive in fall, and greens up again after either. */
+/** The grass under the snow and the fallen leaves, or about to go under snow, is dead. */
+export function bury(clock, x, z, c) {
+  if (c.low !== GRASS && c.low !== DRY) return;
+  const on = typeAt(x, c.bare, z);
+  if (on === AIR || on === PILE || W.isSnow(on)) yellow(clock, x, c.bare, z, c.low);
+}
+
+/** Tufts of grass die back with the ground they stand on, and come up again in spring. Returns what is left standing. */
+export function tuft(clock, x, bare, z) {
+  const on = typeAt(x, bare, z);
+  if (!W.isTuft(on) || clock.local(bare) < 2 || !clock.dead(x, bare, z)) return on;
+  Snow.cover(block(x, bare, z));
+  if (typeAt(x, bare, z) !== AIR) W.clear(x, bare, z);
+  return typeAt(x, bare, z);
+}
+
+/** Bare grass turns to straw in a drought, fades to olive in fall, dies back to earth before winter, and greens up again in spring. */
 export function yellow(clock, x, bare, z, low) {
   if (low !== GRASS && low !== DRY) return;
-  const dry = clock.drought() > noise(x >> 1, 9, z >> 1) * 0.55 + noise(x, 11, z) * 0.35 + 0.05;
-  // Under a new spring green grass stays green: only what faded in fall still has to recover.
-  const faded = !dry && (clock.local(bare) >= 2 || low === DRY) && clock.leafTurn(bare) > noise(x >> 1, 13, z >> 1) * 0.5 + noise(x, 15, z) * 0.35 + 0.05;
-  if (!dry && !faded) {
+  // Under a new spring green grass stays green: only what faded or died has to recover.
+  const old = clock.local(bare) >= 2 || low === DRY, dead = old && clock.dead(x, bare, z);
+  const dry = !dead && clock.drought() > noise(x >> 1, 9, z >> 1) * 0.55 + noise(x, 11, z) * 0.35 + 0.05;
+  const faded = !dead && !dry && old && clock.leafTurn(bare) > noise(x >> 1, 13, z >> 1) * 0.5 + noise(x, 15, z) * 0.35 + 0.05;
+  if (!dead && !dry && !faded) {
     if (low === GRASS) return;
     W.put(x, bare - 1, z, perm(GRASS));
   } else {
-    const look = dry ? 0 : 1;
+    const look = dead ? 2 : dry ? 0 : 1;
     if (low === DRY && block(x, bare - 1, z)?.permutation.getState("ls:faded") === look) return;
     W.put(x, bare - 1, z, perm(DRY, { "ls:faded": look }));
   }

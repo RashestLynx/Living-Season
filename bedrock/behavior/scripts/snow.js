@@ -90,6 +90,8 @@ export function restorePlants(x, z) {
     if (!W.isPlant(type)) continue;
     const there = typeAt(x, y, z);
     if (there === "" || W.isSnow(there) || there === FLOOD || there === PILE) continue;
+    // Grass comes up again once the ground it stood on does.
+    if (W.isTuft(type) && now.clock.dead(x, y, z)) continue;
     W.drop(x, y, z);
     if (there !== AIR) continue;
     const under = typeAt(x, y - 1, z);

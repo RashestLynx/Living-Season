@@ -109,12 +109,6 @@
     "ls_fridge_blue_right": {
       "textures": "textures/blocks/ls_fridge_blue_right"
     },
-    "ls_frost_grass_top": {
-      "textures": "textures/blocks/ls_frost_grass_top"
-    },
-    "ls_frost_grass_side": {
-      "textures": "textures/blocks/ls_frost_grass_side"
-    },
     "ls_frost_dirt_top": {
       "textures": "textures/blocks/ls_frost_dirt_top"
     },

@@ -18,9 +18,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.7.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.8.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.10.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.11.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -30,7 +30,8 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 
 | Java | Bedrock | |
 |---|---|---|
-| **1.7.0** | **1.10.0** | [Foggy mornings](#foggy-mornings) and [footprints in the snow](#footprints) |
+| **1.8.0** | **1.11.0** | [Grass dies in fall](#grass) and is bare dirt in winter, then grows back in spring. Fixes grass on Bedrock that stayed dirt after deep snow |
+| 1.7.0 | 1.10.0 | [Foggy mornings](#foggy-mornings) and [footprints in the snow](#footprints) |
 | 1.6.0 | 1.9.0 | Spoiled food can give you [food poisoning](#food) |
 | 1.5.0 | 1.8.0 | [Harsh winter](#harsh-winter), [frost](#frost), snow kills crops, smooth fridge and freezer doors |
 | 1.4.0 | 1.7.0 | One mod with everything: [tornadoes](#severe-storms-and-tornadoes), food that spoils, [fridges and freezers](#fridge-and-freezer), no farming in winter |
@@ -202,11 +203,19 @@ crops** for good, so harvest before it falls, or grow them under a roof. You get
 message about three weeks before winter, so bring in the harvest and stock up. Deserts, badlands, savannas and jungles
 have no winter, so you can farm there all year.
 
+### Grass
+
+![Grass in summer, late fall, just before winter and late spring](docs/grass.jpg)
+
+Grass fades in fall and dies back patch by patch, until the ground is bare dirt when winter comes. In spring it greens up again,
+also patch by patch. Tall grass goes with it. On Bedrock, grass that older versions left as dirt slowly grows back in spring and summer from the grass
+beside it, but not within two blocks of planks or other building blocks.
+
 ### Frost
 
-![Frosted grass, dirt and farmland in winter](docs/frost.jpg)
+![Frosted ground in winter](docs/frost.jpg)
 
-Bare ground freezes over in winter: grass, dirt and farmland turn pale with frost, so you can see at a glance that
+Bare ground freezes over in winter: dirt and farmland turn pale with frost, so you can see at a glance that
 nothing will grow. The frost comes down from the hilltops as winter starts and melts from the valleys up in spring. By the time a
 tenth of spring has passed everything is back to what it was.
 

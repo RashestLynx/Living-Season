@@ -55,6 +55,17 @@ export class Clock {
     return l < 0.5 ? 1 - ramp(l, 0.05, 0.2) : ramp(l, 2.25, 2.5);
   }
 
+  /** 0 = alive, 1 = all the grass has died back to bare earth. It goes late in fall and comes back with spring. */
+  wither(y) {
+    const l = this.local(y);
+    return l < 1 ? 1 - ramp(l, 0.04, 0.2) : ramp(l, 2.55, 2.85);
+  }
+
+  /** Has the grass in this very spot died? It goes in patches. */
+  dead(x, y, z) {
+    return this.wither(y) > noise(x >> 1, 17, z >> 1) * 0.5 + noise(x, 19, z) * 0.35 + 0.05;
+  }
+
   /** Chance weight for a leaf to let go. */
   leafDrop(y) {
     const l = this.leafYear(y);

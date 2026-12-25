@@ -109,7 +109,10 @@ world.beforeEvents.playerInteractWithBlock.subscribe(({ block, itemStack }) => {
   const id = itemStack?.typeId;
   if (!id || (block.typeId !== W.DRY && block.typeId !== W.FROZEN) || !(W.isPlant(id) || /_hoe$|_shovel$|sapling|propagule|azalea$|bone_meal/.test(id))) return;
   const { x, y, z } = block;
-  later(0, () => Frost.unfreeze(x, y, z) || (W.typeAt(x, y, z) === W.DRY && W.put(x, y, z, W.perm(W.GRASS))));
+  later(0, () => {
+    Frost.unfreeze(x, y, z);
+    if (W.typeAt(x, y, z) === W.DRY) W.put(x, y, z, W.perm(W.GRASS));
+  });
 });
 
 /** Anything built or dug changes what the seasons see there. */

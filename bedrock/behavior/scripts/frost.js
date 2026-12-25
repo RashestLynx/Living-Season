@@ -1,14 +1,14 @@
 import * as W from "./world.js";
 import { block, typeAt, perm, AIR, GRASS, DRY, FROZEN, FIELD, FROZEN_CROP } from "./world.js";
 
-/** Bare ground freezes over in winter. */
+/** Bare ground freezes over in winter. The grass is dead by then, so all of it looks like earth. */
 const DIRT = "minecraft:dirt";
 
 const FARM = "minecraft:farmland";
 /** Crops that can stand on frosted farmland. They would fall off it, so they stand there as a block of ours, and come back as they were. */
 const KINDS = ["wheat", "carrots", "potatoes", "beetroot", "melon_stem", "pumpkin_stem"].map((n) => "minecraft:" + n);
 
-const plain = (p) => (p.type.id === FIELD ? perm(FARM, { moisturized_amount: p.getState("ls:wet") ? 7 : 0 }) : perm(p.getState("ls:soil") === 1 ? DIRT : GRASS));
+const plain = (p) => (p.type.id === FIELD ? perm(FARM, { moisturized_amount: p.getState("ls:wet") ? 7 : 0 }) : p.getState("ls:soil") === 1 ? perm(DIRT) : perm(DRY, { "ls:faded": 2 }));
 const isFrozen = (t) => t === FROZEN || t === FIELD;
 
 /** Back to what it was, with what stands on it. */
