@@ -4,27 +4,53 @@
  */
 const COLDEST = 3.5, WARMEST = 1.5, MAX_SHIFT = 0.5;
 export const SEASONS = ["Spring", "Summer", "Fall", "Winter"];
+/** One for every month. */
+export const STAGES = ["Early Spring", "Mid-Spring", "Late Spring", "Early Summer", "Midsummer", "Late Summer", "Early Fall", "Mid-Fall", "Late Fall", "Early Winter", "Midwinter", "Late Winter"];
 const MONTHS = ["March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February"];
 const DAYS = [31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28];
+/** How heavily it snows in each of them: lightly in the snow showers of March and November, most of all in January. */
+const SNOWS = [0.6, 1, 1, 1, 1, 1, 1, 1, 0.6, 0.8, 1.4, 1];
 
 export const wrap = (y) => ((y % 4) + 4) % 4;
 export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const ramp = (x, from, to) => clamp((x - from) / (to - from), 0, 1);
 
 export class Clock {
-  constructor(year, windX = 1, windZ = 0, blizzard = false, severe = false) {
+  constructor(year, windX = 1, windZ = 0, blizzard = false, severe = false, flurry = false, rime = 0) {
     this.year = wrap(year);
     this.windX = windX;
     this.windZ = windZ;
     this.blizzard = blizzard;
     this.severe = severe;
+    /** It is snowing although it does not freeze: a snow shower in early spring or late fall. */
+    this.flurry = flurry;
+    /** How white the grass is after a frosty night, 0 to 1. */
+    this.rime = rime;
+  }
+
+  /** Month, 0 is March, and the day of it, 0 is the first. */
+  calendar() {
+    let day = Math.min(364, Math.floor((this.year / 4) * 365)), m = 0;
+    while (day >= DAYS[m]) day -= DAYS[m++];
+    return [m, day];
+  }
+
+  month() {
+    return this.calendar()[0];
   }
 
   /** Calendar date, with spring starting on 1 March. */
   date() {
-    let day = Math.min(364, Math.floor((this.year / 4) * 365)), m = 0;
-    while (day >= DAYS[m]) day -= DAYS[m++];
+    const [m, day] = this.calendar();
     return `${day + 1} ${MONTHS[m]}`;
+  }
+
+  stage() {
+    return STAGES[this.month()];
+  }
+
+  snows() {
+    return SNOWS[this.month()];
   }
 
   season() {
@@ -106,10 +132,10 @@ export class Clock {
     return l >= 2.88 || l < 0.12;
   }
 
-  /** 0..1 how yellow and flammable the grass is. */
+  /** 0..1 how yellow and flammable the grass is: a little from early July on, between the storms, most in August, and over by the middle of September. */
   drought() {
     const yr = this.year;
-    return yr > 1 && yr < 2.2 ? ramp(yr, 1.35, 1.65) * (1 - ramp(yr, 1.95, 2.15)) : 0;
+    return yr > 1 && yr < 2.2 ? Math.max(0.4 * ramp(yr, 1.34, 1.42), ramp(yr, 1.6, 1.75)) * (1 - ramp(yr, 2, 2.2)) : 0;
   }
 
   evaporating() {
@@ -120,6 +146,13 @@ export class Clock {
   noonSun() {
     return ((52 - 24 * Math.cos(((this.year - WARMEST) * Math.PI) / 2 + Math.PI)) * Math.PI) / 180;
   }
+}
+
+/** When a part of the year starts. Months are not all equally long. */
+export function stageStart(i, share = 0) {
+  let day = 0;
+  for (let m = 0; m < i; m++) day += DAYS[m];
+  return ((day + DAYS[i] * share + 0.01) / 365) * 4;
 }
 
 /** Cheap repeatable noise, so colours look patchy rather than uniform. */

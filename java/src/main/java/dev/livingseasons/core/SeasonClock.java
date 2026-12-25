@@ -6,19 +6,22 @@ package dev.livingseasons.core;
  * year runs 0..4: 0 = spring, 1 = summer, 2 = fall, 3 = winter.
  * Everything that depends on altitude goes through {@link #localYear}: higher blocks are
  * colder, so fall reaches them first and spring reaches them last.
+ *
+ * flurry: it is snowing although it does not freeze, a snow shower in early spring or late fall.
+ * rime: how white the grass is after a frosty night, 0 to 1.
  */
-public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe, float fog) {
+public record SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe, float fog, boolean flurry, float rime) {
 	/** Is the ground frozen at this height? The edge is a clean line that comes down from the peaks in winter and goes back up in spring, all gone by a tenth of it. */
 	public boolean frosty(double y) {
 		return year < 1 ? year < 0.02 + 0.06 * Math.clamp((y - 66) / 110.0, 0, 1) : localYear(y) >= 2.9;
 	}
 
 	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard) {
-		this(year, yearPerTick, windX, windZ, blizzard, false, 0);
+		this(year, yearPerTick, windX, windZ, blizzard, false, 0, false, 0);
 	}
 
 	public SeasonClock(double year, double yearPerTick, float windX, float windZ, boolean blizzard, boolean severe) {
-		this(year, yearPerTick, windX, windZ, blizzard, severe, 0);
+		this(year, yearPerTick, windX, windZ, blizzard, severe, 0, false, 0);
 	}
 
 	public static final double SPRING = 0, SUMMER = 1, FALL = 2, WINTER = 3;
@@ -34,14 +37,44 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 		return y < 0 ? y + 4 : y;
 	}
 
+	/** One for every month. */
+	public static final String[] STAGES = {"Early Spring", "Mid-Spring", "Late Spring", "Early Summer", "Midsummer", "Late Summer", "Early Fall", "Mid-Fall", "Late Fall", "Early Winter", "Midwinter", "Late Winter"};
+	/** How heavily it snows in each of them: lightly in the snow showers of March and November, most of all in January. */
+	private static final double[] SNOWS = {0.6, 1, 1, 1, 1, 1, 1, 1, 0.6, 0.8, 1.4, 1};
 	private static final String[] MONTHS = {"March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February"};
 	private static final int[] DAYS = {31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28};
 
 	/** Calendar date, with spring starting on 1 March. */
 	public String date() {
-		int day = Math.min(364, (int) (wrap(year) / 4 * 365)), m = 0;
+		int day = dayOfYear(), m = 0;
 		while (day >= DAYS[m]) day -= DAYS[m++];
 		return (day + 1) + " " + MONTHS[m];
+	}
+
+	private int dayOfYear() {
+		return Math.min(364, (int) (wrap(year) / 4 * 365));
+	}
+
+	/** 0 is March. */
+	public int month() {
+		int day = dayOfYear(), m = 0;
+		while (day >= DAYS[m]) day -= DAYS[m++];
+		return m;
+	}
+
+	public String stage() {
+		return STAGES[month()];
+	}
+
+	/** When a part of the year starts, or this much of the way into it. Months are not all equally long. */
+	public static double stageStart(int i, double share) {
+		int day = 0;
+		for (int m = 0; m < i; m++) day += DAYS[m];
+		return (day + DAYS[i] * share + 0.01) / 365 * 4;
+	}
+
+	public double snows() {
+		return SNOWS[month()];
 	}
 
 	public Season season() {
@@ -127,10 +160,10 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 		return l >= 2.88 || l < 0.12;
 	}
 
-	/** 0..1 how yellow and flammable the grass is. */
+	/** 0..1 how yellow and flammable the grass is: a little from early July on, between the storms, most in August, and over by the middle of September. */
 	public double drought() {
 		double yr = wrap(year);
-		return yr > 1 && yr < 2.2 ? ramp(yr, 1.35, 1.65) * (1 - ramp(yr, 1.95, 2.15)) : 0;
+		return yr > 1 && yr < 2.2 ? Math.max(0.4 * ramp(yr, 1.34, 1.42), ramp(yr, 1.6, 1.75)) * (1 - ramp(yr, 2, 2.2)) : 0;
 	}
 
 	public boolean evaporating() {
@@ -144,7 +177,7 @@ public record SeasonClock(double year, double yearPerTick, float windX, float wi
 	}
 
 	public SeasonClock advance(double ticks) {
-		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard, severe, fog);
+		return new SeasonClock(wrap(year + yearPerTick * ticks), yearPerTick, windX, windZ, blizzard, severe, fog, flurry, rime);
 	}
 
 	/** Cheap deterministic noise, used so colours and drops look patchy rather than uniform. */

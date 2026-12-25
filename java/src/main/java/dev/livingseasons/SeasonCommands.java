@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import dev.livingseasons.core.Season;
+import dev.livingseasons.core.SeasonClock;
 import dev.livingseasons.world.*;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -48,6 +49,18 @@ public class SeasonCommands {
 					return say(c, "It is now " + s.display() + ", " + Math.round(p) + "% through");
 				})));
 		}
+		for (int i = 0; i < SeasonClock.STAGES.length; i++) {
+			int stage = i;
+			set.then(literal(SeasonClock.STAGES[i].toLowerCase(java.util.Locale.ROOT).replaceAll("\\W", "_"))
+				.executes(c -> {
+					SeasonEngine.setYear(SeasonClock.stageStart(stage, 0));
+					return say(c, "It is now " + SeasonEngine.today());
+				})
+				.then(argument("percent", DoubleArgumentType.doubleArg(0, 100)).executes(c -> {
+					SeasonEngine.setYear(SeasonClock.stageStart(stage, Math.min(DoubleArgumentType.getDouble(c, "percent"), 99.9) / 100));
+					return say(c, "It is now " + SeasonEngine.today());
+				})));
+		}
 		var wind = literal("wind").then(argument("degrees", DoubleArgumentType.doubleArg(-360, 360)).executes(c -> {
 			SeasonEngine.setWind(DoubleArgumentType.getDouble(c, "degrees"));
 			return say(c, "Wind changed");
@@ -78,6 +91,7 @@ public class SeasonCommands {
 				SeasonEngine.setStorm(level(c), true, false);
 				return say(c, "A storm rolls in");
 			}))
+			.then(literal("snow").executes(c -> say(c, SeasonEngine.setSnow(level(c)) ? "Snow starts to fall" : "It is too warm for snow")))
 			.then(literal("fog").executes(c -> {
 				SeasonEngine.setFog(level(c));
 				return say(c, "Fog gathers in the low land");

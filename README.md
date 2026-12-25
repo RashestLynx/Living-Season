@@ -102,7 +102,7 @@ up bare. Spruce stays green.
 valleys, and by summer it is gone everywhere but on cold mountains. The meltwater runs downhill,
 fills hollows and floods farms. Leaves grow back where they were.
 
-**Summer** dries the ponds up and turns the grass yellow. Dry lightning can start a wildfire that takes
+**Summer** starts sunny, turns stormy in July, and dries the ponds up and the grass yellow in August. Dry lightning can start a wildfire that takes
 nearly everything, runs fastest with the wind, and stops at water. Burned ground grows trees fastest.
 
 ### Avalanches
@@ -121,31 +121,52 @@ down, takes more with it, and buries what is at the bottom. Trees hold the snow 
 
 ## Weather and wind
 
-Every spell of weather is random, rolled from what suits the season.
+The year has twelve stages, one for each month, and each has its own weather. Every spell of it is random, rolled from what suits the month.
 
-| Season | Weather |
-|---|---|
-| Spring | Showers, wet about a quarter of the time |
-| Early summer | Mostly sunny, short storms, more than half with thunder |
-| Summer drought | No rain. Dry lightning can start wildfires |
-| Fall | Wet about 40% of the time, and the windiest season |
-| Winter | Snowstorms, two in five of them blizzards |
+| Stage | Month | Weather | Wet |
+|---|---|---|---|
+| **Early Spring** | March | Rain, mild days and snow showers whose snow melts within hours. Frosty nights | 26% |
+| **Mid-Spring** | April | The rainiest month | 57% |
+| **Late Spring** | May | Warmer, much less rain. The last light frosts in the first days | 16% |
+| **Early Summer** | June | Mostly sunny, now and then a short storm | 8% |
+| **Midsummer** | July | Strong thunderstorms in the afternoon. The first [wildfires](#wildfires) are possible | 16% |
+| **Late Summer** | August | Hot, and not a drop of rain. Most wildfires | 0% |
+| **Early Fall** | September | Mostly dry, with foggy mornings. The danger of fire is over by the middle | 14% |
+| **Mid-Fall** | October | Leaves at their brightest, first light frosts at night | 27% |
+| **Late Fall** | November | The windiest month. Rain and snow flurries, then the first real snow | 41% |
+| **Early Winter** | December | Steady, lighter snow | 42% |
+| **Midwinter** | January | The heaviest snow, and half of all storms are blizzards | 54% |
+| **Late Winter** | February | Fewer storms, but a late blizzard is possible | 20% |
 
 Wind blows all year, in gusts, and changes direction with the weather. It carries leaves, snow and fire.
 
 The fog of a blizzard stays outside: the air in a room is clear, and the whiteout starts beyond the walls.
+
+### Wildfires
+
+Dry lightning can start one from early July to the middle of September. The chance is small in July, when storms keep the grass
+damp in between, highest in August, and fades out in September.
+
+### Light frost
+
+On some dry nights in spring and fall the grass turns white before sunrise. The sun melts it by the middle of the morning. The
+first ones come in October, the last ones early in May. The ground is not frozen, so crops keep growing. Fields, and grass under
+trees or beside a fire, stay clear. For the hard frost of winter see [Frost](#frost).
 
 ### Foggy mornings
 
 On some mornings fog gathers before sunrise. It fills valleys and lies thickest over water, so from a hilltop you look
 over it. The sun burns it off by the middle of the morning. It stays out of buildings.
 
-| Season | Foggy mornings |
+| Month | Foggy mornings |
 |---|---|
-| Fall | 4 in 10 |
-| Spring | 3 in 10 |
-| Early summer | 1 in 10 |
-| Drought and winter | None |
+| September | 5 in 10 |
+| October | 4 in 10 |
+| April, November | 3 in 10 |
+| May | 1 in 4 |
+| March | 2 in 10 |
+| June, July | 1 in 10 |
+| August, and once it freezes | None |
 
 There is none while it rains, nor in deserts, savannas, jungles and badlands. Turn it off with **Foggy mornings** in the settings.
 
@@ -394,10 +415,11 @@ Everything except `/seasons` needs cheats or operator rights. The percent is how
 |---|---|
 | `/seasons` | Date, wind and snow depth where you stand |
 | `/seasons set <spring\|summer\|fall\|winter> [percent]` | Jump ahead to a season |
+| `/seasons set <stage> [percent]` | Jump ahead to a stage: `early_spring`, `mid_spring`, `late_spring`, `early_summer`, `midsummer`, `late_summer`, `early_fall`, `mid_fall`, `late_fall`, `early_winter`, `midwinter`, `late_winter` |
 | `/seasons skip <days>` | Move ahead this many Minecraft days |
 | `/seasons yearlength <days>` | Minecraft days in a year |
 | `/seasons speed <number>` | Speed everything up, weather included. 0 pauses the seasons |
-| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard\|fog>` | Change the weather |
+| `/seasons weather <clear\|storm\|severe\|tornado\|blizzard\|fog\|snow>` | Change the weather. Snow falls in winter, March and November |
 | `/seasons weather tornado <1 to 5>` | A tornado of that category |
 | `/seasons winter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasons wind <east\|south\|west\|north>` | Where the wind blows. A number of degrees works too |
@@ -415,13 +437,14 @@ weather. The rest are shortcuts for operators.
 |---|---|
 | `/seasons` | Date, wind, snow depth and all settings |
 | `/setseason <spring\|summer\|fall\|winter> [percent]` | Jump ahead to a season |
+| `/setseason <stage> [percent]` | Jump ahead to a stage: `early_spring`, `mid_spring`, `late_spring`, `early_summer`, `midsummer`, `late_summer`, `early_fall`, `mid_fall`, `late_fall`, `early_winter`, `midwinter`, `late_winter` |
 | `/skipdays <days>` | Move ahead this many Minecraft days |
 | `/yearlength <days>` | Minecraft days in a year |
 | `/seasonspeed <number>` | Speed everything up. 0 pauses the seasons |
 | `/harshwinter <off\|easy\|normal\|hard>` | How harsh winter is |
 | `/seasonview <chunks>` | How far away the land looks like the season, up to 64 |
 | `/seasondistance <chunks>` | How far snowfall, wind and melting reach around each player, up to 12 |
-| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard\|fog>` | Change the weather |
+| `/seasonweather <clear\|storm\|severe\|tornado\|blizzard\|fog\|snow>` | Change the weather. Snow falls in winter, March and November |
 | `/seasonweather tornado <1 to 5>` | A tornado of that category |
 | `/seasonwind <east\|south\|west\|north>` | Where the wind blows |
 | `/avalanche` | Set off the slope you stand on |

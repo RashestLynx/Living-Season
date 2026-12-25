@@ -1,7 +1,7 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, PlayerPermissionLevel, Player, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { config, reach, sight, FARTHEST, FARTHEST_VIEW } from "./config.js";
-import { clamp, SEASONS } from "./clock.js";
+import { clamp, SEASONS, STAGES, stageStart } from "./clock.js";
 import * as Engine from "./engine.js";
 import * as Avalanche from "./avalanche.js";
 import { LEVELS } from "./survive.js";
@@ -77,16 +77,19 @@ async function settings(player) {
 }
 
 async function season(player) {
-  const { canceled, formValues } = await new ModalFormData().title("Change the season").dropdown("Jump ahead to", SEASONS).slider("How far into it (percent)", 0, 95, { valueStep: 5, defaultValue: 50 }).submitButton("Go").show(player);
+  const { canceled, formValues } = await new ModalFormData().title("Change the season").dropdown("Jump ahead to", STAGES).slider("How far into it (percent)", 0, 95, { valueStep: 5, defaultValue: 50 }).submitButton("Go").show(player);
   if (canceled) return;
-  Engine.setYear(formValues[0] + formValues[1] / 100);
+  Engine.setYear(stageStart(formValues[0], formValues[1] / 100));
   player.sendMessage(`It is now ${Engine.today()}. Give the land around you a minute to catch up.`);
 }
 
-const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Blizzard (only in winter)", true, true], ["Fog", "fog"], ["Severe thunderstorm (4 in 10 bring a tornado)", "severe"], ["Severe thunderstorm with a tornado", "tornado"]];
+const SKIES = [["Clear", false, false], ["Rain, or snow in winter", true, false], ["Snow shower (March and November)", "snow"], ["Blizzard (only in winter)", true, true], ["Fog", "fog"], ["Severe thunderstorm (4 in 10 bring a tornado)", "severe"], ["Severe thunderstorm with a tornado", "tornado"]];
 function fog() {
   Engine.setFog();
   return "Fog gathers in the low land";
+}
+function snow() {
+  return Engine.setSnow() ? "Snow starts to fall" : "It is too warm for snow";
 }
 function severe(sky, category) {
   if (!Engine.setSevere(sky === "tornado", category >= 1 ? Math.min(5, Math.floor(category)) : undefined)) return "It is too cold for a thunderstorm in winter";
@@ -99,6 +102,7 @@ async function weather(player) {
   if (formValues[1] > 0) Engine.setWind((formValues[1] - 1) * 90);
   const [, wet, blizzard] = SKIES[formValues[0]];
   if (wet === "fog") player.sendMessage(fog());
+  else if (wet === "snow") player.sendMessage(snow());
   else if (typeof wet === "string") player.sendMessage(severe(wet));
   else Engine.setStorm(wet, blizzard);
 }
@@ -113,10 +117,13 @@ function avalanche(player) {
   player.sendMessage(Avalanche.trigger(Math.floor(x), Math.floor(z)) ? "The slope lets go!" : `Nothing moves. It needs a treeless slope with at least ${Avalanche.LOADED} layers of snow.`);
 }
 
+/** As it is typed in a command. */
+const word = (s) => s.toLowerCase().replace(/\W/g, "_");
+
 export function registerCommands(registry) {
   const { Any, GameDirectors } = CommandPermissionLevel, { Enum, Float } = CustomCommandParamType;
-  registry.registerEnum("ls:season", SEASONS.map((s) => s.toLowerCase()));
-  registry.registerEnum("ls:sky", ["clear", "storm", "blizzard", "severe", "tornado", "fog"]);
+  registry.registerEnum("ls:season", [...SEASONS, ...STAGES].map(word));
+  registry.registerEnum("ls:sky", ["clear", "storm", "blizzard", "severe", "tornado", "fog", "snow"]);
   registry.registerEnum("ls:direction", COMPASS);
   registry.registerEnum("ls:toughness", LEVELS.map((l) => l.toLowerCase()));
   const add = (name, description, permissionLevel, mandatoryParameters, optionalParameters, run) =>
@@ -134,8 +141,9 @@ export function registerCommands(registry) {
     if (!p) return Engine.today();
     open(p).catch((e) => console.warn(`Living Seasons: ${e}`));
   });
-  add("setseason", "Jump ahead to a season", GameDirectors, [{ name: "ls:season", type: Enum }], [{ name: "percent", type: Float }], (p, name, percent = 0) => {
-    Engine.setYear(SEASONS.findIndex((s) => s.toLowerCase() === name) + clamp(percent, 0, 99.9) / 100);
+  add("setseason", "Jump ahead to a season or a part of one", GameDirectors, [{ name: "ls:season", type: Enum }], [{ name: "percent", type: Float }], (p, name, percent = 0) => {
+    const share = clamp(percent, 0, 99.9) / 100, i = SEASONS.findIndex((s) => word(s) === name);
+    Engine.setYear(i >= 0 ? i + share : stageStart(STAGES.findIndex((s) => word(s) === name), share));
     return `It is now ${Engine.today()}`;
   });
   add("skipdays", "Move ahead this many Minecraft days", GameDirectors, [{ name: "days", type: Float }], [], (p, days) => {
@@ -165,6 +173,7 @@ export function registerCommands(registry) {
   add("seasonweather", "Change the weather", GameDirectors, [{ name: "ls:sky", type: Enum }], [{ name: "category", type: Float }], (p, sky, category) => {
     if (sky === "severe" || sky === "tornado") return severe(sky, category);
     if (sky === "fog") return fog();
+    if (sky === "snow") return snow();
     Engine.setStorm(sky !== "clear", sky === "blizzard");
     return sky === "clear" ? "Skies clear" : sky === "storm" ? "A storm rolls in" : "A blizzard hits (it only bites where it is cold enough to snow)";
   });

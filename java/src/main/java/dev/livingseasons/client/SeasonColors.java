@@ -69,7 +69,8 @@ public class SeasonColors {
 		int green = ARGB.opaque(BiomeColors.getAverageGrassColor(view, pos));
 		SeasonClock clock = SeasonClock.current;
 		double turn = clock.leafTurn(pos.getY()), dry = clock.drought();
-		if (turn <= 0 && dry <= 0 || !seasonal(pos)) return green;
+		float white = clock.rime() > 0 ? rime(clock, view, pos) : 0;
+		if (turn <= 0 && dry <= 0 && white <= 0 || !seasonal(pos)) return green;
 		int c = green;
 		if (turn > 0) {
 			double l = clock.localYear(pos.getY());
@@ -85,7 +86,20 @@ public class SeasonColors {
 		if (!s.is(Blocks.GRASS_BLOCK) && !s.is(ModBlocks.FLOODWATER) && FrostModel.dead(view, pos.below())) c = ARGB.opaque(GRASS_DEAD);
 		// Rime on every blade that stands on frozen ground.
 		if (!s.is(Blocks.GRASS_BLOCK) && !s.is(ModBlocks.FLOODWATER) && clock.frosty(pos.getY()) && FrostModel.frosted(view, pos.below())) c = ARGB.srgbLerp(0.6F, c, RIME);
+		else if (white > 0 && !s.is(ModBlocks.FLOODWATER)) c = ARGB.srgbLerp(white, c, RIME);
 		return c;
+	}
+
+	/** How far light frost comes. The grass is drawn anew for each step. */
+	private static int step(SeasonClock clock) {
+		return Math.round(clock.rime() * 2);
+	}
+
+	/** Light frost on living grass under the open sky, whiter in some spots than in others. */
+	private static float rime(SeasonClock clock, BlockAndTintGetter view, BlockPos pos) {
+		BlockPos over = view.getBlockState(pos).is(Blocks.GRASS_BLOCK) ? pos.above() : pos;
+		if (view.getBrightness(net.minecraft.world.level.LightLayer.SKY, over) < 14) return 0;
+		return step(clock) / 2F * (0.35F + 0.4F * (float) SeasonClock.noise(pos.getX(), 5, pos.getZ()));
 	}
 
 	/** How many levels of this section have frost. */
@@ -98,7 +112,7 @@ public class SeasonColors {
 	/** A number that changes whenever the colours in the section starting at this height have visibly moved on. Its top turns well before its bottom. */
 	private static int phase(SeasonClock clock, int bottom) {
 		int y = bottom + 8;
-		return (((int) (clock.leafTurn(bottom) * 14) * 15 + (int) (clock.leafTurn(bottom + 15) * 14)) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0)) * 17 + frost(clock, bottom) + 400_000 * ((int) (clock.wither(bottom) * 14) * 15 + (int) (clock.wither(bottom + 15) * 14));
+		return step(clock) + 3 * ((((int) (clock.leafTurn(bottom) * 14) * 15 + (int) (clock.leafTurn(bottom + 15) * 14)) * 100 + (int) (clock.drought() * 10) * 2 + (clock.localYear(y) > 2.8 || clock.localYear(y) < 1 ? 1 : 0)) * 17 + frost(clock, bottom) + 400_000 * ((int) (clock.wither(bottom) * 14) * 15 + (int) (clock.wither(bottom + 15) * 14)));
 	}
 
 	public static void refresh(Minecraft mc, ClientLevel level) {

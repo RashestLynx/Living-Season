@@ -29,7 +29,7 @@ const AWAY_MS = 60000;
 /** The category somebody asked for. Nothing leaves it to chance. */
 let category;
 /** fog: ticks left of a fog somebody asked for. quiet: a morning that stays clear, because somebody chose other weather. asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
-const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0, look: 0, since: 0 };
+const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0, look: 0, since: 0, flurry: false };
 /** Raised when an update changes how the land looks. Land painted by an older version is painted again once, and not hours later when it next falls behind. */
 const LOOK = 1;
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
@@ -86,9 +86,10 @@ const perTick = () => (state.speed / (config.daysPerYear * 24000)) * 4;
 
 function publish() {
   const a = (state.wind * Math.PI) / 180;
-  now.clock = new Clock(state.year, Math.cos(a), Math.sin(a), state.blizzard, state.severe);
+  now.clock = new Clock(state.year, Math.cos(a), Math.sin(a), state.blizzard, state.severe, state.wet && state.flurry);
   now.storm = state.wet;
   now.fog = fogNow();
+  now.clock.rime = rimeNow();
   now.total = state.total;
   now.food = Math.floor(state.food);
   now.fast = perTick() > 4 / (24000 * 8);
@@ -102,6 +103,16 @@ function fogNow() {
   if (!thick || Weather.morning(time) === state.quiet || !world.gameRules.doWeatherCycle) return 0;
   return Weather.foggy(now.clock, Weather.morning(time), state.seed) ? thick : 0;
 }
+
+/** Light frost needs a dry night. */
+function rimeNow() {
+  if (state.wet || !world.gameRules.doWeatherCycle) return 0;
+  const time = world.getAbsoluteTime(), white = Weather.rimeAt(time);
+  return white && Weather.frostyNight(now.clock, Weather.morning(time), state.seed) ? white : 0;
+}
+
+/** Whatever falls now falls as snow. */
+const snowy = () => state.flurry || now.clock.freezing(66);
 
 function save() {
   world.setDynamicProperty("clock", JSON.stringify(state));
@@ -132,7 +143,7 @@ export function skip(days) {
 function jumped() {
   state.storm = 0;
   state.asked = false;
-  Object.assign(state, { blizzard: false, severe: false, tornado: -1 });
+  Object.assign(state, { blizzard: false, severe: false, tornado: -1, flurry: false });
   publish();
   save();
 }
@@ -152,7 +163,7 @@ export function greet(player) {
   if (note && system.currentTick < noteUntil) player.sendMessage(note);
 }
 
-export const today = () => `${now.clock.date()}, ${now.clock.season()}`;
+export const today = () => `${now.clock.date()}, ${now.clock.stage()}`;
 
 export function configure(changes) {
   Object.assign(config, changes);
@@ -175,9 +186,20 @@ export function setWind(degrees) {
 }
 
 export function setStorm(wet, blizzard, thunder = false) {
-  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, severe: false, tornado: -1, storm: 12000, asked: true, fog: 0, quiet: Weather.morning(world.getAbsoluteTime()) });
+  Object.assign(state, { wet, blizzard: wet && blizzard && config.blizzards, thunder, severe: false, flurry: false, tornado: -1, storm: 12000, asked: true, fog: 0, quiet: Weather.morning(world.getAbsoluteTime()) });
   sky();
   publish();
+}
+
+/** Snow. When it does not freeze that is a shower, which only early spring and late fall have. False when it is too warm. */
+export function setSnow() {
+  const cold = now.clock.freezing(66);
+  if (!cold && !Weather.showery(now.clock)) return false;
+  setStorm(true, false);
+  state.flurry = !cold;
+  sky();
+  publish();
+  return true;
 }
 
 /** Fog for the next ten minutes, whatever the time of day. */
@@ -227,7 +249,7 @@ function flashes(here) {
 
 /** Bedrock can only rain where it is warm, so in winter its own weather is kept clear and the snow is all ours. */
 function sky() {
-  const want = !state.wet || now.clock.freezing(66) ? "Clear" : state.thunder ? "Thunder" : "Rain";
+  const want = !state.wet || snowy() ? "Clear" : state.thunder ? "Thunder" : "Rain";
   expected = want;
   try {
     W.dim.setWeather(want, clamp(state.storm + 400, 400, 900000));
@@ -240,7 +262,7 @@ function sky() {
 export function weatherChanged(to) {
   if (to === expected) return;
   const wet = to !== "Clear";
-  if (!wet && now.clock.freezing(66) && state.wet && expected === "Clear") return;
+  if (!wet && snowy() && state.wet && expected === "Clear") return;
   setStorm(wet, wet && now.clock.freezing(66) && rnd(5) < 2, to === "Thunder");
   state.storm = 6000 + rnd(12000);
 }
@@ -248,14 +270,14 @@ export function weatherChanged(to) {
 function weather() {
   const clock = now.clock, freezing = clock.freezing(66);
   if (state.blizzard && !freezing) state.blizzard = false;
-  if (state.wet && tick % 100 === 0 && (expected === "Clear") !== freezing) sky(); // the storm outlasted its season
+  if (state.wet && tick % 100 === 0 && (expected === "Clear") !== snowy()) sky(); // the storm outlasted its season
   if (!world.gameRules.doWeatherCycle) return;
   const fresh = state.storm <= 0;
-  if (state.wet && !state.asked && state.storm > 200 && Weather.kind(clock) === "drought") state.storm = 200;
+  if (state.wet && !state.asked && state.storm > 200 && Weather.parched(clock)) state.storm = 200;
   if (--state.storm > 0) return;
-  const spell = Weather.next(clock, state.wet, fresh, config.blizzards);
+  const spell = Weather.next(clock, state.wet, fresh, config.blizzards, state.speed > 1 ? undefined : world.getAbsoluteTime());
   const severe = spell.thunder && config.severeStorms && Weather.severe();
-  Object.assign(state, { asked: false, severe, wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
+  Object.assign(state, { asked: false, severe, wet: spell.wet, thunder: spell.thunder, blizzard: spell.blizzard, flurry: spell.flurry, storm: Math.max(200, Math.round(spell.length / Math.max(1, state.speed))) });
   state.tornado = severe ? brew() : -1;
   category = undefined;
   // The wind comes round with the weather.
@@ -265,9 +287,9 @@ function weather() {
 }
 
 function droughtLightning() {
-  if (!config.wildfires || config.droughtLightningPerSummer <= 0 || now.clock.drought() < 0.8) return;
+  if (!config.wildfires || config.droughtLightningPerSummer <= 0 || now.storm || now.clock.drought() <= 0.25) return;
   // The dry spell lasts roughly 0.4 of a season.
-  const chance = (config.droughtLightningPerSummer * perTick()) / 0.4;
+  const chance = (config.droughtLightningPerSummer * perTick() * now.clock.drought()) / 0.5;
   for (const p of players()) {
     if (Math.random() >= chance) continue;
     const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 28;
@@ -491,7 +513,7 @@ function live(until) {
     tidy(clock, c.x + (spot & 15), c.z + (spot >> 4));
   }
   carry += near.length * 256 * VISITS_PER_SEASON * perTick();
-  if (clock.freezing(320)) snowCarry += near.length * Math.max(256 * VISITS_PER_SEASON * perTick(), (256 * WEATHER_VISITS_PER_DAY * state.speed) / 24000) / WEATHER_LUMP;
+  if (clock.freezing(320) || clock.flurry) snowCarry += near.length * Math.max(256 * VISITS_PER_SEASON * perTick(), (256 * WEATHER_VISITS_PER_DAY * state.speed) / 24000) / WEATHER_LUMP;
   const room = Math.max(4, (until - Date.now()) / cost);
   const most = Math.floor(snowCarry >= 1 ? room / 2 : room);
   const began = Date.now();
@@ -512,6 +534,13 @@ function live(until) {
   if (done > 10) cost = clamp(cost * 0.95 + ((Date.now() - began) / done) * 0.05, 0.02, 2);
 }
 
+/** A snow shower whitens ground that is not frozen, but never a field. One layer, for a second could slide onto one. It is gone again within hours. */
+function shower(clock, x, z, c, d, weather, storm) {
+  if (storm && clock.flurry) {
+    if (d < 1 && !/farmland|field/.test(c.low) && Math.random() < 0.05 * weather) Snow.snowfall(x, c.g, z, 1);
+  } else if (!storm && d > 0 && d <= 2 && now.day && Math.random() < 0.08 * weather) Snow.setDepth(x, c.g, z, d - 1);
+}
+
 /** One column's share of the season. boost scales the slow work of the season, weather the snowfall and drifting. */
 export function visit(clock, x, z, boost, weather, storm) {
   const c = col(x, z), g = c.g;
@@ -526,7 +555,7 @@ export function visit(clock, x, z, boost, weather, storm) {
   if (freezing || climate & 2) {
     if (storm && weather > 0) {
       // Higher ground catches more. Blizzards dump twice as much.
-      const layers = some(0.055 * (1 + clamp((g - 66) / 50, 0, 1.2)) * (clock.blizzard ? 2 : 1) * weather);
+      const layers = some(0.055 * clock.snows() * (1 + clamp((g - 66) / 50, 0, 1.2)) * (clock.blizzard ? 2 : 1) * weather);
       if (layers > 0 && d < Snow.snowfallCap(c, x, z)) Snow.snowfall(x, g, z, layers);
     }
     if (d > 0 && weather > 0) {
@@ -538,6 +567,7 @@ export function visit(clock, x, z, boost, weather, storm) {
     if (freezing) Ice.freeze(x, z, boost, (climate & 4) > 0);
     if (Water.level(x, c.bare, z) && Math.random() < 0.1 * boost) Water.dry(x, c.bare, z);
   } else {
+    if (weather > 0) shower(clock, x, z, c, d, weather, storm);
     if (boost <= 0) return;
     if (d > 0) Water.melt(clock, x, g, z, d, boost);
     else Snow.restorePlants(x, z);
@@ -615,6 +645,6 @@ export function yellow(clock, x, bare, z, low) {
 export function status(player) {
   const c = now.clock, { x, y, z } = player.location, bx = Math.floor(x), bz = Math.floor(z);
   const compass = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"];
-  const sky = c.blizzard ? "blizzard" : !now.storm ? (now.fog > 0.3 ? "foggy" : "clear") : c.freezing(66) ? "snowing" : state.severe ? "severe thunderstorm" : state.thunder ? "thunderstorm" : "raining";
+  const sky = c.blizzard ? "blizzard" : !now.storm ? (now.fog > 0.3 ? "foggy" : "clear") : c.flurry || c.freezing(66) ? "snowing" : state.severe ? "severe thunderstorm" : state.thunder ? "thunderstorm" : "raining";
   return `${today()}. Weather: ${sky}. Wind blowing ${compass[Math.round(state.wind / 45) % 8]}. Snow here: ${Snow.depthAt(bx, bz)} layers.` + (Tornado.current() ? ` ${Tornado.name()} ${Tornado.where(player.location, compass)}.` : "") + (behind.length ? ` ${behind.length} chunks are still catching up.` : "") + (Far.waiting() ? " The land in the distance is still changing." : "");
 }

@@ -1,5 +1,5 @@
 import { MolangVariableMap, system, world } from "@minecraft/server";
-import { now, clamp } from "./clock.js";
+import { now, clamp, noise } from "./clock.js";
 import * as W from "./world.js";
 import { col, NONE, LEAF } from "./world.js";
 import { players, pace } from "./engine.js";
@@ -31,7 +31,7 @@ const share = (p) => ((p.clientSystemInfo?.memoryTier ?? 3) <= 1 ? 0.5 : 1) * cl
 /** Would it snow here right now? */
 function snowing(x, y, z) {
   const climate = W.climate(x, y, z) & 3;
-  return now.storm && climate > 0 && (now.clock.freezing(66) ? climate === 2 || now.clock.freezing(y) : false);
+  return now.storm && climate > 0 && (now.clock.freezing(66) ? climate === 2 || now.clock.freezing(y) : now.clock.flurry);
 }
 
 /** How bright the clouds are: 1 by day, nearly black by night, easing through sunrise and sunset. */
@@ -74,6 +74,7 @@ export function tickAmbience() {
         if (col(Math.floor(wx), Math.floor(wz)).g < wy) spawn(p, "ls:wind_line", wx, wy, wz, vars({ wx: clock.windX, wz: clock.windZ, speed: 4 + blow * 10 }));
       }
     }
+    if (clock.rime > 0) rime(p, v, x, z, clock);
     if (clock.year > 1.9 || clock.year < 0.1) leaves(p, x, z, clock, blow);
     if (tick >= v.sound) {
       v.sound = tick + 100;
@@ -94,6 +95,37 @@ function snow(p, x, y, z, clock) {
     if (g === NONE || g > py) continue;
     spawn(p, heavy ? "ls:blizzard" : "ls:snowfall", px, py, pz, vars({ wx: clock.windX * v, wy: -down, wz: clock.windZ * v }));
   }
+}
+
+/**
+ * Light frost on the grass around somebody. Only drawn: the ground is not frozen, and fields are left out so nobody thinks it is.
+ * Every block has its own moment in each round, so all the grass stays evenly white, never one block here and there.
+ */
+const ROUND = 100, FADE = 2, REACH = 17;
+function rime(p, v, x, z, clock) {
+  const bx = Math.floor(x), bz = Math.floor(z), tick = system.currentTick, reach = Math.round(REACH * Math.sqrt(share(p)));
+  const was = v.rime, moved = was && tick - was.tick < 5 ? Math.max(Math.abs(bx - was.x), Math.abs(bz - was.z)) : 99;
+  v.rime = { x: bx, z: bz, tick, reach };
+  // It fades out toward the edge, so there is no circle to be seen.
+  const near = (cx, cz, ox, oz, far) => clamp((far - Math.hypot(cx - ox, cz - oz)) / 7, 0, 1);
+  const due = (cx, cz) => (((cx * 73 + cz * 7 - tick) % ROUND) + ROUND) % ROUND;
+  for (let cx = bx - reach; cx <= bx + reach; cx++)
+    for (let cz = bz - reach; cz <= bz + reach; cz++) {
+      const wait = due(cx, cz);
+      // Its turn, or it just came within reach: then it lasts until its turn.
+      if (wait && !(moved > 0 && moved < 4 && !near(cx, cz, was.x, was.z, was.reach))) continue;
+      const thick = near(cx, cz, bx, bz, reach);
+      if (thick > 0) frost(p, cx, cz, clock.rime * thick, (wait || ROUND) / 20 + FADE);
+    }
+}
+
+function frost(p, x, z, white, life) {
+  const c = col(x, z);
+  // Under a tree it stays warmer.
+  if (c.g === NONE || c.g !== c.bare || (c.low !== W.GRASS && c.low !== W.DRY) || !(W.climate(x, c.g, z) & 3) || W.warm(x, z)) return;
+  // Dead grass is bare dirt already.
+  if (c.low === W.DRY && W.block(x, c.bare - 1, z)?.permutation.getState("ls:faded") === 2) return;
+  spawn(p, "ls:rime", x + 0.5, c.bare + 0.02, z + 0.5, vars({ white, life, turn: 90 * Math.floor(noise(x, 17, z) * 4) }));
 }
 
 function leaves(p, x, z, clock, blow) {

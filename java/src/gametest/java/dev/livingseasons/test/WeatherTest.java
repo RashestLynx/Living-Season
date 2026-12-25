@@ -18,54 +18,105 @@ import net.minecraft.world.level.gamerules.GameRules;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Forty years of rolled weather: does each season come out the way it should? */
+/** Years and years of rolled weather: does each month come out the way it should? */
 public class WeatherTest {
 	@GameTest
-	public void seasonsHaveTheirOwnWeather(GameTestHelper helper) {
+	public void monthsHaveTheirOwnWeather(GameTestHelper helper) {
 		RandomSource random = RandomSource.create(5);
-		double[] at = {0.5, 1.15, 1.8, 2.5, 3.4}, wet = new double[5], wind = new double[5], thunder = new double[5], blizzard = new double[5], calmest = new double[5];
-		int[] shortest = new int[5], longest = new int[5];
-		String[] names = {"spring", "early summer", "drought", "fall", "winter"};
-		for (int s = 0; s < 5; s++) {
-			SeasonClock clock = new SeasonClock(at[s], 0, 1, 0, false);
+		double[] wet = new double[12], wind = new double[12], thunder = new double[12], blizzard = new double[12], flurry = new double[12], hours = new double[12];
+		int early = 0;
+		for (int m = 0; m < 12; m++) {
+			// The tenth of each month, but late November freezes already.
+			SeasonClock clock = new SeasonClock(SeasonClock.stageStart(m, 0.33), 0, 1, 0, false);
 			boolean now = false;
 			double total = 0, storms = 0;
-			shortest[s] = Integer.MAX_VALUE;
-			for (int i = 0; i < 4000; i++) {
-				Weather.Spell spell = Weather.next(clock, now, i == 0, true, random);
+			long time = 0;
+			for (int i = 0; i < 6000; i++) {
+				Weather.Spell spell = Weather.next(clock, now, i == 0, true, time, random);
 				now = spell.wet();
+				if (now && m == 4 && i > 0 && (time % 24000 < 6400 || time % 24000 > 10100)) early++;
 				total += spell.length();
-				shortest[s] = Math.min(shortest[s], spell.length());
-				longest[s] = Math.max(longest[s], spell.length());
+				time += spell.length();
 				if (!now) continue;
 				storms++;
-				wet[s] += spell.length();
-				if (spell.thunder()) thunder[s]++;
-				if (spell.blizzard()) blizzard[s]++;
+				wet[m] += spell.length();
+				if (spell.thunder()) thunder[m]++;
+				if (spell.blizzard()) blizzard[m]++;
+				if (spell.flurry()) flurry[m]++;
 			}
-			wet[s] /= total;
+			wet[m] /= total;
+			hours[m] = storms / total * 24000;
 			if (storms > 0) {
-				thunder[s] /= storms;
-				blizzard[s] /= storms;
+				thunder[m] /= storms;
+				blizzard[m] /= storms;
+				flurry[m] /= storms;
 			}
-			calmest[s] = 1;
-			for (int i = 0; i < 20000; i++) {
-				double w = Weather.wind(clock, i * 37L, 0);
-				wind[s] += w / 20000;
-				calmest[s] = Math.min(calmest[s], w);
-			}
-			System.out.printf("[weather] %-12s wet %.0f%% of the time, thunder in %.0f%% of storms, blizzard in %.0f%%, spells %.1f to %.1f min, wind %.2f on average, %.2f at its stillest%n",
-				names[s], wet[s] * 100, thunder[s] * 100, blizzard[s] * 100, shortest[s] / 1200.0, longest[s] / 1200.0, wind[s], calmest[s]);
+			for (int i = 0; i < 20000; i++) wind[m] += Weather.wind(clock, i * 37L, 0) / 20000;
+			System.out.printf("[weather] %-12s wet %.0f%% of the time, %.2f storms a day, thunder in %.0f%%, blizzard in %.0f%%, snow shower in %.0f%%, wind %.2f, drought %.2f, frosty nights %.0f%%%n",
+				clock.stage(), wet[m] * 100, hours[m], thunder[m] * 100, blizzard[m] * 100, flurry[m] * 100, wind[m], clock.drought(), Weather.frostChance(clock) * 100);
 		}
 		List<String> wrong = new ArrayList<>();
-		if (wet[2] != 0) wrong.add("rain in the drought");
-		if (!(wet[1] < wet[0] && wet[0] < wet[3])) wrong.add("rain by season");
-		if (!(thunder[1] > 0.5 && thunder[4] == 0)) wrong.add("thunder");
-		if (blizzard[0] + blizzard[1] + blizzard[3] != 0 || Math.abs(blizzard[4] - 0.4) > 0.05) wrong.add("blizzards");
-		if (!(wind[3] > wind[0] && wind[0] > wind[2])) wrong.add("wind by season");
-		System.out.println("[claim " + (wrong.isEmpty() ? "ok]   " : "FAIL] ") + "weather suits the season " + wrong);
+		for (int m = 0; m < 12; m++) {
+			if (m != 1 && m != 10 && wet[m] >= wet[1]) wrong.add("wetter than April: " + m);
+			if (m != 10 && blizzard[m] >= blizzard[10]) wrong.add("more blizzards than January: " + m);
+			if (m != 4 && thunder[m] >= thunder[4]) wrong.add("more thunder than July: " + m);
+			if (m != 8 && wind[m] > wind[8]) wrong.add("windier than November: " + m);
+			if ((m == 0 || m == 8) != flurry[m] > 0) wrong.add("snow showers: " + m);
+			if (m < 9 && blizzard[m] > 0 || m >= 9 && thunder[m] > 0) wrong.add("wrong storm: " + m);
+		}
+		if (wet[5] != 0) wrong.add("rain in August");
+		if (early > 0) wrong.add(early + " July storms not in the afternoon");
+		if (!(hours[11] < hours[10] && hours[11] < hours[9] && blizzard[11] > 0.25)) wrong.add("February");
+		// From early July to the middle of September, by the calendar.
+		String[] days = {"30 June", "8 July", "31 July", "20 August", "10 September", "17 September"};
+		double[] at = {SeasonClock.stageStart(3, 0.98), SeasonClock.stageStart(4, 0.24), SeasonClock.stageStart(4, 0.98), SeasonClock.stageStart(5, 0.63), SeasonClock.stageStart(6, 0.32), SeasonClock.stageStart(6, 0.55)};
+		for (int i = 0; i < at.length; i++) {
+			SeasonClock c = new SeasonClock(at[i], 0, 1, 0, false);
+			if (!c.date().equals(days[i])) wrong.add(c.date() + " is not " + days[i]);
+			if (c.drought() > 0.25 != (i > 0 && i < 5) || i == 3 && c.drought() < 1 || i == 1 && c.drought() > 0.5) wrong.add("fires on " + days[i] + ": " + c.drought());
+		}
+		if (Weather.rimeAt(24000) != 1 || Weather.rimeAt(6000) != 0 || Weather.rimeAt(12000) != 0 || Weather.rimeAt(18000) != 0 || Weather.frostChance(new SeasonClock(SeasonClock.stageStart(2, 0.9), 0, 1, 0, false)) > 0) wrong.add("light frost");
+		System.out.println("[claim " + (wrong.isEmpty() ? "ok]   " : "FAIL] ") + "weather suits the month " + wrong);
 		if (wrong.isEmpty()) helper.succeed();
 		else helper.fail(Component.literal(wrong.toString()));
+	}
+
+	/** A snow shower leaves a dusting that never lies on a field, and it is gone within half a day. */
+	@GameTest
+	public void snowShowersMelt(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		SeasonClock was = SeasonClock.current;
+		BlockPos at = helper.absolutePos(new BlockPos(3, 0, 3));
+		int x = at.getX(), z = at.getZ(), g = dev.livingseasons.world.SnowPhysics.ground(level, x, z), most = 0, field = 0, left;
+		var chunk = level.getChunkAt(at);
+		var floor = level.getBlockState(new BlockPos(x, g - 1, z));
+		try {
+			SeasonClock snow = new SeasonClock(0.15, 0, 1, 0, false, false, 0, true, 0), sun = new SeasonClock(0.15, 0, 1, 0, false);
+			SeasonClock.current = snow;
+			boolean falls = level.getBiome(at).value().getPrecipitationAt(new BlockPos(x, g, z), level.getSeaLevel()) == net.minecraft.world.level.biome.Biome.Precipitation.SNOW;
+			level.setBlockAndUpdate(new BlockPos(x, g - 1, z), Blocks.FARMLAND.defaultBlockState());
+			int f = dev.livingseasons.world.SnowPhysics.ground(level, x, z);
+			for (int i = 0; i < 400; i++) SeasonEngine.visit(level, snow, chunk, x, z, 0, 1, true);
+			field = dev.livingseasons.world.SnowPhysics.depth(level, x, f, z);
+			level.setBlockAndUpdate(new BlockPos(x, g - 1, z), Blocks.DIRT.defaultBlockState());
+			for (int i = 0; i < 400; i++) {
+				SeasonEngine.visit(level, snow, chunk, x, z, 0, 1, true);
+				most = Math.max(most, dev.livingseasons.world.SnowPhysics.depth(level, x, g, z));
+			}
+			SeasonClock.current = sun;
+			// Half a day's worth of looks.
+			for (int i = 0; i < 80; i++) SeasonEngine.visit(level, sun, chunk, x, z, 0, 1, false);
+			left = dev.livingseasons.world.SnowPhysics.depth(level, x, g, z);
+			boolean ok = falls && field == 0 && most == 1 && (left == 0 || !level.isBrightOutside());
+			String text = "falls as snow " + falls + ", " + most + " layers on the ground, " + field + " on a field, " + left + " left, daylight " + level.isBrightOutside();
+			System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "snow showers: " + text);
+			if (ok) helper.succeed();
+			else helper.fail(Component.literal(text));
+		} finally {
+			SeasonClock.current = was;
+			dev.livingseasons.world.SnowPhysics.setDepth(level, x, g, z, 0);
+			level.setBlockAndUpdate(new BlockPos(x, g - 1, z), floor);
+		}
 	}
 
 	/** Foggy mornings come with spring and fall, lie from dawn to mid-morning, and only under a dry sky. */
