@@ -133,9 +133,21 @@ public class VideoClaimsTest {
 				check(left < leaves * 0.4, "leaves drop", leaves + " -> " + left);
 				int under = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x <= -17, z -> z >= -15 && z <= 8), deep = s.count(b -> b.is(ModBlocks.LEAF_PILE) && b.getValue(dev.livingseasons.block.LeafPileBlock.LAYERS) >= 4, x -> x <= -17, z -> z >= -15 && z <= 8);
 				check(under > 250 && deep > 40, "leaves heap up under the trees", under + " piles, " + deep + " deep enough to land in");
-				int lee = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x > 7 && x < 16, z -> z >= -11 && z <= -1);
-				int windward = s.count(b -> b.is(ModBlocks.LEAF_PILE), x -> x < -7 && x > -16, z -> z >= -11 && z <= -1);
-				check(lee > 10 && lee > windward * 3, "wind piles them behind every wall", "lee " + lee + ", windward " + windward);
+				int lee = 0, windward = 0;
+				for (int d = 8; d < 16; d++) for (int z = -11; z <= -1; z++) {
+					lee += FallLeaves.pile(level, s.ox + d, s.y, s.oz + z);
+					windward += FallLeaves.pile(level, s.ox - d, s.y, s.oz + z);
+				}
+				check(lee > 60 && lee > windward * 2, "wind piles them behind every wall", "layers: lee " + lee + ", windward " + windward);
+				double pinned = 0;
+				StringBuilder rows = new StringBuilder();
+				for (int x = -14; x <= -8; x++) {
+					double row = 0;
+					for (int z = -9; z <= -3; z++) row += FallLeaves.pile(level, s.ox + x, s.y, s.oz + z) / 7.0;
+					pinned = Math.max(pinned, row);
+					rows.append(" %.1f".formatted(row));
+				}
+				check(pinned > 1 && pinned < 8, "and pins some against the side it hits", "layers from far to near" + rows);
 				int deepest = 0;
 				for (int x = 8; x < 14; x++) for (int z = -9; z <= -3; z++) deepest = Math.max(deepest, FallLeaves.pile(level, s.ox + x, s.y, s.oz + z));
 				check(deepest >= 5, "deep enough to land in", deepest + " layers");
@@ -212,6 +224,16 @@ public class VideoClaimsTest {
 				check(thick > 700, "thick ice turns the river into a highway", thick + " ice of 970");
 				double bare = s.snow(-9, -8, -9, -3), lee = s.snow(8, 9, -9, -3);
 				check(lee > 12 && bare < lee / 4, "this side bare grass, that side buried", "windward %.1f, lee %.1f".formatted(bare, lee));
+				if (!part.equals("2")) {
+					double drift = 0;
+					StringBuilder rows = new StringBuilder();
+					for (int x = -16; x <= -8; x++) {
+						double row = s.snow(x, x, -9, -3);
+						if (x >= -13 && x <= -10) drift = Math.max(drift, row);
+						rows.append(" %.1f".formatted(row));
+					}
+					check(drift > bare + 2 && drift < lee, "with a low drift a little way out", "layers from far to near" + rows);
+				}
 				int broken = 0, pairs = 0;
 				for (int x = -10; x <= 40; x++) for (int z = -70; z <= -24; z++) {
 					if (Scene.hill(x, z) != Scene.hill(x, z + 1) + 1) continue;

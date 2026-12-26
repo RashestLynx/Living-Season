@@ -109,6 +109,9 @@ public class FallLeaves {
 	public static void sweep(ServerLevel level, SeasonClock clock, int x, int g, int z) {
 		int have = pile(level, x, g, z);
 		if (have <= heap(x, z) || SnowPhysics.shelter(level, clock, x, z) > 0) return;
+		// Pinned against a wall.
+		int wall = SnowPhysics.facing(level, clock, x, z);
+		if (wall > 0 && have <= SnowPhysics.front(level, clock, x, z, wall, true)) return;
 		BlockPos to = SnowPhysics.lee(level, clock, x, z, 24, true);
 		if (to == null) return;
 		set(level, x, g, z, have, have - 1);

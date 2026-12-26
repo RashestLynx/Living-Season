@@ -1,5 +1,5 @@
 import { config } from "./config.js";
-import { clamp, now } from "./clock.js";
+import { clamp, noise, now } from "./clock.js";
 import * as W from "./world.js";
 import { col, typeAt, block, perm, SIDES, NONE, SNOW, PILE, FLOOD, AIR, rnd } from "./world.js";
 import * as Frost from "./frost.js";
@@ -164,7 +164,10 @@ export function deposit(x, z, layers) {
   if (got <= was) return;
   if (steep) {
     if (got >= STEEP_ROOF_LIMIT) dumpRoof(x, z);
-  } else if (!(got >= ROOF_LIMIT && config.roofsCollapse && collapseRoof(x, z))) slide(x, z);
+  } else if (!(got >= ROOF_LIMIT && config.roofsCollapse && collapseRoof(x, z))) {
+    // Every layer finds its own way down, or a sped up winter would be full of pillars.
+    for (let i = got - was; i > 0 && slide(x, z) > 0; i--);
+  }
 }
 
 /**
@@ -322,25 +325,53 @@ export function shelter(clock, x, z) {
   return best;
 }
 
-/** True on the side of a wall the wind hits, where it scours the ground bare. */
-export function scoured(clock, x, z) {
+/** How far away the wall is that the wind hits next, up to six blocks. 0 = none. */
+export function facing(clock, x, z) {
   let prev = col(x, z).wind;
   for (let d = 1; d <= 6 && prev !== NONE; d++) {
     const h = col(x + Math.round(clock.windX * d), z + Math.round(clock.windZ * d)).wind;
-    if (h !== NONE && h - prev >= 2) return true;
+    if (h !== NONE && h - prev >= 2) return d;
     prev = h;
   }
-  return false;
+  return 0;
 }
 
-/** Finds where something blown from here comes to rest: the first sheltered column downwind with room left. */
+/**
+ * How deep snow or leaves may lie that far in front of a wall the wind hits.
+ * Leaves are pinned against it. Snow is swept away right at the wall and makes a low drift a little way out.
+ */
+export function front(clock, x, z, d, leaves) {
+  // Not the same everywhere, or it looks like a hedge.
+  if (leaves) return d === 1 ? 1 + Math.floor(noise(x, 53, z) * 5) : d === 2 ? Math.floor(noise(x, 53, z) * 3) : 0;
+  if (d <= 1) return 0;
+  // A little higher than what lies in the open, farther upwind.
+  const g = col(x, z).g;
+  let open = 0, n = 0;
+  for (const far of [6, 8, 10]) {
+    const ox = x - Math.round(clock.windX * far), oz = z - Math.round(clock.windZ * far), og = col(ox, oz).g;
+    if (og === NONE || Math.abs(og - g) > 1) continue;
+    open += depth(ox, og, oz);
+    n++;
+  }
+  if (n) open = Math.round(open / n);
+  const gap = Math.min(4, Math.floor(open * 0.3)), peak = Math.min(14, open + Math.min(4, open + 1));
+  const deep = d === 2 ? gap : d === 3 ? Math.min(gap + 5, peak - 1) : d === 4 ? peak : d === 5 ? Math.max(peak - 2, 0) : Math.min(open + 1, 14);
+  // Never so much that it breaks a roof.
+  return deep >= ROOF_LIMIT && unsupportedRoof(x, z) ? ROOF_LIMIT - 1 : deep;
+}
+
+/** Finds where something blown from here comes to rest: the first sheltered column downwind with room left. Some of it does not get past the wall. */
 export function lee(clock, x, z, reach, leaves) {
-  const side = (Math.random() - 0.5) * 0.5, spin = rnd(3) - 1;
+  const side = (Math.random() - 0.5) * 0.5, spin = rnd(3) - 1, stops = rnd(4) === 0;
   const dx = clock.windX - clock.windZ * side, dz = clock.windZ + clock.windX * side;
   for (let d = 1; d <= reach; d++) {
     const cx = x + Math.round(dx * d) + (Math.abs(clock.windZ) > 0.5 ? spin : 0), cz = z + Math.round(dz * d) + (Math.abs(clock.windX) > 0.5 ? spin : 0);
     const room = shelter(clock, cx, cz);
-    if (room === 0) continue;
+    if (room === 0) {
+      const wall = stops ? facing(clock, cx, cz) : 0, y = wall ? col(cx, cz).g : NONE;
+      if (y !== NONE && (leaves ? pileAt(cx, y, cz) : depth(cx, y, cz)) < front(clock, cx, cz, wall, leaves)) return [cx, y, cz];
+      continue;
+    }
     const g = col(cx, cz).g;
     if (g === NONE) return undefined;
     if ((leaves ? pileAt(cx, g, cz) : depth(cx, g, cz)) < (leaves ? Math.min(room, 14) : room)) return [cx, g, cz];
@@ -348,14 +379,25 @@ export function lee(clock, x, z, reach, leaves) {
   return undefined;
 }
 
-/** Wind does to snow what it did to leaves: one side bare, the other buried to the roof. */
+/** What the wind sweeps off right in front of a wall swirls back and lands in the drift a little way out. */
+function swirl(clock, x, z, wall) {
+  if (wall > 2 || rnd(3) === 0) return undefined;
+  const back = 3 + rnd(3) - wall, cx = x - Math.round(clock.windX * back), cz = z - Math.round(clock.windZ * back), g = col(cx, cz).g;
+  if (g === NONE || Math.abs(g - col(x, z).g) > 1) return undefined;
+  const there = facing(clock, cx, cz);
+  return there && depth(cx, g, cz) < front(clock, cx, cz, there, false) ? [cx, g, cz] : undefined;
+}
+
+/** Wind does to snow what it did to leaves: little on the side it hits, and the other side buried to the roof. False once it has nothing to do here. */
 export function drift(clock, x, g, z, d) {
   const c = col(x, z);
-  if (W.isLeaf(c.top) || c.stair >= 0) return;
-  const room = shelter(clock, x, z), bare = room === 0 && scoured(clock, x, z);
-  if (d <= room || (!bare && (d < 4 || rnd(6) !== 0))) return;
-  const to = lee(clock, x, z, 28, false);
-  if (!bare && !to) return;
+  if (d < 1 || W.isLeaf(c.top) || c.stair >= 0) return false;
+  const room = shelter(clock, x, z), wall = room === 0 ? facing(clock, x, z) : 0, bare = wall > 0;
+  if (d <= room || (bare && d <= front(clock, x, z, wall, false)) || (!bare && d < 4)) return false;
+  // In the open only some of the gusts take anything along.
+  if (!bare && rnd(6) !== 0) return true;
+  const to = (bare && swirl(clock, x, z, wall)) || lee(clock, x, z, 28, false);
+  if (!bare && !to) return false;
   setDepth(x, g, z, d - 1);
   if (to) {
     setDepth(...to, depth(...to) + 1);
@@ -363,4 +405,5 @@ export function drift(clock, x, g, z, d) {
   }
   // Taking snow away can leave the pile uphill too tall.
   for (const [dx, dz] of SIDES) if (col(x + dx, z + dz).g > g) slide(x + dx, z + dz);
+  return true;
 }

@@ -465,9 +465,10 @@ function advance() {
     survey();
   }
   if (tick % 20 === 3) Far.plan();
-  if (tick % 100 === 0) save();
-  if (tick % 5 === 0) W.saveSome();
-  if (tick % 40 === 0) saveSeen(false);
+  // All of it at the same moment: Minecraft writes everything again whenever any of it changes.
+  if (tick % W.SAVE_EVERY === 0) save();
+  if (tick % 5 === 0) W.saveSome(tick);
+  if (tick % W.SAVE_EVERY < 200) saveSeen(false);
   const until = began + budget();
   Avalanche.tickAll(began + Math.max(budget(), 20));
   if (Water.running()) Water.flow(until);
@@ -561,7 +562,10 @@ export function visit(clock, x, z, boost, weather, storm) {
     if (d > 0 && weather > 0) {
       if (W.warm(x, z)) {
         if (Math.random() < 0.5 * weather) Snow.setDepth(x, g, z, Math.max(0, d - 2));
-      } else if (Math.random() < (clock.blizzard ? 0.35 : storm ? 0.15 : 0.05) * weather) Snow.drift(clock, x, g, z, d);
+      } else {
+        // As many gusts as the time since the last look makes, or the snow would win whenever time runs fast or the device is slow.
+        for (let n = Math.min(20, some((clock.blizzard ? 0.35 : storm ? 0.15 : 0.05) * weather)); n > 0 && Snow.drift(clock, x, g, z, Snow.depth(x, g, z)); n--);
+      }
     }
     if (boost <= 0) return;
     if (freezing) Ice.freeze(x, z, boost, (climate & 4) > 0);

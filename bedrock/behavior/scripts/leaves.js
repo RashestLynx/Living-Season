@@ -2,7 +2,7 @@ import { config } from "./config.js";
 import { clamp, noise, now } from "./clock.js";
 import * as W from "./world.js";
 import { col, block, typeAt, perm, SIDES, NONE, LEAF, PILE, AIR, KINDS, rnd } from "./world.js";
-import { setDepth, shelter, lee, restorePlants, cover } from "./snow.js";
+import { setDepth, shelter, facing, front, lee, restorePlants, cover } from "./snow.js";
 
 /**
  * Bedrock cannot recolour a leaf, and a tree whose leaves are swapped one at a time lets the rest wither. So when fall
@@ -143,6 +143,9 @@ const heap = (x, z) => 1 + Math.floor(noise(x >> 1, 7, z >> 1) * 6);
 export function sweep(clock, x, g, z) {
   const have = pileAt(x, g, z);
   if (have <= heap(x, z) || shelter(clock, x, z) > 0) return;
+  // Pinned against a wall.
+  const wall = facing(clock, x, z);
+  if (wall && have <= front(clock, x, z, wall, true)) return;
   const to = lee(clock, x, z, 24, true);
   if (!to) return;
   setPile(x, g, z, have, have - 1);

@@ -578,7 +578,12 @@ public class SeasonEngine {
 			if (d > 0 && weather > 0) {
 				if (SnowPhysics.warm(level, x, g, z)) {
 					if (random.nextDouble() < 0.5 * weather) SnowPhysics.setDepth(level, x, g, z, Math.max(0, d - 2));
-				} else if (!CatchUp.rough() && random.nextDouble() < (clock.blizzard() ? 0.35 : storm ? 0.15 : 0.05) * weather) SnowPhysics.drift(level, clock, x, g, z, d);
+				} else if (!CatchUp.rough()) {
+					// As many gusts as the time since the last look makes, or the snow would win whenever time runs fast.
+					double wind = (clock.blizzard() ? 0.35 : storm ? 0.15 : 0.05) * weather;
+					int gusts = Math.min(20, (int) wind + (random.nextDouble() < wind - (int) wind ? 1 : 0));
+					while (gusts-- > 0 && SnowPhysics.drift(level, clock, x, g, z, SnowPhysics.depth(level, x, g, z)));
+				}
 			}
 			if (boost <= 0) return;
 			if (clock.freezing(g)) IceWork.freeze(level, chunk, x, g, z, boost);

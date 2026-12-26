@@ -338,14 +338,17 @@ export function climate(x, y, z) {
 
 /**
  * What the season took from each chunk: leaves that dropped, plants under the snow, water under the ice. Saved in the
- * world, so spring puts back exactly what winter took. One entry is three characters: height, place in the chunk, block.
- * A chunk is saved in strips two blocks wide, and only the strips that changed are written: Minecraft warns above 10 MB a
- * minute. Loading does not care how the entries are split up, so worlds from before this still open.
+ * world, so spring puts back exactly what winter took.
+ *
+ * Minecraft keeps all of it in a single record and writes the whole record again whenever anything in it changed, and warns
+ * above 10 MB a minute. So it is packed tightly, and saved together once a minute instead of all the time.
  */
-const palette = [], paletteIndex = new Map(), chunks = new Map(), dirty = new Map();
-/** Entries in one saved piece at most, ticks a changed chunk waits so its changes are saved together, and bytes a minute. */
-const PART = 5000, WAIT = 600, MOST = 6e6;
-let allowance = 0;
+const palette = [], paletteIndex = new Map(), chunks = new Map(), dirty = new Set();
+/** Characters in one saved piece at most, and ticks between two saves. */
+const PIECE = 12000;
+export const SAVE_EVERY = 1200;
+/** Chunks being saved right now, and those an older version saved that still have to be packed. */
+let saving = [], old;
 
 function loadPalette() {
   for (const [type, states] of JSON.parse(world.getDynamicProperty("palette") ?? "[]")) {
@@ -371,42 +374,87 @@ function indexOf(permutation) {
   return i;
 }
 
+const OFF = 35, LOW = -64;
+
+/** Everything of one kind together, layer by layer from the bottom, as how many places to skip and how many to fill. */
+function pack(m) {
+  const kinds = new Map();
+  for (const [at, column] of m)
+    for (const [y, i] of column) {
+      let layers = kinds.get(i);
+      if (!layers) kinds.set(i, (layers = new Map()));
+      let row = layers.get(y);
+      if (!row) layers.set(y, (row = []));
+      row.push(at);
+    }
+  const out = [];
+  for (const [i, layers] of kinds) {
+    out.push(i, layers.size);
+    let below = LOW;
+    for (const y of [...layers.keys()].sort((a, b) => a - b)) {
+      const row = layers.get(y).sort((a, b) => a - b), count = out.push(y - below, 0) - 1;
+      below = y;
+      for (let k = 0, next = 0; k < row.length; ) {
+        const from = row[k];
+        let n = 1;
+        while (row[k + n] === from + n) n++;
+        out.push(from - next, n);
+        next = from + n;
+        k += n;
+        out[count]++;
+      }
+    }
+  }
+  let s = "";
+  for (const v of out) s += String.fromCharCode(v + OFF);
+  return s;
+}
+
+function unpack(s, m) {
+  let p = 0;
+  const read = () => s.charCodeAt(p++) - OFF;
+  while (p < s.length) {
+    const i = read();
+    for (let layers = read(), y = LOW; layers > 0; layers--) {
+      y += read();
+      for (let runs = read(), at = 0; runs > 0; runs--) {
+        at += read();
+        for (let n = read(); n > 0; n--, at++) keep(m, at, y, i);
+      }
+    }
+  }
+}
+
+function keep(m, at, y, i) {
+  const column = m.get(at);
+  if (column) column.set(y, i);
+  else m.set(at, new Map([[y, i]]));
+}
+
+const piece = (id, n) => id + (n ? "," + n : "");
+
 function chunkMemory(x, z) {
-  const k = `m${x >> 4},${z >> 4}`;
+  const k = `${x >> 4},${z >> 4}`;
   let m = chunks.get(k);
   if (!m) {
     m = new Map(); // place in chunk -> Map(y -> palette index)
-    m.parts = 0;
-    m.sums = [];
-    for (; ; m.parts++) {
-      const s = world.getDynamicProperty(k + (m.parts ? "," + m.parts : ""));
-      if (typeof s !== "string") break;
-      m.sums.push(sum(s));
-      for (let i = 0; i < s.length; i += 3) {
-        const at = s.charCodeAt(i + 1) - 256;
-        if (!m.has(at)) m.set(at, new Map());
-        m.get(at).set(s.charCodeAt(i) - 512, s.charCodeAt(i + 2) - 256);
-      }
+    m.id = k;
+    m.parts = m.oldParts = 0;
+    let s = "", t;
+    while (typeof (t = world.getDynamicProperty(piece("k" + k, m.parts))) === "string") {
+      s += t;
+      m.parts++;
     }
+    unpack(s, m);
+    // Saved by a version before 1.13.2: three characters each, for height, place in the chunk and block.
+    if (!m.parts)
+      while (typeof (t = world.getDynamicProperty(piece("m" + k, m.oldParts))) === "string") {
+        for (let i = 0; i < t.length; i += 3) keep(m, t.charCodeAt(i + 1) - 256, t.charCodeAt(i) - 512, t.charCodeAt(i + 2) - 256);
+        m.oldParts++;
+      }
     chunks.set(k, m);
   }
-  m.id = k;
   return m;
-}
-
-/** A short fingerprint of a saved piece, to tell whether it has to be written again. */
-function sum(s) {
-  let a = 5381, b = 52711;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    a = (Math.imul(a, 33) ^ c) | 0;
-    b = (Math.imul(b, 31) + c) | 0;
-  }
-  return `${s.length},${a},${b}`;
-}
-
-function touch(m) {
-  if (!dirty.has(m)) dirty.set(m, system.currentTick);
 }
 
 const place = (x, z) => (x & 15) | ((z & 15) << 4);
@@ -417,7 +465,7 @@ export function remember(x, y, z, permutation) {
   const column = m.get(at), i = indexOf(permutation);
   if (column.get(y) === i) return;
   column.set(y, i);
-  touch(m);
+  dirty.add(m);
 }
 
 export function recall(x, y, z) {
@@ -429,7 +477,7 @@ export function drop(x, y, z) {
   const m = chunkMemory(x, z), column = m.get(place(x, z));
   if (!column?.delete(y)) return;
   if (!column.size) m.delete(place(x, z));
-  touch(m);
+  dirty.add(m);
 }
 
 /** Everything remembered in one column, lowest first: [y, [type, states, permutation]]. */
@@ -438,37 +486,43 @@ export function remembered(x, z) {
   return column ? [...column].sort((a, b) => a[0] - b[0]).map(([y, i]) => [y, palette[i]]) : [];
 }
 
-/** Writes what changed in a chunk, and says how many bytes that was. */
 function save(m) {
   dirty.delete(m);
-  const strips = [[], [], [], [], [], [], [], []], pieces = [];
-  for (const [at, column] of m) for (const [y, i] of column) strips[at >> 5].push(String.fromCharCode(y + 512, at + 256, i + 256));
-  for (const s of strips) for (let n = 0; n < s.length; n += PART) pieces.push(s.slice(n, n + PART).join(""));
-  let bytes = 0;
-  for (let n = 0; n < Math.max(pieces.length, m.parts); n++) {
-    const s = pieces[n], is = s && sum(s);
-    if (s && m.sums[n] === is) continue;
-    world.setDynamicProperty(m.id + (n ? "," + n : ""), s);
-    m.sums[n] = is;
-    bytes += s ? s.length * 2 : 0;
-  }
-  m.sums.length = m.parts = pieces.length;
-  return bytes;
+  const s = m.size ? pack(m) : "";
+  let n = 0;
+  for (; n * PIECE < s.length; n++) world.setDynamicProperty(piece("k" + m.id, n), s.slice(n * PIECE, (n + 1) * PIECE));
+  for (let i = n; i < m.parts; i++) world.setDynamicProperty(piece("k" + m.id, i), undefined);
+  for (let i = 0; i < m.oldParts; i++) world.setDynamicProperty(piece("m" + m.id, i), undefined);
+  m.parts = n;
+  m.oldParts = 0;
 }
 
-/** Called every five ticks: the chunks that have waited longest, as far as this minute's allowance goes. */
-export function saveSome() {
-  allowance = Math.min(allowance + MOST / 240, MOST / 60);
-  let n = 1 + (dirty.size >> 5);
-  for (const [m, since] of dirty) {
-    if (allowance <= 0 || system.currentTick - since < WAIT) return;
-    allowance -= save(m);
-    if (--n <= 0) return;
+/** Packs what an older version saved. A few chunks at a time, so nobody notices. */
+function packOld(until) {
+  if (!old) {
+    old = world.getDynamicPropertyIds().filter((id) => /^m-?\d+,-?\d+$/.test(id));
+    return;
   }
+  while (old.length && Date.now() < until) {
+    const [x, z] = old.pop().slice(1).split(",").map(Number), known = chunks.has(`${x},${z}`), m = chunkMemory(x << 4, z << 4);
+    if (m.oldParts) save(m);
+    if (!known) chunks.delete(m.id);
+  }
+}
+
+/** Called every five ticks. Once a minute everything that changed is saved, spread over a few ticks. */
+export function saveSome(tick) {
+  const until = Date.now() + 3;
+  if (tick % SAVE_EVERY === 0) saving = [...dirty];
+  while (saving.length && Date.now() < until) {
+    const m = saving.pop();
+    if (dirty.has(m)) save(m);
+  }
+  if (!saving.length && (!old || old.length)) packOld(until);
 }
 
 export function saveAll() {
-  for (const m of [...dirty.keys()]) save(m);
+  for (const m of [...dirty]) save(m);
 }
 
 /** For tests: throws away what is in memory, as if the world had been closed and opened again. */

@@ -228,7 +228,8 @@ public class SnowPhysics {
 		} else if (now >= ROOF_LIMIT && SeasonConfig.INSTANCE.roofsCollapse && collapseRoof(level, x, g, z)) {
 			return;
 		} else {
-			slide(level, x, z);
+			// Every layer finds its own way down, or a sped up winter would be full of pillars.
+			for (int i = now - was; i > 0 && slide(level, x, z) > 0; i--);
 		}
 	}
 
@@ -429,26 +430,54 @@ public class SnowPhysics {
 		return Math.max(0, best);
 	}
 
-	/** True on the side of a wall the wind hits, where it scours the ground bare. */
-	public static boolean scoured(ServerLevel level, SeasonClock clock, int x, int z) {
+	/** How far away the wall is that the wind hits next, up to six blocks. 0 = none. */
+	public static int facing(ServerLevel level, SeasonClock clock, int x, int z) {
 		int prev = windbreak(level, x, z);
 		for (int d = 1; d <= 6 && prev != NONE; d++) {
 			int h = windbreak(level, x + Math.round(clock.windX() * d), z + Math.round(clock.windZ() * d));
-			if (h != NONE && h - prev >= 2) return true;
+			if (h != NONE && h - prev >= 2) return d;
 			prev = h;
 		}
-		return false;
+		return 0;
 	}
 
-	/** Finds where something blown from here comes to rest: the first sheltered column downwind with room left. */
+	/**
+	 * How deep snow or leaves may lie that far in front of a wall the wind hits.
+	 * Leaves are pinned against it. Snow is swept away right at the wall and makes a low drift a little way out.
+	 */
+	public static int front(ServerLevel level, SeasonClock clock, int x, int z, int d, boolean leaves) {
+		// Not the same everywhere, or it looks like a hedge.
+		if (leaves) return d == 1 ? 1 + (int) (SeasonClock.noise(x, 53, z) * 5) : d == 2 ? (int) (SeasonClock.noise(x, 53, z) * 3) : 0;
+		if (d <= 1) return 0;
+		// A little higher than what lies in the open, farther upwind.
+		int g = ground(level, x, z), open = 0, n = 0;
+		for (int far = 6; far <= 10; far += 2) {
+			int ox = x - Math.round(clock.windX() * far), oz = z - Math.round(clock.windZ() * far), og = ground(level, ox, oz);
+			if (og == NONE || Math.abs(og - g) > 1) continue;
+			open += depth(level, ox, og, oz);
+			n++;
+		}
+		if (n > 0) open = Math.round((float) open / n);
+		int gap = Math.min(4, open * 3 / 10), peak = Math.min(14, open + Math.min(4, open + 1));
+		int deep = d == 2 ? gap : d == 3 ? Math.min(gap + 5, peak - 1) : d == 4 ? peak : d == 5 ? Math.max(peak - 2, 0) : Math.min(open + 1, 14);
+		// Never so much that it breaks a roof.
+		return deep >= ROOF_LIMIT && unsupportedRoof(level, x, g, z) ? ROOF_LIMIT - 1 : deep;
+	}
+
+	/** Finds where something blown from here comes to rest: the first sheltered column downwind with room left. Some of it does not get past the wall. */
 	public static BlockPos lee(ServerLevel level, SeasonClock clock, int x, int z, int reach, boolean leaves) {
 		double side = (level.random.nextDouble() - 0.5) * 0.5;
 		double dx = clock.windX() - clock.windZ() * side, dz = clock.windZ() + clock.windX() * side;
 		int spin = level.random.nextInt(3) - 1;
+		boolean stops = level.random.nextInt(4) == 0;
 		for (int d = 1; d <= reach; d++) {
 			int cx = x + (int) Math.round(dx * d) + (Math.abs(clock.windZ()) > 0.5 ? spin : 0), cz = z + (int) Math.round(dz * d) + (Math.abs(clock.windX()) > 0.5 ? spin : 0);
 			int room = shelter(level, clock, cx, cz);
-			if (room == 0) continue;
+			if (room == 0) {
+				int wall = stops ? facing(level, clock, cx, cz) : 0, y = wall > 0 ? ground(level, cx, cz) : NONE;
+				if (y != NONE && (leaves ? FallLeaves.pile(level, cx, y, cz) : depth(level, cx, y, cz)) < front(level, clock, cx, cz, wall, leaves)) return new BlockPos(cx, y, cz);
+				continue;
+			}
 			int g = ground(level, cx, cz);
 			if (g == NONE) return null;
 			int have = leaves ? FallLeaves.pile(level, cx, g, cz) : depth(level, cx, g, cz);
@@ -457,14 +486,27 @@ public class SnowPhysics {
 		return null;
 	}
 
-	/** Wind does to snow what it did to leaves: one side bare, the other buried to the roof. */
-	public static void drift(ServerLevel level, SeasonClock clock, int x, int g, int z, int d) {
-		if (level.getBlockState(new BlockPos(x, g - 1, z)).getBlock() instanceof LeavesBlock || steepRoof(level, x, g, z)) return;
+	/** What the wind sweeps off right in front of a wall swirls back and lands in the drift a little way out. */
+	private static BlockPos swirl(ServerLevel level, SeasonClock clock, int x, int g, int z, int wall) {
+		if (wall > 2 || level.random.nextInt(3) == 0) return null;
+		int back = 3 + level.random.nextInt(3) - wall, cx = x - Math.round(clock.windX() * back), cz = z - Math.round(clock.windZ() * back), y = ground(level, cx, cz);
+		if (y == NONE || Math.abs(y - g) > 1) return null;
+		int there = facing(level, clock, cx, cz);
+		return there > 0 && depth(level, cx, y, cz) < front(level, clock, cx, cz, there, false) ? new BlockPos(cx, y, cz) : null;
+	}
+
+	/** Wind does to snow what it did to leaves: little on the side it hits, and the other side buried to the roof. */
+	public static boolean drift(ServerLevel level, SeasonClock clock, int x, int g, int z, int d) {
+		if (d < 1 || level.getBlockState(new BlockPos(x, g - 1, z)).getBlock() instanceof LeavesBlock || steepRoof(level, x, g, z)) return false;
 		int room = shelter(level, clock, x, z);
-		boolean bare = room == 0 && scoured(level, clock, x, z);
-		if (d <= room || !bare && (d < 4 || level.random.nextInt(6) != 0)) return;
-		BlockPos to = lee(level, clock, x, z, 28, false);
-		if (!bare && to == null) return;
+		int wall = room == 0 ? facing(level, clock, x, z) : 0;
+		boolean bare = wall > 0;
+		if (d <= room || bare && d <= front(level, clock, x, z, wall, false) || !bare && d < 4) return false;
+		// In the open only some of the gusts take anything along.
+		if (!bare && level.random.nextInt(6) != 0) return true;
+		BlockPos to = bare ? swirl(level, clock, x, g, z, wall) : null;
+		if (to == null) to = lee(level, clock, x, z, 28, false);
+		if (!bare && to == null) return false;
 		setDepth(level, x, g, z, d - 1);
 		if (to != null) {
 			int have = depth(level, to.getX(), to.getY(), to.getZ());
@@ -476,5 +518,6 @@ public class SnowPhysics {
 			int nx = x + dir.getStepX(), nz = z + dir.getStepZ();
 			if (ground(level, nx, nz) > g) slide(level, nx, nz);
 		}
+		return true;
 	}
 }
