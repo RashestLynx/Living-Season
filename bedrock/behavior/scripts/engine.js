@@ -8,6 +8,7 @@ import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
 import * as Glacier from "./glacier.js";
+import * as Dunes from "./dunes.js";
 import * as Water from "./water.js";
 import * as Regrow from "./regrow.js";
 import * as Fire from "./fire.js";
@@ -31,7 +32,7 @@ let category;
 /** fog: ticks left of a fog somebody asked for. quiet: a morning that stays clear, because somebody chose other weather. asked: somebody chose this weather, so the drought does not cut it short. tornado: ticks until this storm brings one, or -1. */
 const state = { year: START_YEAR, speed: 1, wind: 0, storm: 0, asked: false, wet: false, thunder: false, blizzard: false, severe: false, tornado: -1, total: 0, wall: 0, food: 0, fog: 0, quiet: -1, seed: 0, look: 0, since: 0, flurry: false };
 /** Raised when an update changes how the land looks. Land painted by an older version is painted again once, and not hours later when it next falls behind. */
-const LOOK = 1;
+const LOOK = 2;
 let windTarget = 0, windLocked = false, expected = "Clear", tick = 0, note, noteUntil = 0, carry = 0, snowCarry = 0;
 /** What one visit has been costing lately, in milliseconds. */
 let cost = 0.15;
@@ -59,8 +60,10 @@ export function start() {
   W.initWorld();
   const saved = world.getDynamicProperty("clock");
   if (typeof saved === "string") Object.assign(state, JSON.parse(saved));
-  else {
-    state.wind = Math.random() * 360;
+  state.seed ||= 1 + Math.floor(Math.random() * 1e6);
+  Dunes.plant(state.seed);
+  if (typeof saved !== "string") {
+    state.wind = Dunes.heading();
     state.look = LOOK;
   }
   if (state.look !== LOOK) {
@@ -68,7 +71,6 @@ export function start() {
     // A moment later than anything painted so far.
     state.since = state.total += 1e-6;
   }
-  state.seed ||= 1 + Math.floor(Math.random() * 1e6);
   windTarget = state.wind;
   const gone = Date.now() - state.wall;
   publish();
@@ -378,6 +380,7 @@ function survey() {
   awake.clear();
   for (const c of near) awake.add(c.id);
   for (const c of behind) awake.add(c.id);
+  Dunes.awake(near);
 }
 
 /** Has this chunk missed more than this much, in seasons? */
@@ -479,6 +482,7 @@ function advance() {
   droughtLightning();
   // However busy the rest was, the season itself always gets its turn.
   live(Math.max(until, Date.now() + budget() / 2) + 3 * clamp(pace() * 2, 0.1, 1));
+  Dunes.tick(Date.now() + budget() / 4);
   // The distance comes last, and gets more once the land close by is done.
   const t = Date.now(), spare = Math.max(LEAST, began + (allowance * config.msPerTick) / 8 - t);
   Far.tick(t + (behind.length ? Math.min(spare, config.msPerTick / 2) : spare));

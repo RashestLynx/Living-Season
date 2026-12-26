@@ -43,6 +43,9 @@
   "ls:frozen_crop": {
     "sound": "grass"
   },
+  "ls:dune_sand": {
+    "sound": "sand"
+  },
   "ls:glacier": {
     "sound": "glass"
   },

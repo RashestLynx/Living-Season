@@ -8,6 +8,7 @@ import * as Snow from "./snow.js";
 import * as Leaves from "./leaves.js";
 import * as Ice from "./ice.js";
 import * as Glacier from "./glacier.js";
+import * as Dunes from "./dunes.js";
 import { players, stale, upToDate, awake, yellow, bury, tuft, pace } from "./engine.js";
 
 /**
@@ -32,7 +33,7 @@ export function paint(c, until) {
   const { replay, longAgo } = now;
   now.replay = now.longAgo = true;
   try {
-    if (!c.column && plain(c)) return true;
+    if (!c.column && plain(c)) return Dunes.begin(c, until);
     for (c.column ??= 0; c.column < 256; c.column++) {
       if (Date.now() >= until) return false;
       const x = c.x + (c.column & 15), z = c.z + (c.column >> 4);
@@ -44,7 +45,7 @@ export function paint(c, until) {
     now.replay = replay;
     now.longAgo = longAgo;
   }
-  return true;
+  return Dunes.begin(c, until);
 }
 
 /** Repeatable, so painting the same place twice changes nothing. */

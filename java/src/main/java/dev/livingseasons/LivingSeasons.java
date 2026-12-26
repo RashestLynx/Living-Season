@@ -71,6 +71,7 @@ public class LivingSeasons implements ModInitializer {
 		Winter.init();
 		ChunkMemory.init();
 		CatchUp.init();
+		Dunes.init();
 		SeasonEngine.init();
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("drifting_leaf"), DRIFTING_LEAF);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("snow_streak"), SNOW_STREAK);

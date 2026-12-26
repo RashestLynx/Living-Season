@@ -83,7 +83,7 @@ public class SeasonEngine {
 	/** Seasons elapsed since the world began. Never goes back, so chunks can tell how far behind they are. */
 	private static double total;
 	/** Raised when an update adds something to the land. Land from an older version gets it at once, and not hours later when it next falls behind. */
-	private static final int LOOK = 1;
+	private static final int LOOK = 2;
 	/** The total when this world was first opened with that update. */
 	private static double since;
 	/** Real time of the last tick. */
@@ -102,7 +102,7 @@ public class SeasonEngine {
 	public static void start(MinecraftServer server) {
 		overworld = server.overworld();
 		Save s = overworld.getAttached(SAVE);
-		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, overworld.random.nextDouble() * 360, 0, false, 0, 0, false, false, -1, 0, LOOK, 0, false);
+		if (s == null) s = new Save(SeasonConfig.INSTANCE.startYear, 1, Dunes.heading(overworld), 0, false, 0, 0, false, false, -1, 0, LOOK, 0, false);
 		year = SeasonClock.wrap(s.year);
 		speed = s.speed;
 		wind = windTarget = s.wind;
@@ -140,6 +140,7 @@ public class SeasonEngine {
 		SnowPhysics.clear();
 		CatchUp.clear();
 		Glacier.clear();
+		Dunes.clear();
 	}
 
 	public static void later(int ticks, Runnable run) {
@@ -368,6 +369,7 @@ public class SeasonEngine {
 		Avalanche.tickAll();
 		Meltwater.tick(level);
 		CatchUp.tick(level);
+		if (speed > 0) Dunes.tick(level);
 		for (ServerPlayer p : level.players()) dev.livingseasons.item.Warmth.tick(level, p);
 		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) Spoilage.tick(p);
 		droughtLightning(level);
@@ -479,6 +481,7 @@ public class SeasonEngine {
 	public static void tickChunk(ServerLevel level, LevelChunk chunk) {
 		if (level != overworld || speed <= 0) return;
 		if (!CatchUp.inReach(level, chunk) || CatchUp.behind(chunk)) return;
+		Dunes.awake(level, chunk);
 		long turn = level.getGameTime() + chunk.getPos().x * 7L + chunk.getPos().z * 5L;
 		if (turn % TIDY_EVERY == 0) {
 			int n = (int) (turn / TIDY_EVERY & 255);

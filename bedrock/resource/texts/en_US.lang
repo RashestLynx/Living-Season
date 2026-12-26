@@ -7,6 +7,7 @@ tile.ls:leaves.name=Autumn Leaves
 tile.ls:dry_grass.name=Dry Grass
 tile.ls:frozen_ground.name=Frozen Ground
 tile.ls:glacier.name=Glacier Ice
+tile.ls:dune_sand.name=Dune Sand
 tile.ls:frozen_field.name=Frozen Farmland
 tile.ls:frozen_crop.name=Frozen Crops
 tile.ls:burned_ground.name=Burned Ground

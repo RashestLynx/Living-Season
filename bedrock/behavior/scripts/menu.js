@@ -21,6 +21,7 @@ const SWITCHES = [
   ["blizzards", "Blizzards"],
   ["floods", "Spring floods"],
   ["glaciers", "Glaciers in the high mountains"],
+  ["dunes", "Dunes in the desert (they can bury a house, but break nothing)"],
   ["wildfires", "Wildfires"],
   ["severeStorms", "Severe storms"],
   ["tornadoes", "Tornadoes (tear up the land, never buildings)"],

@@ -7,6 +7,9 @@
     "ls_snow": {
       "textures": "textures/blocks/ls_snow"
     },
+    "ls_dune_sand": {
+      "textures": "textures/blocks/sand"
+    },
     "ls_dry_grass_top": {
       "textures": "textures/blocks/ls_dry_grass_top"
     },

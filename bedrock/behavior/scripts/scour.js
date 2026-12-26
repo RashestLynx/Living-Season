@@ -31,7 +31,7 @@ export function clear() {
 const loose = (t) => t === DRY || t === W.FROZEN || t === BURNED || LOOSE.test(t);
 const land = (t) => loose(t) || LAND.test(t);
 /** Nothing there, or something that grew by itself. */
-const wild = (t) => t === AIR || W.isWater(t) || (W.isPlant(t) && !W.isCrop(t) && !/_stem$|crop$/.test(t)) || W.isLoose(t) || W.isLeaf(t) || GROWN.test(t);
+const wild = (t) => t === AIR || W.isWater(t) || (W.isPlant(t) && !W.isCrop(t) && !/_stem$|crop$/.test(t)) || (W.isLoose(t) && t !== W.SAND) || W.isLeaf(t) || GROWN.test(t);
 
 export function tick(x, z, category, tear, tries = TRIES[category - 1]) {
   for (let i = 0; i < tries; i++) {

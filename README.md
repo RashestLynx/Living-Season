@@ -30,13 +30,13 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 Living Furniture out of your world's packs when you add this. Furniture that already stands in your world stays.
 
 **Coming in the next version: [deer and reindeer](#deer-and-reindeer).** The Deer Mod is moving in as well. It is already in the
-source here, but not in the downloads above yet.
+source here, but not in the downloads above yet. So are the [dunes](#dunes).
 
 ## What is new
 
 | Java | Bedrock | |
 |---|---|---|
-| Next | Next | [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
+| Next | Next | [Dunes](#dunes) that wander through the desert. [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
 | **1.11.0** | **1.14.0** | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
 | | 1.13.1 | A first try at that warning. It could still come up in big worlds |
 | 1.10.0 | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
@@ -55,6 +55,7 @@ source here, but not in the downloads above yet.
 |---|---|
 | **[Seasons](#what-happens-in-a-year)** | A 12-month calendar. Leaves turn, fall, pile up and grow back. Snow stacks, drifts and slides. Lakes freeze. Meltwater floods, ponds dry up |
 | **[Land](#grass)** | [Grass](#grass) dies in fall and returns in spring, [frost](#frost) in winter, [glaciers](#glaciers) in the mountains, burned forests that grow back |
+| **[Dunes](#dunes)** (next version) | Sand that the wind heaps up in the desert and moves along, over houses too |
 | **[Danger](#avalanches)** | [Avalanches](#avalanches), breaking [roofs](#how-to-keep-your-roof), thin ice, blizzards, wildfires |
 | **[Weather](#weather-and-wind)** | Weather that suits each month, wind you can see, [foggy mornings](#foggy-mornings), [severe storms, tornadoes and waterspouts](#severe-storms-and-tornadoes) |
 | **[Food](#food)** | Food that spoils, food poisoning, storage on ice, [fridges and freezers](#fridge-and-freezer) |
@@ -129,7 +130,7 @@ down, takes more with it, and buries what is at the bottom. Trees hold the snow 
 |---|---|
 | Plains, forests, taiga, swamps, meadows and the like | The full year |
 | Snowy land and cold mountains | The full year, but some snow stays through summer |
-| Deserts, savannas, jungles and badlands | No seasons. It never snows there: they keep their own weather, and you can farm all year |
+| Deserts, savannas, jungles and badlands | No seasons. It never snows there: they keep their own weather, and you can farm all year. Deserts have [dunes](#dunes) |
 | The Nether and the End | Nothing changes |
 
 ## Weather and wind
@@ -293,6 +294,22 @@ Ice gathers high in the mountains, thickest in hollows and valleys: blue at the 
 split by cracks that move over the year. Its lower edge creeps down in winter and draws back in summer. The highest ice
 stays all year. Where a glacier meets water, pieces break off. It keeps clear of trees and of anything you build.
 Turn it off in the settings and the ice melts away.
+
+### Dunes
+
+![Dunes in a desert](docs/dunes.jpg)
+
+*Coming in the next version.* The wind picks up sand, one layer at a time, and drops it five blocks further on. Behind anything that stands up there is no
+wind, so sand collects there, and where it gets too steep it slides. That is all it takes: dunes grow nine blocks tall or more, with a long
+slope facing the wind and a steep one behind, and wander the way the wind blows.
+
+- A dune eight blocks tall moves about half a block in a Minecraft day. Small ones are faster, and run into the big ones.
+- Every desert has dunes from the start. None starts close to a building, but one may come: it piles up against the wall, covers the house, and moves on.
+- Nothing breaks. No sand gets into a room with a roof, fields stay clear, and cactuses and bushes are back once the sand has gone.
+- Only the sand of the dunes moves. The desert under it, and any sand you place, stays as it is.
+- Dig it with a shovel. A full block gives you sand.
+
+To see them move, type `/seasons speed 100` (Bedrock: `/seasonspeed 100`), and set it back to 1 after. Turn **Dunes** off in the settings and the sand goes away wherever you are.
 
 ### Harsh winter
 
@@ -465,6 +482,7 @@ how harsh winter is, and a switch for each part of the mod.
 | Blizzards | On | Winter storms that freeze you |
 | Spring floods | On | Melting snow turns into water |
 | Glaciers | On | [Ice](#glaciers) in the high mountains |
+| Dunes | On | [Sand](#dunes) that wanders through deserts and can bury a house |
 | Wildfires | On | Lightning sets dry summer grass on fire |
 | Severe storms | On | Half of all thunderstorms |
 | Tornadoes | On | Four in ten severe storms bring one |
@@ -557,6 +575,6 @@ The mod ends up in `java/build/libs`.
 
 ## Good to know
 
-Inspired by the video ["I added seasons to Minecraft"](https://youtube.com/shorts/375YfC_kcas) by Off The Scale
+Inspired by the videos ["I added seasons to Minecraft"](https://youtube.com/shorts/375YfC_kcas) and, for the dunes, "I added wind to Minecraft" by Off The Scale
 ([@offthescaler](https://www.youtube.com/@offthescaler)). This is an unofficial fan mod, not made or approved
 by Mojang or Microsoft.

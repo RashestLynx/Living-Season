@@ -10,6 +10,7 @@
       "dev.livingseasons.test.WarmArmorTest",
       "dev.livingseasons.test.WeatherTest",
       "dev.livingseasons.test.StraySnowTest",
+      "dev.livingseasons.test.DunesTest",
       "dev.livingseasons.test.FoodTest",
       "dev.livingseasons.test.WinterTest",
       "dev.livingfurniture.test.FurnitureTest",
@@ -17,6 +18,7 @@
     ],
     "fabric-client-gametest": [
       "dev.livingseasons.test.ScreenshotTest",
+      "dev.livingseasons.test.DunesClientTest",
       "dev.livingdeer.test.FlightClientTest"
     ]
   },

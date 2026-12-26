@@ -260,7 +260,7 @@ public class CatchUp {
 			if (++column < 256) return;
 			column = 0;
 			ice = false;
-			if (until - at <= LATE) done();
+			if (until - at <= LATE) done(level);
 			return;
 		}
 		double length = Math.min(stride, until - at);
@@ -277,11 +277,12 @@ public class CatchUp {
 		column = 0;
 		at += length;
 		if (until - at > 1e-9) return;
-		done();
+		done(level);
 	}
 
-	private static void done() {
+	private static void done(ServerLevel level) {
 		chunk.setAttached(SEEN, until);
+		Dunes.begin(level, chunk);
 		QUEUE.remove(chunk);
 		chunk = null;
 	}

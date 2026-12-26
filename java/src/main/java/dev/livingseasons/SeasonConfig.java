@@ -25,6 +25,8 @@ public class SeasonConfig {
 	public boolean floods = true;
 	/** Ice that gathers in high valleys, advances in winter and retreats in summer. */
 	public boolean glaciers = true;
+	/** Sand that the wind heaps up in deserts and moves along. */
+	public boolean dunes = true;
 	public boolean wildfires = true;
 	/** Half of all thunderstorms: strong wind and lightning all around. */
 	public boolean severeStorms = true;

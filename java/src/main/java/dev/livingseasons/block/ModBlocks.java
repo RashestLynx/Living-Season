@@ -30,6 +30,9 @@ public class ModBlocks {
 		.friction(0.98F).strength(0.2F).sound(SoundType.GLASS).noOcclusion().noLootTable());
 	public static final Block GLACIER = register("glacier", GlacierBlock::new, Properties.of().mapColor(MapColor.ICE)
 		.friction(0.98F).strength(0.8F).sound(SoundType.GLASS).noLootTable());
+	/** Not solid to the game's height maps, like snow, so the land under a dune can always be found. */
+	public static final Block DUNE_SAND = register("dune_sand", DuneSandBlock::new, Properties.of().mapColor(MapColor.SAND)
+		.forceSolidOff().strength(0.5F).sound(SoundType.SAND));
 	public static final Block FLOODWATER = register("floodwater", FloodwaterBlock::new, Properties.of().mapColor(MapColor.WATER)
 		.replaceable().forceSolidOff().noCollision().strength(100F).noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
 	public static final Block WILDFIRE = register("wildfire", WildfireBlock::new, Properties.of().mapColor(MapColor.FIRE)
@@ -74,6 +77,7 @@ public class ModBlocks {
 		Items.registerBlock(THIN_ICE);
 		Items.registerBlock(GLACIER);
 		Items.registerBlock(BURNED_GROUND);
+		Items.registerBlock(DUNE_SAND);
 		Items.registerBlock(FRIDGE);
 		Items.registerBlock(FREEZER);
 		Items.registerBlock(HEATER);
@@ -87,6 +91,7 @@ public class ModBlocks {
 			e.accept(THIN_ICE);
 			e.accept(GLACIER);
 			e.accept(BURNED_GROUND);
+			e.accept(DUNE_SAND);
 		});
 	}
 }

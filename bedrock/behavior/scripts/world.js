@@ -11,10 +11,10 @@ export const rnd = (n) => Math.floor(Math.random() * n);
 export const some = (x) => Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0);
 
 export const AIR = "minecraft:air", GRASS = "minecraft:grass_block", DRY = "ls:dry_grass", BURNED = "ls:burned_ground", FROZEN = "ls:frozen_ground", FIELD = "ls:frozen_field", FROZEN_CROP = "ls:frozen_crop";
-export const SNOW = "ls:snow", PILE = "ls:leaf_pile", FLOOD = "ls:floodwater", FIRE = "ls:wildfire", THIN = "ls:thin_ice", LEAF = "ls:leaves", GLACIER = "ls:glacier";
+export const SNOW = "ls:snow", PILE = "ls:leaf_pile", FLOOD = "ls:floodwater", FIRE = "ls:wildfire", THIN = "ls:thin_ice", LEAF = "ls:leaves", GLACIER = "ls:glacier", SAND = "ls:dune_sand";
 /** Lies on the ground without being ground. */
 const LIGHT = "minecraft:light_block_14";
-const LOOSE = new Set([SNOW, PILE, FLOOD, FIRE, LIGHT, "minecraft:snow_layer"]);
+const LOOSE = new Set([SNOW, SAND, PILE, FLOOD, FIRE, LIGHT, "minecraft:snow_layer"]);
 const TALL = new Set(["tall_grass", "large_fern", "lilac", "peony", "rose_bush", "sunflower"].map((n) => "minecraft:" + n));
 /** Leaves that turn and drop. The position in this list is the ls:kind state of our own leaf block. */
 export const KINDS = ["oak_leaves", "dark_oak_leaves", "birch_leaves", "cherry_leaves", "azalea_leaves", "azalea_leaves_flowered",
@@ -321,7 +321,7 @@ export const flatTop = (c) => c.g !== NONE && !c.water && (c.stair >= 0 || !BAD_
 // ---------------------------------------------------------------- biomes
 
 const biomes = new Map();
-/** 0 = no seasons here (deserts, savannas, jungles, badlands), 1 = seasons, 2 = always cold. Plus 4 for oceans. */
+/** 0 = no seasons here (deserts, savannas, jungles, badlands), 1 = seasons, 2 = always cold. Plus 4 for oceans and 8 for deserts. */
 export function climate(x, y, z) {
   const k = key(x >> 2, z >> 2);
   let c = biomes.get(k);
@@ -334,6 +334,7 @@ export function climate(x, y, z) {
     }
     c = /desert|savanna|jungle|mesa|badlands|bamboo|hell|nether|end|cave|deep_dark/.test(id) && !/taiga/.test(id) ? 0 : /frozen|cold_|ice_|snowy|:grove|^grove|_peaks|_slopes/.test(id) ? 2 : 1;
     if (/ocean/.test(id)) c |= 4;
+    if (/:desert|^desert/.test(id)) c |= 8;
     if (biomes.size > 20000) biomes.clear();
     biomes.set(k, c);
   }
