@@ -339,9 +339,13 @@ export function climate(x, y, z) {
 /**
  * What the season took from each chunk: leaves that dropped, plants under the snow, water under the ice. Saved in the
  * world, so spring puts back exactly what winter took. One entry is three characters: height, place in the chunk, block.
+ * A chunk is saved in strips two blocks wide, and only the strips that changed are written: Minecraft warns above 10 MB a
+ * minute. Loading does not care how the entries are split up, so worlds from before this still open.
  */
-const palette = [], paletteIndex = new Map(), chunks = new Map(), dirty = new Set();
-const PART = 5000;
+const palette = [], paletteIndex = new Map(), chunks = new Map(), dirty = new Map();
+/** Entries in one saved piece at most, ticks a changed chunk waits so its changes are saved together, and bytes a minute. */
+const PART = 5000, WAIT = 600, MOST = 6e6;
+let allowance = 0;
 
 function loadPalette() {
   for (const [type, states] of JSON.parse(world.getDynamicProperty("palette") ?? "[]")) {
@@ -373,9 +377,11 @@ function chunkMemory(x, z) {
   if (!m) {
     m = new Map(); // place in chunk -> Map(y -> palette index)
     m.parts = 0;
+    m.sums = [];
     for (; ; m.parts++) {
       const s = world.getDynamicProperty(k + (m.parts ? "," + m.parts : ""));
       if (typeof s !== "string") break;
+      m.sums.push(sum(s));
       for (let i = 0; i < s.length; i += 3) {
         const at = s.charCodeAt(i + 1) - 256;
         if (!m.has(at)) m.set(at, new Map());
@@ -388,13 +394,30 @@ function chunkMemory(x, z) {
   return m;
 }
 
+/** A short fingerprint of a saved piece, to tell whether it has to be written again. */
+function sum(s) {
+  let a = 5381, b = 52711;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = (Math.imul(a, 33) ^ c) | 0;
+    b = (Math.imul(b, 31) + c) | 0;
+  }
+  return `${s.length},${a},${b}`;
+}
+
+function touch(m) {
+  if (!dirty.has(m)) dirty.set(m, system.currentTick);
+}
+
 const place = (x, z) => (x & 15) | ((z & 15) << 4);
 
 export function remember(x, y, z, permutation) {
   const m = chunkMemory(x, z), at = place(x, z);
   if (!m.has(at)) m.set(at, new Map());
-  m.get(at).set(y, indexOf(permutation));
-  dirty.add(m);
+  const column = m.get(at), i = indexOf(permutation);
+  if (column.get(y) === i) return;
+  column.set(y, i);
+  touch(m);
 }
 
 export function recall(x, y, z) {
@@ -406,7 +429,7 @@ export function drop(x, y, z) {
   const m = chunkMemory(x, z), column = m.get(place(x, z));
   if (!column?.delete(y)) return;
   if (!column.size) m.delete(place(x, z));
-  dirty.add(m);
+  touch(m);
 }
 
 /** Everything remembered in one column, lowest first: [y, [type, states, permutation]]. */
@@ -415,27 +438,37 @@ export function remembered(x, z) {
   return column ? [...column].sort((a, b) => a[0] - b[0]).map(([y, i]) => [y, palette[i]]) : [];
 }
 
+/** Writes what changed in a chunk, and says how many bytes that was. */
 function save(m) {
   dirty.delete(m);
-  let s = [];
-  for (const [at, column] of m) for (const [y, i] of column) s.push(String.fromCharCode(y + 512, at + 256, i + 256));
-  const parts = Math.ceil(s.length / PART);
-  for (let n = 0; n < Math.max(parts, m.parts); n++)
-    world.setDynamicProperty(m.id + (n ? "," + n : ""), n < parts ? s.slice(n * PART, (n + 1) * PART).join("") : undefined);
-  m.parts = parts;
+  const strips = [[], [], [], [], [], [], [], []], pieces = [];
+  for (const [at, column] of m) for (const [y, i] of column) strips[at >> 5].push(String.fromCharCode(y + 512, at + 256, i + 256));
+  for (const s of strips) for (let n = 0; n < s.length; n += PART) pieces.push(s.slice(n, n + PART).join(""));
+  let bytes = 0;
+  for (let n = 0; n < Math.max(pieces.length, m.parts); n++) {
+    const s = pieces[n], is = s && sum(s);
+    if (s && m.sums[n] === is) continue;
+    world.setDynamicProperty(m.id + (n ? "," + n : ""), s);
+    m.sums[n] = is;
+    bytes += s ? s.length * 2 : 0;
+  }
+  m.sums.length = m.parts = pieces.length;
+  return bytes;
 }
 
+/** Called every five ticks: the chunks that have waited longest, as far as this minute's allowance goes. */
 export function saveSome() {
-  // One at a time as a rule, more while a lot of land is being painted.
+  allowance = Math.min(allowance + MOST / 240, MOST / 60);
   let n = 1 + (dirty.size >> 5);
-  for (const m of dirty) {
-    save(m);
+  for (const [m, since] of dirty) {
+    if (allowance <= 0 || system.currentTick - since < WAIT) return;
+    allowance -= save(m);
     if (--n <= 0) return;
   }
 }
 
 export function saveAll() {
-  for (const m of [...dirty]) save(m);
+  for (const m of [...dirty.keys()]) save(m);
 }
 
 /** For tests: throws away what is in memory, as if the world had been closed and opened again. */
