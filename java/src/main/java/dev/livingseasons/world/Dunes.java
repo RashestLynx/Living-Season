@@ -57,6 +57,8 @@ public class Dunes {
 
 	private static class Field {
 		final LevelChunk chunk;
+		/** With dunes turned off: has it been cleared? */
+		boolean swept;
 		final BitSet desert = new BitSet(256);
 		double done;
 
@@ -354,12 +356,16 @@ public class Dunes {
 
 	/** Gives land its first dunes, once. The chunks around it have to be there. */
 	static void begin(ServerLevel level, LevelChunk chunk) {
+		begin(level, chunk, false);
+	}
+
+	/** any: is it known that some of it is desert? */
+	private static void begin(ServerLevel level, LevelChunk chunk, boolean any) {
 		if (!SeasonConfig.INSTANCE.dunes || chunk.hasAttached(BLOWN)) return;
 		int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-		// Most land is no desert, and nine looks are enough to tell.
-		boolean any = false;
-		for (int i = 0; i < 9 && !any; i++) {
-			int x = x0 + 1 + i % 3 * 7, z = z0 + 1 + i / 3 * 7;
+		// Most land is no desert. Biomes are four blocks wide, so sixteen looks are enough to tell.
+		for (int i = 0; i < 16 && !any; i++) {
+			int x = x0 + 2 + i % 4 * 4, z = z0 + 2 + i / 4 * 4;
 			any = level.getBiome(new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15) + 1, z)).is(Biomes.DESERT);
 		}
 		if (!any) return;
@@ -413,11 +419,14 @@ public class Dunes {
 			if (SnowPhysics.chunk(level, f.chunk.getPos().getMinBlockX(), f.chunk.getPos().getMinBlockZ()) != f.chunk) continue;
 			Double blown = f.chunk.getAttached(BLOWN);
 			if (!SeasonConfig.INSTANCE.dunes) {
-				if (blown != null) end(level, f.chunk);
+				// Sand may also have blown in before the chunk got dunes of its own.
+				if (blown != null || !f.swept) end(level, f.chunk);
+				f.swept = true;
 				continue;
 			}
+			f.swept = false;
 			if (blown == null) {
-				if (i - start < work.size()) begin(level, f.chunk);
+				if (i - start < work.size()) begin(level, f.chunk, true);
 				continue;
 			}
 			f.done = Math.max(Math.max(f.done, blown), total - MOST_DAYS / days);

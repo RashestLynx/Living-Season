@@ -26,10 +26,11 @@ const CLEAR = 5, FULL = 16;
 const DESERT = 8, CACTUS = /^minecraft:cactus/;
 const WILD = /^minecraft:(sand|red_sand|sandstone|stone|granite|diorite|andesite|tuff|deepslate|dirt|grass_block|gravel|clay|cactus|cactus_flower)$/;
 
-/** Up to when the wind has worked on a chunk, in seasons, and what of that is saved. Land without it has no dunes yet. */
+/** Up to when the wind has worked on a chunk, in seasons, and what of that is saved. Land without it has no dunes yet, and BEGUN is land with some sand on it that has yet to get its first dunes. */
+const BEGUN = -1;
 const blown = new Map(), saved = new Map();
 /** Desert that is awake, and which of the chunks have any. */
-let fields = new Set(), work = [], turn = 0;
+let fields = new Map(), work = [], turn = 0;
 /** Layers that blew out over the edge. As many blow in on the other side, or the desert would run out of sand. */
 let adrift = 0;
 let seed = 1;
@@ -83,6 +84,11 @@ const desert = (x, z) => {
   const g = col(x, z).g;
   return g !== NONE && (W.climate(x, g, z) & DESERT) > 0;
 };
+/** Is any of this chunk desert? Biomes are four blocks wide, so sixteen looks miss none: sand may lie in the smallest corner, and has to be looked after there. */
+function anyDesert(c) {
+  for (let i = 0; i < 16; i++) if (desert(c.x + (i & 3) * 4 + 2, c.z + (i >> 2) * 4 + 2)) return true;
+  return false;
+}
 /** Awake, and desert. */
 const open = (x, z) => fields.has(W.key(x >> 4, z >> 4)) && desert(x, z);
 
@@ -113,6 +119,9 @@ export function setDepth(x, z, layers) {
       break;
     }
   if (layers === old) return old;
+  // Whatever happens next, it is known that there is sand here to take away again.
+  const id = layers > old && fields.get(W.key(x >> 4, z >> 4));
+  if (id && last(id) === undefined) mark(id, BEGUN);
   const cells = (Math.max(old, layers) + 7) >> 3;
   // Top down when shrinking and bottom up when growing, so nothing is ever left hanging.
   for (let k = 0; k < cells; k++) {
@@ -135,6 +144,9 @@ export function setDepth(x, z, layers) {
   return layers;
 }
 
+/** What a cactus can stand next to. */
+const beside = (t) => t === AIR || W.isLight(t) || (W.isPlant(t) && !CACTUS.test(t));
+
 /** Puts back what grew here. A cactus waits until there is no sand beside it either. */
 function restore(x, z) {
   for (const [y, [type, , permutation]] of W.remembered(x, z)) {
@@ -143,7 +155,7 @@ function restore(x, z) {
     const there = typeAt(x, y, z);
     if (there === SAND || there === "") return;
     if (there === AIR) {
-      if (cactus && SIDES.some(([dx, dz]) => typeAt(x + dx, y, z + dz) !== AIR)) return;
+      if (cactus && SIDES.some(([dx, dz]) => !beside(typeAt(x + dx, y, z + dz)))) return;
       const under = typeAt(x, y - 1, z);
       if (cactus ? /sand$|cactus$/.test(under) && under !== SAND : /sand|dirt|grass_block|terracotta/.test(under)) {
         W.put(x, y, z, permutation);
@@ -264,11 +276,9 @@ export function first(x, z) {
 
 /** Gives a chunk {id, x, z} its first dunes, once. Goes on where it stopped when time ran out. True once it is done. */
 export function begin(c, until) {
-  if (!config.dunes || last(c.id) !== undefined) return true;
+  if (!config.dunes || last(c.id) >= 0) return true;
   if (!c.kept) {
-    let any = false;
-    for (let i = 0; i < 9 && !any; i++) any = desert(c.x + 1 + (i % 3) * 7, c.z + 1 + Math.floor(i / 3) * 7);
-    if (!any) return true;
+    if (!anyDesert(c)) return true;
     c.kept = [];
     c.look = c.lay = 0;
   }
@@ -279,6 +289,7 @@ export function begin(c, until) {
     const x = c.x - FULL + (c.look % wide) * 4, z = c.z - FULL + Math.floor(c.look / wide) * 4, at = look(x, z);
     if (at.g !== NONE && !(WILD.test(at.top) && coverable(typeAt(x, at.land, z)) && desert(x, z))) c.kept.push([x, z]);
   }
+  if (last(c.id) === undefined) mark(c.id, BEGUN);
   for (; c.lay < 256; c.lay++) {
     if (Date.now() >= until) return false;
     const x = c.x + (c.lay & 15), z = c.z + (c.lay >> 4), d = first(x, z);
@@ -295,22 +306,29 @@ export function begin(c, until) {
 
 /** With dunes turned off the sand goes, and the land is as it was. */
 function end(c) {
-  for (let i = 0; i < 256; i++) if (depth(c.x + (i & 15), c.z + (i >> 4))) setDepth(c.x + (i & 15), c.z + (i >> 4), 0);
-  mark(c.id, undefined);
+  if (Date.now() < c.again) return;
+  let waits = false;
+  for (let i = 0; i < 256; i++) {
+    const x = c.x + (i & 15), z = c.z + (i >> 4);
+    if (depth(x, z)) setDepth(x, z, 0);
+    else restore(x, z);
+    waits ||= W.remembered(x, z).some(([, [type]]) => CACTUS.test(type));
+  }
+  // A cactus at the edge of what is awake cannot come back before the land beside it is.
+  if (waits) c.again = Date.now() + 5000;
+  else mark(c.id, undefined);
 }
 
 // ---------------------------------------------------------------- ticking
 
 /** The chunks {id, x, z} that are awake now. */
 export function awake(near) {
-  fields = new Set();
+  fields = new Map();
   const old = new Map(work.map((c) => [c.id, c]));
   work = [];
   for (const c of near) {
-    fields.add(W.key(c.x >> 4, c.z >> 4));
-    let any = old.has(c.id);
-    for (let i = 0; i < 9 && !any; i++) any = desert(c.x + 1 + (i % 3) * 7, c.z + 1 + Math.floor(i / 3) * 7);
-    if (any) work.push(old.get(c.id) ?? { id: c.id, x: c.x, z: c.z });
+    fields.set(W.key(c.x >> 4, c.z >> 4), c.id);
+    if (old.has(c.id) || anyDesert(c)) work.push(old.get(c.id) ?? { id: c.id, x: c.x, z: c.z });
   }
 }
 
@@ -324,7 +342,7 @@ export function tick(until) {
       if (had !== undefined) end(c);
       continue;
     }
-    if (had === undefined) {
+    if (!(had >= 0)) {
       begin(c, until);
       continue;
     }
