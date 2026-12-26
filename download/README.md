@@ -20,6 +20,7 @@ world before you go back to one.
 
 | Version | Download |
 |---|---|
+| 1.13.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/61b7df94c4745a3703623c71cbf7ec1abff2a4cc/download/living-seasons-bedrock.mcaddon) |
 | 1.12.1 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/bd2adb8254fa0f2e2756c6a05327fa5b9837fa88/download/living-seasons-bedrock.mcaddon) |
 | 1.12.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/edded349d8537b6ba1c6a19e058f30b4f5007689/download/living-seasons-bedrock.mcaddon) |
 | 1.11.0 | [living-seasons-bedrock.mcaddon](https://raw.githubusercontent.com/RashestLynx/Living-Season/381487df02b8daf58e68675932a6e5b540e82ad6/download/living-seasons-bedrock.mcaddon) |
