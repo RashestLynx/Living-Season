@@ -13,11 +13,13 @@
   "entrypoints": {
     "main": [
       "dev.livingseasons.LivingSeasons",
-      "dev.livingfurniture.LivingFurniture"
+      "dev.livingfurniture.LivingFurniture",
+      "dev.livingdeer.LivingDeer"
     ],
     "client": [
       "dev.livingseasons.client.LivingSeasonsClient",
-      "dev.livingfurniture.client.LivingFurnitureClient"
+      "dev.livingfurniture.client.LivingFurnitureClient",
+      "dev.livingdeer.client.LivingDeerClient"
     ]
   },
   "mixins": [
@@ -30,6 +32,7 @@
     "fabric-api": "*"
   },
   "breaks": {
-    "living_furniture": "*"
+    "living_furniture": "*",
+    "deermod": "*"
   }
 }

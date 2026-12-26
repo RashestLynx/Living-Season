@@ -147,9 +147,9 @@ public class Winter {
 
 	// ---------------------------------------------------------------- animals
 
-	/** Most animals are somewhere warmer. Those already here, and yours above all, are left alone. */
+	/** Most animals are somewhere warmer. Those already here, and yours above all, are left alone. Reindeer like it here. */
 	public static boolean gone(Mob mob, LevelAccessor level, EntitySpawnReason why) {
-		if (harsh() == 0 || mob.getType().getCategory() != MobCategory.CREATURE || why != EntitySpawnReason.NATURAL && why != EntitySpawnReason.CHUNK_GENERATION) return false;
+		if (harsh() == 0 || mob.getType().getCategory() != MobCategory.CREATURE || why != EntitySpawnReason.NATURAL && why != EntitySpawnReason.CHUNK_GENERATION || mob instanceof dev.livingdeer.Reindeer) return false;
 		if (mob.level().dimension() != Level.OVERWORLD || !SeasonClock.current.freezing(mob.getBlockY()) || !Seasonal.is(level.getBiome(mob.blockPosition()).value())) return false;
 		return mob.getRandom().nextFloat() >= WILD;
 	}

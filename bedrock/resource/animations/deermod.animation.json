@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.deermod.walk": {
+      "loop": true,
+      "bones": {
+        "right_hind_leg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17 + 0) * 48 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "left_hind_leg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17 + 180) * 48 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "right_front_leg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17 + 180) * 48 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "left_front_leg": {
+          "rotation": [
+            "math.cos(query.modified_distance_moved * 38.17 + 0) * 48 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            "math.clamp((query.modified_move_speed - 0.5) * 230, 0, 125)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.deermod.chimes": {
+      "loop": true,
+      "animation_length": 0.6,
+      "sound_effects": {
+        "0.0": {
+          "effect": "chime"
+        }
+      }
+    },
+    "animation.deermod.baby_head": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "scale": 1.35
+        }
+      }
+    },
+    "animation.deermod.fly": {
+      "loop": true,
+      "bones": {
+        "right_front_leg": {
+          "rotation": [
+            "-31 + math.sin(query.life_time * 400) * 31",
+            0,
+            0
+          ]
+        },
+        "left_front_leg": {
+          "rotation": [
+            "-20 + math.sin(query.life_time * 400) * 31",
+            0,
+            0
+          ]
+        },
+        "right_hind_leg": {
+          "rotation": [
+            "31 - math.sin(query.life_time * 400) * 31",
+            0,
+            0
+          ]
+        },
+        "left_hind_leg": {
+          "rotation": [
+            "20 - math.sin(query.life_time * 400) * 31",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

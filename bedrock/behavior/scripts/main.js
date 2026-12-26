@@ -14,6 +14,7 @@ import { ate, tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
 import * as Heater from "./heater.js";
 import * as Furniture from "./furniture/main.js";
+import * as Reindeer from "./reindeer.js";
 import { tickWinter, tooCold, lookAgain } from "./winter.js";
 import * as Survive from "./survive.js";
 
@@ -46,6 +47,7 @@ world.afterEvents.worldLoad.subscribe(() => {
   every(walkOnIce);
   every(tickFood);
   every(Fridge.tickDoors);
+  every(Reindeer.tick);
   every(tickWinter);
 });
 system.beforeEvents.shutdown.subscribe(() => {

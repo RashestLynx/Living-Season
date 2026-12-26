@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.deermod.snow_trail": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "flying": "query.property('deermod:flying')"
+            }
+          ]
+        },
+        "flying": {
+          "particle_effects": [
+            {
+              "effect": "snow_trail"
+            }
+          ],
+          "transitions": [
+            {
+              "default": "!query.property('deermod:flying')"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

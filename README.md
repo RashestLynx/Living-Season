@@ -6,7 +6,7 @@ spoils, winter is a fight, and storms bring tornadoes. With heaters and furnitur
 
 **[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) · [Everything in it](#everything-in-it) ·
 [The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) · [Heaters](#heaters) · [Furniture](#furniture) ·
-[Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
+[Deer and reindeer](#deer-and-reindeer) · [Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
 
@@ -29,10 +29,14 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 **Living Furniture is part of it now, too.** On Java, take the old Living Furniture jar out of your `mods` folder. On Bedrock, take
 Living Furniture out of your world's packs when you add this. Furniture that already stands in your world stays.
 
+**Coming in the next version: [deer and reindeer](#deer-and-reindeer).** The Deer Mod is moving in as well. It is already in the
+source here, but not in the downloads above yet.
+
 ## What is new
 
 | Java | Bedrock | |
 |---|---|---|
+| Next | Next | [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
 | **1.11.0** | **1.14.0** | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
 | | 1.13.1 | A first try at that warning. It could still come up in big worlds |
 | 1.10.0 | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
@@ -58,6 +62,7 @@ Living Furniture out of your world's packs when you add this. Furniture that alr
 | **[Staying warm](#staying-warm)** | A warmth bar, 24 pieces of [warm armor](#warm-armor), torches that light your way in your hand |
 | **[Heaters](#heaters)** | Coal stoves that warm a whole house. Two side by side join into a long one that reaches farther |
 | **[Furniture](#furniture)** | Couches that join up, chairs to sit on, tables, nightstands, lamps and chandeliers: 68 pieces |
+| **[Deer and reindeer](#deer-and-reindeer)** (next version) | Shy deer to hunt, venison to cook, and rare reindeer you can tame, saddle and fly |
 | **[Footprints](#footprints)** | Different tracks for people, hooves, paws and chickens |
 | **Control** | [Settings](#settings) for all of it inside the game, and [commands](#commands) |
 
@@ -395,6 +400,29 @@ three times to take it down.
 The fridge and freezer are the [ones of this mod](#fridge-and-freezer). Those that Living Furniture put in your world keep working.
 
 ![The same room at night](docs/furniture-night.jpg)
+
+## Deer and reindeer
+
+*In the next version, not in the downloads yet.*
+
+![A reindeer calf, a saddled reindeer with a rider, a fawn, a doe and a buck](docs/deer.jpg)
+
+| | Deer | Reindeer |
+|---|---|---|
+| **Lives in** | Forests, taiga, plains | Snowy places, alone and rare |
+| **Behavior** | Runs from people and wolves. Sneak to get close | Calm |
+| **Eats** | Apples, wheat, carrots | Golden carrots, glow lichen, sweet berries |
+| **Drops** | 1 to 3 venison, up to 2 leather | 2 or 3 venison, up to 2 leather, its saddle |
+
+- **Venison** is as filling as beef, and steak once it is cooked in a furnace, a smoker or on a campfire. It [spoils](#food) just as fast, so put it in the freezer.
+- **Tame a reindeer** with the food it likes. Each try works one time in three. Then put a saddle on it. Shears take the saddle off.
+- **Fly it.** Hold jump to take off and climb, and go forward to fly where you look. Look down and fly to the ground to land. On the ground it rides like a horse.
+- **Falling off** in the air gives you slow falling, and reindeer never get hurt by a fall.
+- **In winter** deer are as scarce as other animals and have no young. Reindeer do not mind the cold at all.
+
+![Flying a reindeer, with snowflakes behind it](docs/reindeer.jpg)
+
+The names in the game are those of the Deer Mod, so on Bedrock the animals already in your world stay when you take that pack out and use this one.
 
 ## How to keep your roof
 

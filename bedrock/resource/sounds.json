@@ -1,0 +1,39 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "deermod:deer": {
+        "volume": 0.8,
+        "pitch": [
+          1.2,
+          1.4
+        ],
+        "events": {
+          "hurt": "mob.llama.hurt",
+          "death": "mob.llama.death",
+          "step": {
+            "sound": "mob.llama.step",
+            "volume": 0.15,
+            "pitch": 1.0
+          }
+        }
+      },
+      "deermod:reindeer": {
+        "volume": 0.8,
+        "pitch": [
+          0.8,
+          1.0
+        ],
+        "events": {
+          "hurt": "mob.llama.hurt",
+          "death": "mob.llama.death",
+          "step": {
+            "sound": "mob.llama.step",
+            "volume": 0.15,
+            "pitch": 1.0
+          },
+          "ambient": "mob.horse.breathe"
+        }
+      }
+    }
+  }
+}

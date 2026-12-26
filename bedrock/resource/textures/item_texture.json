@@ -139,6 +139,18 @@
     },
     "lf_pink_couch": {
       "textures": "textures/items/lf_pink_couch"
+    },
+    "deermod_venison": {
+      "textures": "textures/items/deermod/venison"
+    },
+    "deermod_cooked_venison": {
+      "textures": "textures/items/deermod/cooked_venison"
+    },
+    "deermod_deer_spawn_egg": {
+      "textures": "textures/items/deermod/deer_spawn_egg"
+    },
+    "deermod_reindeer_spawn_egg": {
+      "textures": "textures/items/deermod/reindeer_spawn_egg"
     }
   }
 }

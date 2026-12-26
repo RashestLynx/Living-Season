@@ -1,0 +1,58 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "deermod:reindeer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/deermod/reindeer",
+        "baby": "textures/entity/deermod/calf"
+      },
+      "geometry": {
+        "default": "geometry.deermod.reindeer"
+      },
+      "animations": {
+        "walk": "animation.deermod.walk",
+        "look": "animation.common.look_at_target",
+        "baby_head": "animation.deermod.baby_head",
+        "fly": "animation.deermod.fly",
+        "snow_trail": "controller.animation.deermod.snow_trail",
+        "chimes": "animation.deermod.chimes"
+      },
+      "scripts": {
+        "scale": "1.15",
+        "animate": [
+          {
+            "walk": "!query.property('deermod:flying')"
+          },
+          "look",
+          {
+            "baby_head": "query.is_baby"
+          },
+          {
+            "fly": "query.property('deermod:flying')"
+          },
+          "snow_trail",
+          {
+            "chimes": "query.property('deermod:flying')"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.deermod.reindeer"
+      ],
+      "particle_effects": {
+        "snow_trail": "deermod:snow_trail"
+      },
+      "sound_effects": {
+        "chime": "deermod.reindeer.chime"
+      },
+      "spawn_egg": {
+        "texture": "deermod_reindeer_spawn_egg",
+        "texture_index": 0
+      }
+    }
+  }
+}

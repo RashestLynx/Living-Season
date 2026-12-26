@@ -26,7 +26,7 @@ const GRAIN = food("wheat"), SEEDS = food("wheat_seeds", "beetroot_seeds", "melo
 const BREEDS = {
   "minecraft:cow": GRAIN, "minecraft:mooshroom": GRAIN, "minecraft:sheep": GRAIN, "minecraft:goat": GRAIN,
   "minecraft:pig": food("carrot", "potato", "beetroot"), "minecraft:chicken": SEEDS,
-  "minecraft:rabbit": food("carrot", "golden_carrot", "dandelion"),
+  "minecraft:rabbit": food("carrot", "golden_carrot", "dandelion"), "deermod:deer": food("apple", "wheat", "carrot"),
 };
 const ANIMALS = new Set([...Object.keys(BREEDS), ...["horse", "donkey", "llama", "fox", "wolf", "armadillo"].map((n) => "minecraft:" + n)]);
 
@@ -144,7 +144,7 @@ export function refuses(player, target, itemStack) {
   return true;
 }
 
-/** Most animals are somewhere warmer. Those already here, and yours above all, are left alone. */
+/** Most animals are somewhere warmer. Those already here, and yours above all, are left alone. Reindeer like it here. */
 export function spawned(entity, cause) {
   if (!harsh() || cause !== "Spawned" || !ANIMALS.has(entity.typeId) || entity.dimension.id !== "minecraft:overworld") return;
   const { x, y, z } = entity.location;

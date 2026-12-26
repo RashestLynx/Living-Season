@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "deermod:deer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/deermod/deer",
+        "baby": "textures/entity/deermod/fawn"
+      },
+      "geometry": {
+        "default": "geometry.deermod.deer"
+      },
+      "animations": {
+        "walk": "animation.deermod.walk",
+        "look": "animation.common.look_at_target",
+        "baby_head": "animation.deermod.baby_head"
+      },
+      "scripts": {
+        "scale": "1.0",
+        "animate": [
+          "walk",
+          "look",
+          {
+            "baby_head": "query.is_baby"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.deermod.deer"
+      ],
+      "spawn_egg": {
+        "texture": "deermod_deer_spawn_egg",
+        "texture_index": 0
+      }
+    }
+  }
+}

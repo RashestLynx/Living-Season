@@ -12,10 +12,12 @@
       "dev.livingseasons.test.StraySnowTest",
       "dev.livingseasons.test.FoodTest",
       "dev.livingseasons.test.WinterTest",
-      "dev.livingfurniture.test.FurnitureTest"
+      "dev.livingfurniture.test.FurnitureTest",
+      "dev.livingdeer.test.DeerTest"
     ],
     "fabric-client-gametest": [
-      "dev.livingseasons.test.ScreenshotTest"
+      "dev.livingseasons.test.ScreenshotTest",
+      "dev.livingdeer.test.FlightClientTest"
     ]
   },
   "depends": {

@@ -1,0 +1,8 @@
+{
+  "entity.deermod.deer": "Deer",
+  "entity.deermod.reindeer": "Reindeer",
+  "item.deermod.venison": "Raw Venison",
+  "item.deermod.cooked_venison": "Cooked Venison",
+  "item.deermod.deer_spawn_egg": "Deer Spawn Egg",
+  "item.deermod.reindeer_spawn_egg": "Reindeer Spawn Egg"
+}
