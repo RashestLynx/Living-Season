@@ -138,7 +138,8 @@ public class VideoClaimsTest {
 					lee += FallLeaves.pile(level, s.ox + d, s.y, s.oz + z);
 					windward += FallLeaves.pile(level, s.ox - d, s.y, s.oz + z);
 				}
-				check(lee > 60 && lee > windward * 2, "wind piles them behind every wall", "layers: lee " + lee + ", windward " + windward);
+				// The side the wind hits holds a low row of pinned leaves, 2 to 3 deep on average. The big pile is behind.
+				check(lee > 60 && lee > windward * 1.3 && windward > 11 && windward < 80, "wind piles them behind every wall", "layers: lee " + lee + ", windward " + windward);
 				double pinned = 0;
 				StringBuilder rows = new StringBuilder();
 				for (int x = -14; x <= -8; x++) {

@@ -215,34 +215,39 @@ public class WeatherTest {
 		}
 		ServerLevel level = helper.getLevel();
 		BlockPos at = helper.absolutePos(new BlockPos(0, 1, 0)).atY(150);
+		// What is thrown out of the loaded land stops in mid-air, so load all it can reach.
+		for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) level.setChunkForced((at.getX() >> 4) + x, (at.getZ() >> 4) + z, true);
 		roof(level, at, 9, Blocks.STONE.defaultBlockState());
 		BlockPos floor = at.above(4);
 		var out = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
 		var in = net.minecraft.world.entity.EntityType.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
 		out.snapTo(floor.getX() + 4.5, floor.getY(), floor.getZ() + 0.5);
 		in.snapTo(floor.getX() - 3.5, floor.getY(), floor.getZ() + 0.5);
-		level.addFreshEntity(out);
-		level.addFreshEntity(in);
-		// It must be the wind that moves them, not their own feet.
-		out.removeAllGoals(g -> true);
-		in.removeAllGoals(g -> true);
+		helper.runAfterDelay(40, () -> {
+			level.addFreshEntity(out);
+			level.addFreshEntity(in);
+			// It must be the wind that moves them, not their own feet.
+			out.removeAllGoals(g -> true);
+			in.removeAllGoals(g -> true);
+		});
 		for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) level.setBlock(floor.offset(dx, 3, dz), Blocks.OAK_PLANKS.defaultBlockState(), 2);
 		Tornado here = new Tornado(floor.getX(), floor.getZ(), 0, 0, 300, 1000, 5, false, 0);
 		double[] high = {0};
-		for (int i = 1; i <= 60; i++) helper.runAfterDelay(i, () -> {
+		for (int i = 1; i <= 60; i++) helper.runAfterDelay(40 + i, () -> {
 			Twister.rage(level, here);
 			high[0] = Math.max(high[0], out.getY() - floor.getY());
 		});
 		int count = hits, made = formed;
 		double close = least, far = most;
-		helper.runAfterDelay(65, () -> {
+		helper.runAfterDelay(105, () -> {
 			int planks = 0;
 			for (int dx = -5; dx <= -2; dx++) for (int dz = -2; dz <= 2; dz++) if (level.getBlockState(floor.offset(dx, 3, dz)).is(Blocks.OAK_PLANKS)) planks++;
 			boolean calm = in.getY() - floor.getY() < 1.5 && Math.abs(in.getX() - floor.getX() + 3.5) < 6;
+			boolean loaded = level.isPositionEntityTicking(out.blockPosition());
 			out.discard();
 			in.discard();
 			for (BlockPos p : BlockPos.betweenClosed(at.offset(-9, 3, -9), at.offset(9, 8, 9))) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
-			boolean ok = Math.abs(count - 4000) < 200 && made > 1900 && close >= Tornado.NEAREST - 1 && far < 320 && high[0] > 5 && planks == 20 && calm;
+			boolean ok = Math.abs(count - 4000) < 200 && made > 1900 && close >= Tornado.NEAREST - 1 && far < 320 && high[0] > 5 && planks == 20 && calm && loaded;
 			String text = "%d of 10000 storms, %d of 2000 found room, closest %.0f, furthest start %.0f, cow outside flew %.1f high, cow inside calm %s, roof %d of 20".formatted(count, made, close, far, high[0], calm, planks);
 			System.out.println("[claim " + (ok ? "ok]   " : "FAIL] ") + "tornadoes: " + text);
 			if (ok) helper.succeed();
