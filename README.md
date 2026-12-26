@@ -5,7 +5,7 @@ slides and breaks roofs, spring floods the valley, and summer drought catches fi
 spoils, winter is a fight, and storms bring tornadoes. With heaters and furniture for the house you sit it out in. For Java and Bedrock.
 
 **[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) · [Everything in it](#everything-in-it) ·
-[The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) · [Heaters](#heaters) · [Furniture](#furniture) ·
+[The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) · [Heaters](#heaters) · [Furniture](#furniture) · [Cooking](#cooking) ·
 [Deer and reindeer](#deer-and-reindeer) · [Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
@@ -18,9 +18,9 @@ These links always give you the newest version, with everything in it: seasons, 
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.12.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.13.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.15.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.16.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -36,7 +36,8 @@ packs when you add this. Deer and reindeer that are already in your world stay.
 
 | Java | Bedrock | |
 |---|---|---|
-| **1.12.0** | **1.15.0** | [Dunes](#dunes) that wander through the desert. [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
+| **1.13.0** | **1.16.0** | [Sixteen new kinds of furniture](#furniture) for the kitchen, bathroom, living room and study. [A stove that cooks](#cooking) 26 dishes, and a cookbook. On Java, walking on a dune no longer leaves blue snow prints |
+| 1.12.0 | 1.15.0 | [Dunes](#dunes) that wander through the desert. [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
 | 1.11.0 | 1.14.0 | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
 | | 1.13.1 | A first try at that warning. It could still come up in big worlds |
 | 1.10.0 | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
@@ -62,7 +63,8 @@ packs when you add this. Deer and reindeer that are already in your world stay.
 | **[Winter](#winter)** | No farming, snow that kills crops, and a [harsh winter](#harsh-winter) with cold, firewood and scarce animals |
 | **[Staying warm](#staying-warm)** | A warmth bar, 24 pieces of [warm armor](#warm-armor), torches that light your way in your hand |
 | **[Heaters](#heaters)** | Coal stoves that warm a whole house. Two side by side join into a long one that reaches farther |
-| **[Furniture](#furniture)** | Couches that join up, chairs to sit on, tables, nightstands, lamps and chandeliers: 68 pieces |
+| **[Furniture](#furniture)** | A whole house of it: couches, chairs, tables, lamps, kitchen counters, a stove, sinks, a bathtub, desks, bookcases, TVs and more: 187 pieces |
+| **[Cooking](#cooking)** | Mix ingredients in the stove and get one of 26 dishes, from bacon and eggs to chocolate cake |
 | **[Deer and reindeer](#deer-and-reindeer)** | Shy deer to hunt, venison to cook, and rare reindeer you can tame, saddle and fly |
 | **[Footprints](#footprints)** | Different tracks for people, hooves, paws and chickens |
 | **Control** | [Settings](#settings) for all of it inside the game, and [commands](#commands) |
@@ -391,7 +393,9 @@ down and the coal it has not burned yet drops out.
 
 ## Furniture
 
-![All the furniture](docs/furniture.png)
+![Couches, chairs, tables, nightstands, lamps and chandeliers](docs/furniture.png)
+
+![The sixteen newer kinds](docs/furniture-new.png)
 
 - **Couches** in 16 colors. Side by side they become one long couch, of any colors. Put one in front of another, facing
   sideways, and you get a corner couch. Use a dye on a couch to recolor it.
@@ -400,6 +404,14 @@ down and the coal it has not burned yet drops out.
 - **Nightstands** have a drawer with 27 slots.
 - **Lamps and chandeliers** turn on and off with a click. Chandeliers are iron, gold or copper and hang from the ceiling.
   A chandelier lights a whole room, about 17 blocks across, but not past its walls.
+- **Stools, benches and armchairs** to sit on as well, and so are the toilet and the bathtub. Benches join into a long one.
+  Armchairs come in 16 colors and take a dye, like couches.
+- **Desks, dressers, bookcases, kitchen counters and wall cabinets** in all 12 kinds of wood. All of them hold things.
+- **Sinks:** click one with an empty bucket or glass bottle to fill it.
+- **TVs** side by side become one wide screen. One click turns all of it on or off.
+- **Bathtubs** side by side make a long one. **Floor lamps** turn on and off with a click.
+- **The trash can** destroys what is in it when you close it. There is no way back.
+- **The stove** [cooks](#cooking).
 
 | | Top row | Middle row | Bottom row | Makes |
 |---|---|---|---|---|
@@ -410,13 +422,62 @@ down and the coal it has not burned yet drops out.
 | Nightstand | planks, planks, planks | planks, chest, planks | stick, –, stick | 1 |
 | Lamp | wool, wool, wool | wool, torch, wool | –, stick, – | 1 |
 | Chandelier | –, ingot, – | torch, ingot, torch | ingot, ingot, ingot | 1 |
+| Stool | planks, planks | stick, stick | | 2 |
+| Bench | slab, slab, slab | stick, –, stick | | 2 |
+| Armchair | wool, – | wool, wool | planks, planks | 1 |
+| Desk | planks, planks, planks | planks, chest, stick | planks, –, stick | 1 |
+| Dresser | planks, planks, planks | chest, planks, chest | planks, planks, planks | 1 |
+| Bookcase | planks, book, planks | planks, –, planks | planks, book, planks | 1 |
+| Kitchen counter | polished andesite ×3 | planks, chest, planks | planks, planks, planks | 1 |
+| Wall cabinet | planks, planks, planks | planks, chest, planks | planks, planks, planks | 1 |
+| Kitchen sink | polished andesite, iron ingot, polished andesite | planks, bucket, planks | planks, planks, planks | 1 |
+| Stove | iron ingot ×3 | iron ingot, furnace, iron ingot | iron ingot ×3 | 1 |
+| Floor lamp | lamp | iron ingot | iron ingot | 1 |
+| TV | iron ingot ×3 | glass pane, redstone, glass pane | iron ingot ×3 | 1 |
+| Toilet | white concrete, –, – | white concrete, bucket, white concrete | –, white concrete, – | 1 |
+| Bathtub | iron ingot, –, – | white concrete, bucket, white concrete | white concrete ×3 | 1 |
+| Bathroom sink | –, iron ingot, – | white concrete, bucket, white concrete | –, white concrete, – | 1 |
+| Trash can | iron nugget ×3 | iron ingot, –, iron ingot | iron ingot ×3 | 1 |
 
-A couch and a dye together also make a couch of that color. Chandelier ingots are iron, gold or copper. On Bedrock, hit a nightstand
-three times to take it down.
+A couch and a dye together also make a couch of that color. Chandelier ingots are iron, gold or copper. On Bedrock, hit
+furniture that holds things three times to take it down.
 
 The fridge and freezer are the [ones of this mod](#fridge-and-freezer). Those that Living Furniture put in your world keep working.
 
 ![The same room at night](docs/furniture-night.jpg)
+
+![A bathroom with a toilet, a sink and a bathtub](docs/bathroom.jpg)
+
+## Cooking
+
+![A kitchen with a stove, a sink, counters and cabinets](docs/kitchen.jpg)
+
+Open the stove, put in the ingredients and some fuel, and close it. It cooks one dish every 5 seconds, until something runs out. Two
+eggs and a raw porkchop make bacon and eggs.
+
+- **Fuel:** one log cooks 2 dishes, coal or charcoal 8, a blaze rod 12, a dried kelp block 20 and a block of coal 80.
+- Raw meat, fish and potatoes that fit no dish are cooked on their own, as in a furnace.
+- When the stove is full, it waits until you take something out.
+- Dishes fill you up more than their parts, and [keep](#food) for 8 days.
+- **The cookbook** lists every dish. Craft it from a book and wheat.
+
+![The 26 dishes](docs/dishes.png)
+
+| Dish | What goes in | Dish | What goes in |
+|---|---|---|---|
+| Apple Pie | 2 apples, 1 wheat, 1 sugar | French Toast | 1 bread, 1 egg, 1 sugar |
+| Bacon and Eggs | 2 eggs, 1 raw porkchop | Glow Berry Muffin | 1 glow berries, 1 wheat, 1 egg |
+| Berry Muffin | 1 sweet berries, 1 wheat, 1 egg | Ham Sandwich | 1 raw porkchop, 1 bread |
+| Berry Pie | 2 sweet berries, 1 wheat, 1 sugar | Meat Pie | 1 raw beef, 1 potato, 1 wheat |
+| Brownies | 2 cocoa beans, 1 egg, 1 sugar | Omelet | 2 eggs, 1 brown mushroom |
+| Burger | 1 raw beef, 1 bread | Pancakes | 2 wheat, 1 egg, 1 sugar |
+| Carrot Cake | 2 carrots, 1 wheat, 1 egg, 1 sugar | Pizza | 2 wheat, 1 beetroot, 1 raw porkchop |
+| Chicken Dinner | 1 raw chicken, 1 carrot, 1 potato | Pumpkin Bread | 1 pumpkin, 2 wheat |
+| Chicken Pot Pie | 1 raw chicken, 1 carrot, 1 wheat | Roasted Vegetables | 1 carrot, 1 potato, 1 beetroot |
+| Chicken Sandwich | 1 raw chicken, 1 bread | Salmon Rolls | 1 raw salmon, 1 kelp, 1 wheat |
+| Chocolate Cake | 2 cocoa beans, 2 wheat, 1 egg, 1 sugar | Shepherd's Pie | 1 raw mutton, 2 potatoes |
+| Chocolate Donut | 1 cocoa beans, 1 wheat, 1 sugar | Steak and Potatoes | 1 raw beef, 2 potatoes |
+| Fish and Chips | 1 raw cod, 2 potatoes | Venison Roast | 1 raw venison, 1 carrot, 1 sweet berries |
 
 ## Deer and reindeer
 
