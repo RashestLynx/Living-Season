@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:crimson_kitchen_sink"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:crimson_planks"
+      }
+    ],
+    "pattern": [
+      "AIA",
+      "PBP",
+      "PPP"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:polished_andesite"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "P": {
+        "item": "minecraft:crimson_planks"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      }
+    },
+    "result": {
+      "item": "lf:crimson_kitchen_sink",
+      "count": 1
+    }
+  }
+}

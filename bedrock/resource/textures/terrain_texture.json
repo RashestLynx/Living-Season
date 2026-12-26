@@ -432,6 +432,48 @@
     },
     "lf_metal_copper": {
       "textures": "textures/blocks/copper_block"
+    },
+    "lf_room_white": {
+      "textures": "textures/blocks/lf_room_white"
+    },
+    "lf_room_black": {
+      "textures": "textures/blocks/lf_room_black"
+    },
+    "lf_room_steel": {
+      "textures": "textures/blocks/lf_room_steel"
+    },
+    "lf_room_grill": {
+      "textures": "textures/blocks/lf_room_grill"
+    },
+    "lf_room_hot": {
+      "textures": "textures/blocks/lf_room_hot"
+    },
+    "lf_room_water": {
+      "textures": "textures/blocks/lf_room_water"
+    },
+    "lf_room_screen": {
+      "textures": "textures/blocks/lf_room_screen"
+    },
+    "lf_room_screen_off": {
+      "textures": "textures/blocks/lf_room_screen_off"
+    },
+    "lf_room_b_red": {
+      "textures": "textures/blocks/lf_room_b_red"
+    },
+    "lf_room_b_blue": {
+      "textures": "textures/blocks/lf_room_b_blue"
+    },
+    "lf_room_b_green": {
+      "textures": "textures/blocks/lf_room_b_green"
+    },
+    "lf_room_b_yellow": {
+      "textures": "textures/blocks/lf_room_b_yellow"
+    },
+    "lf_room_b_purple": {
+      "textures": "textures/blocks/lf_room_b_purple"
+    },
+    "lf_polished_andesite": {
+      "textures": "textures/blocks/stone_andesite_smooth"
     }
   }
 }

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "count": 1,
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Cookbook",
+        "author": "Living Seasons",
+        "pages": [
+          "Cookbook\n\nPut everything in a stove with fuel: coal, charcoal, logs, blaze rods or dried kelp blocks. Close it, and it cooks.\n\nAnything raw cooks on its own, too.",
+          "Apple Pie\n2 apples, 1 wheat, 1 sugar\n\nBacon and Eggs\n2 eggs, 1 raw porkchop\n\nBerry Muffin\n1 sweet berries, 1 wheat, 1 egg",
+          "Berry Pie\n2 sweet berries, 1 wheat, 1 sugar\n\nBrownies\n2 cocoa beans, 1 egg, 1 sugar\n\nBurger\n1 raw beef, 1 bread",
+          "Carrot Cake\n2 carrots, 1 wheat, 1 egg, 1 sugar\n\nChicken Dinner\n1 raw chicken, 1 carrot, 1 potato\n\nChicken Pot Pie\n1 raw chicken, 1 carrot, 1 wheat",
+          "Chicken Sandwich\n1 raw chicken, 1 bread\n\nChocolate Cake\n2 cocoa beans, 2 wheat, 1 egg, 1 sugar\n\nChocolate Donut\n1 cocoa beans, 1 wheat, 1 sugar",
+          "Fish and Chips\n1 raw cod, 2 potatoes\n\nFrench Toast\n1 bread, 1 egg, 1 sugar\n\nGlow Berry Muffin\n1 glow berries, 1 wheat, 1 egg",
+          "Ham Sandwich\n1 raw porkchop, 1 bread\n\nMeat Pie\n1 raw beef, 1 potato, 1 wheat\n\nOmelet\n2 eggs, 1 brown mushroom",
+          "Pancakes\n2 wheat, 1 egg, 1 sugar\n\nPizza\n2 wheat, 1 beetroot, 1 raw porkchop\n\nPumpkin Bread\n1 pumpkin, 2 wheat",
+          "Roasted Vegetables\n1 carrot, 1 potato, 1 beetroot\n\nSalmon Rolls\n1 raw salmon, 1 kelp, 1 wheat\n\nShepherd's Pie\n1 raw mutton, 2 potatoes",
+          "Steak and Potatoes\n1 raw beef, 2 potatoes\n\nVenison Roast\n1 raw venison, 1 carrot, 1 sweet berries"
+        ],
+        "resolved": true
+      }
+    }
+  }
+}

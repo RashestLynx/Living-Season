@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/floor_lamp_lower",
+  "textures": {
+    "particle": "living_furniture:block/fridge_handle",
+    "metal": "living_furniture:block/fridge_handle"
+  }
+}

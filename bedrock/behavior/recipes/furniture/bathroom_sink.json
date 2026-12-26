@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:bathroom_sink"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:white_concrete"
+      }
+    ],
+    "pattern": [
+      " I ",
+      "CBC",
+      " C "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:white_concrete"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      }
+    },
+    "result": {
+      "item": "lf:bathroom_sink",
+      "count": 1
+    }
+  }
+}

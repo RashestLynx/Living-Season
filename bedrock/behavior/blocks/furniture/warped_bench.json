@@ -1,0 +1,179 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lf:warped_bench",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "lf:left": [
+          false,
+          true
+        ],
+        "lf:right": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lf.bench",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "lf_wood_warped",
+          "render_method": "opaque"
+        },
+        "wood": {
+          "texture": "lf_wood_warped",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": {
+        "origin": [
+          -8.0,
+          0,
+          -6.0
+        ],
+        "size": [
+          16,
+          9,
+          12
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8.0,
+          0,
+          -6.0
+        ],
+        "size": [
+          16,
+          9,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 20
+      },
+      "lf:joins": {},
+      "lf:sit": {
+        "height": 9
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lf:left') == false && q.block_state('lf:right') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.bench",
+            "bone_visibility": {
+              "end_left": true,
+              "end_right": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == false && q.block_state('lf:right') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.bench",
+            "bone_visibility": {
+              "end_left": true,
+              "end_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == true && q.block_state('lf:right') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.bench",
+            "bone_visibility": {
+              "end_left": false,
+              "end_right": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == true && q.block_state('lf:right') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.bench",
+            "bone_visibility": {
+              "end_left": false,
+              "end_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

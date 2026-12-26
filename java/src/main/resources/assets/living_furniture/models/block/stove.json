@@ -1,0 +1,11 @@
+{
+  "parent": "living_furniture:block/template/stove",
+  "textures": {
+    "particle": "living_furniture:block/room_white",
+    "black": "living_furniture:block/room_black",
+    "grill": "living_furniture:block/room_grill",
+    "hot": "living_furniture:block/room_grill",
+    "metal": "living_furniture:block/fridge_handle",
+    "white": "living_furniture:block/room_white"
+  }
+}

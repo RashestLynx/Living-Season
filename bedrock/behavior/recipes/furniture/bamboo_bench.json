@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:bamboo_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:bamboo_slab"
+      }
+    ],
+    "pattern": [
+      "LLL",
+      "S S"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:bamboo_slab"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:bamboo_bench",
+      "count": 2
+    }
+  }
+}

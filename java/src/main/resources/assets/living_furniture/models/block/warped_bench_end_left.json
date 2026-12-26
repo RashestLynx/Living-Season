@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/bench_end_left",
+  "textures": {
+    "particle": "minecraft:block/warped_planks",
+    "wood": "minecraft:block/warped_planks"
+  }
+}

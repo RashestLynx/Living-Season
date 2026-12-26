@@ -113,6 +113,8 @@ public class FurnitureTest {
 		for (Block b : ModBlocks.ALL) {
 			String n = BuiltInRegistries.BLOCK.getKey(b).getPath(), kind = n.replaceFirst("^.*_(couch|chair|coffee_table|table|nightstand|chandelier)$", "$1");
 			if (n.endsWith("_coffee_table")) kind = "coffee_table";
+			for (String k : List.of("stool", "bench", "desk", "dresser", "bookcase", "kitchen_counter", "wall_cabinet", "kitchen_sink", "armchair")) if (n.endsWith("_" + k)) kind = k;
+			if (n.equals("floor_lamp")) kind = n;
 			String of = n.length() > kind.length() ? n.substring(0, n.length() - kind.length() - 1) : "";
 			Item planks = item(of + "_planks"), stick = Items.STICK;
 			ItemStack out = switch (kind) {
@@ -121,6 +123,22 @@ public class FurnitureTest {
 				case "table" -> craft(level, "PPP/S S/S S", Map.of('P', planks, 'S', stick));
 				case "coffee_table" -> craft(level, "PPP/S S", Map.of('P', planks, 'S', stick));
 				case "nightstand" -> craft(level, "PPP/PCP/S S", Map.of('P', planks, 'C', Items.CHEST, 'S', stick));
+				case "stool" -> craft(level, "PP/SS", Map.of('P', planks, 'S', stick));
+				case "bench" -> craft(level, "LLL/S S", Map.of('L', item(of + "_slab"), 'S', stick));
+				case "desk" -> craft(level, "PPP/PCS/P S", Map.of('P', planks, 'C', Items.CHEST, 'S', stick));
+				case "dresser" -> craft(level, "PPP/CPC/PPP", Map.of('P', planks, 'C', Items.CHEST));
+				case "bookcase" -> craft(level, "PBP/P P/PBP", Map.of('P', planks, 'B', Items.BOOK));
+				case "kitchen_counter" -> craft(level, "AAA/PCP/PPP", Map.of('P', planks, 'C', Items.CHEST, 'A', Items.POLISHED_ANDESITE));
+				case "wall_cabinet" -> craft(level, "PPP/PCP/PPP", Map.of('P', planks, 'C', Items.CHEST));
+				case "kitchen_sink" -> craft(level, "AIA/PBP/PPP", Map.of('P', planks, 'B', Items.BUCKET, 'A', Items.POLISHED_ANDESITE, 'I', Items.IRON_INGOT));
+				case "armchair" -> craft(level, "W /WW/PP", Map.of('W', item(of + "_wool"), 'P', Items.OAK_PLANKS));
+				case "stove" -> craft(level, "III/IFI/III", Map.of('I', Items.IRON_INGOT, 'F', Items.FURNACE));
+				case "tv" -> craft(level, "III/GRG/III", Map.of('I', Items.IRON_INGOT, 'G', Items.GLASS_PANE, 'R', Items.REDSTONE));
+				case "trash_can" -> craft(level, "NNN/I I/III", Map.of('I', Items.IRON_INGOT, 'N', Items.IRON_NUGGET));
+				case "toilet" -> craft(level, "C  /CBC/ C ", Map.of('C', Items.WHITE_CONCRETE, 'B', Items.BUCKET));
+				case "bathtub" -> craft(level, "I  /CBC/CCC", Map.of('C', Items.WHITE_CONCRETE, 'B', Items.BUCKET, 'I', Items.IRON_INGOT));
+				case "bathroom_sink" -> craft(level, " I /CBC/ C ", Map.of('C', Items.WHITE_CONCRETE, 'B', Items.BUCKET, 'I', Items.IRON_INGOT));
+				case "floor_lamp" -> craft(level, "L/I/I", Map.of('L', ModBlocks.LAMP.asItem(), 'I', Items.IRON_INGOT));
 				case "lamp" -> craft(level, "WWW/WTW/ S ", Map.of('W', Items.RED_WOOL, 'T', Items.TORCH, 'S', stick));
 				case "chandelier" -> craft(level, " I /TIT/III", Map.of('I', item((of.equals("golden") ? "gold" : of) + "_ingot"), 'T', Items.TORCH));
 				default -> ItemStack.EMPTY;
@@ -129,7 +147,7 @@ public class FurnitureTest {
 			if (out.is(b.asItem())) made.add(b);
 			else t.check(false, n + " can be crafted", out);
 		}
-		t.check(made.size() == 68, "all 68 can be crafted", made.size());
+		t.check(made.size() == 187, "all 187 can be crafted", made.size());
 		ItemStack cold = craft(level, "III/ICI/IPI", Map.of('I', Items.IRON_INGOT, 'C', Items.CHEST, 'P', Items.PACKED_ICE));
 		t.check(cold.is(dev.livingseasons.block.ModBlocks.FRIDGE.asItem()), "only one fridge can be crafted", cold);
 		ItemStack heater = craft(level, "III/ICI/IRI", Map.of('I', Items.IRON_INGOT, 'C', Items.CAMPFIRE, 'R', Items.REDSTONE));
@@ -147,8 +165,8 @@ public class FurnitureTest {
 		BlockPos at = room(helper);
 		int ok = 0;
 		for (Block b : ModBlocks.ALL) {
-			level.setBlockAndUpdate(at.above(b == ModBlocks.FRIDGE ? 3 : 1), Blocks.STONE.defaultBlockState());
-			if (b == ModBlocks.FRIDGE) level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(at.above(b == ModBlocks.FRIDGE || b == ModBlocks.FLOOR_LAMP ? 3 : 1), Blocks.STONE.defaultBlockState());
+			if (b == ModBlocks.FRIDGE || b == ModBlocks.FLOOR_LAMP) level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
 			boolean there = place(level, player, b, at, Direction.NORTH).is(b);
 			level.destroyBlock(at, true);
 			Map<Item, Integer> got = fallen(level, at);
@@ -156,7 +174,7 @@ public class FurnitureTest {
 			else t.check(false, b + " can be placed and drops itself", there + " " + got);
 			sweep(level, at);
 		}
-		t.check(ok == 70, "all 70 can be placed and drop themselves", ok);
+		t.check(ok == 189, "all 189 can be placed and drop themselves", ok);
 		t.done(helper);
 	}
 
@@ -231,7 +249,7 @@ public class FurnitureTest {
 		Claims t = new Claims();
 		ServerLevel level = helper.getLevel();
 		BlockPos at = room(helper);
-		for (String n : List.of("oak_chair", "red_couch")) {
+		for (String n : List.of("oak_chair", "red_couch", "oak_stool", "oak_bench", "red_armchair", "toilet", "bathtub")) {
 			Player player = helper.makeMockPlayer(GameType.SURVIVAL), other = helper.makeMockPlayer(GameType.SURVIVAL);
 			place(level, player, block(n), at, Direction.EAST);
 			player.setPos(at.getX() + 1.5, at.getY(), at.getZ() + 0.5);
@@ -363,7 +381,7 @@ public class FurnitureTest {
 		ServerLevel level = helper.getLevel();
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		BlockPos at = room(helper);
-		for (Block b : List.of(block("oak_nightstand"), ModBlocks.FRIDGE, ModBlocks.FREEZER)) {
+		for (Block b : List.of(block("oak_nightstand"), block("oak_desk"), block("oak_dresser"), block("oak_bookcase"), block("oak_kitchen_counter"), block("oak_wall_cabinet"), ModBlocks.STOVE, ModBlocks.FRIDGE, ModBlocks.FREEZER)) {
 			boolean tall = b == ModBlocks.FRIDGE;
 			BlockState s = place(level, player, b, at, Direction.NORTH);
 			t.check(s.is(b) && s.getValue(StorageBlock.FACING) == Direction.NORTH && level.getBlockState(at.above()).is(b) == tall, "placed: " + b, s);
@@ -441,6 +459,122 @@ public class FurnitureTest {
 			sweep(level, at);
 		}
 		t.done(helper);
+	}
+
+	@GameTest
+	public void rowsJoin(GameTestHelper helper) {
+		Claims t = new Claims();
+		ServerLevel level = helper.getLevel();
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		for (Direction f : Direction.Plane.HORIZONTAL) for (String n : List.of("oak_bench", "bathtub", "tv")) {
+			BlockPos mid = room(helper), left = mid.relative(f.getCounterClockWise()), right = mid.relative(f.getClockWise());
+			place(level, player, block(n), mid, f);
+			place(level, player, block(n), left, f);
+			place(level, player, block(n), right, f.getClockWise());
+			BlockState s = level.getBlockState(mid);
+			t.check(s.getValue(RowBlock.LEFT) && !s.getValue(RowBlock.RIGHT) && level.getBlockState(left).getValue(RowBlock.RIGHT), n + " joins its own row, facing " + f, s);
+			if (n.equals("tv")) {
+				click(level, player, left);
+				t.check(level.getBlockState(mid).getValue(TvBlock.LIT) && level.getBlockState(left).getValue(TvBlock.LIT) && !level.getBlockState(right).getValue(TvBlock.LIT), "one click turns on the wide one", level.getBlockState(mid));
+			}
+			level.destroyBlock(left, false);
+			t.check(!level.getBlockState(mid).getValue(RowBlock.LEFT), "and ends again", level.getBlockState(mid));
+		}
+		t.done(helper);
+	}
+
+	@GameTest
+	public void floorLampAndTaps(GameTestHelper helper) {
+		Claims t = new Claims();
+		ServerLevel level = helper.getLevel();
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		BlockPos at = room(helper), up = at.above();
+		place(level, player, ModBlocks.FLOOR_LAMP, at, Direction.NORTH);
+		t.check(level.getBlockState(up).is(ModBlocks.FLOOR_LAMP) && level.getBlockState(up).getLightEmission() == 15, "two blocks tall, and shines", level.getBlockState(up));
+		click(level, player, at);
+		t.check(level.getBlockState(up).getLightEmission() == 0, "off from below", level.getBlockState(up));
+		click(level, player, up);
+		t.check(level.getBlockState(at).getValue(FloorLampBlock.LIT) && level.getBlockState(up).getLightEmission() == 15, "on from above", level.getBlockState(at));
+		level.destroyBlock(up, true);
+		t.check(level.getBlockState(at).isAir() && fallen(level, at).equals(Map.of(ModBlocks.FLOOR_LAMP.asItem(), 1)), "drops itself once", fallen(level, at));
+		sweep(level, at);
+		for (Block b : List.of(block("oak_kitchen_sink"), ModBlocks.BATHROOM_SINK)) {
+			place(level, player, b, at, Direction.NORTH);
+			for (var e : Map.of(Items.BUCKET, Items.WATER_BUCKET, Items.GLASS_BOTTLE, Items.POTION).entrySet()) {
+				ItemStack one = new ItemStack(e.getKey());
+				player.setItemInHand(InteractionHand.MAIN_HAND, one);
+				level.getBlockState(at).useItemOn(one, level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+				t.check(player.getMainHandItem().is(e.getValue()), b + " fills it", player.getMainHandItem());
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			}
+			level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+		}
+		place(level, player, ModBlocks.TRASH_CAN, at, Direction.NORTH);
+		StorageEntity can = (StorageEntity) level.getBlockEntity(at);
+		can.setItem(3, new ItemStack(Items.DIRT, 64));
+		var menu = ChestMenu.threeRows(1, player.getInventory(), can);
+		t.check(!can.isEmpty(), "trash stays while it is open", can.getItem(3));
+		menu.removed(player);
+		t.check(can.isEmpty(), "and is gone once it is closed", can.getItem(3));
+		t.done(helper);
+	}
+
+	private static StoveEntity stove(ServerLevel level, Player player, BlockPos at, ItemStack... in) {
+		level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+		place(level, player, ModBlocks.STOVE, at, Direction.NORTH);
+		StoveEntity s = (StoveEntity) level.getBlockEntity(at);
+		for (int i = 0; i < in.length; i++) s.setItem(i, in[i]);
+		return s;
+	}
+
+	private static Map<Item, Integer> inside(Container c) {
+		Map<Item, Integer> all = new HashMap<>();
+		for (int i = 0; i < c.getContainerSize(); i++) if (!c.getItem(i).isEmpty()) all.merge(c.getItem(i).getItem(), c.getItem(i).getCount(), Integer::sum);
+		return all;
+	}
+
+	@GameTest(maxTicks = 700)
+	public void stoveCooks(GameTestHelper helper) {
+		Claims t = new Claims();
+		ServerLevel level = helper.getLevel();
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		BlockPos mid = room(helper);
+		Item eggs = Meals.ALL.stream().map(Meals.Meal::dish).filter(i -> BuiltInRegistries.ITEM.getKey(i).getPath().equals("bacon_and_eggs")).findFirst().orElseThrow();
+		// Every dish on its own, in the air above.
+		int[] n = {0};
+		List<StoveEntity> all = new ArrayList<>();
+		for (Meals.Meal m : Meals.ALL) {
+			BlockPos p = helper.absolutePos(new BlockPos(n[0] % 6, 100 + 2 * (n[0]++ / 6), 3));
+			List<ItemStack> in = new ArrayList<>();
+			for (Meals.Need need : m.needs()) in.add(new ItemStack(need.any()[need.any().length - 1], need.count()));
+			in.add(new ItemStack(Items.CHARCOAL));
+			level.setBlockAndUpdate(p, ModBlocks.STOVE.defaultBlockState());
+			StoveEntity s = (StoveEntity) level.getBlockEntity(p);
+			for (int i = 0; i < in.size(); i++) s.setItem(i, in.get(i));
+			all.add(s);
+		}
+		StoveEntity more = stove(level, player, mid, new ItemStack(Items.EGG, 5), new ItemStack(Items.PORKCHOP, 3), new ItemStack(Items.COAL));
+		StoveEntity cold = stove(level, player, mid.east(2), new ItemStack(Items.BEEF, 3));
+		StoveEntity nothing = stove(level, player, mid.west(2), new ItemStack(Items.DIRT, 3), new ItemStack(Items.OAK_LOG, 3));
+		StoveEntity full = stove(level, player, mid.north(2), new ItemStack(Items.BEEF, 2), new ItemStack(Items.COAL, 2));
+		for (int i = 2; i < 27; i++) full.setItem(i, new ItemStack(Items.DIRT, 64));
+		helper.runAfterDelay(40, () -> t.check(level.getBlockState(mid).getLightEmission() == 10, "the stove burns", level.getBlockState(mid)));
+		helper.runAfterDelay(500, () -> {
+			for (int i = 0; i < all.size(); i++) if (!inside(all.get(i)).equals(Map.of(Meals.ALL.get(i).dish(), 1))) t.check(false, "makes " + Meals.ALL.get(i).dish(), inside(all.get(i)));
+			t.check(all.size() == 26, "26 dishes", all.size());
+			t.check(inside(more).equals(Map.of(eggs, 2, Items.EGG, 1, Items.COOKED_PORKCHOP, 1)), "bacon and eggs twice, and the last porkchop alone", inside(more));
+			t.check(!level.getBlockState(mid).getValue(StoveBlock.LIT), "then it goes out", level.getBlockState(mid));
+			t.check(inside(cold).equals(Map.of(Items.BEEF, 3)), "nothing without fuel", inside(cold));
+			t.check(inside(nothing).equals(Map.of(Items.DIRT, 3, Items.OAK_LOG, 3)), "no fuel is burned for nothing", inside(nothing));
+			t.check(full.getItem(0).getCount() == 2, "a full stove waits for room", inside(full));
+			ItemStack dish = new ItemStack(eggs);
+			t.check(Spoilage.life(dish) == 8 * DAY, "a dish keeps eight days", Spoilage.life(dish) / DAY);
+			all.forEach(s -> level.setBlockAndUpdate(s.getBlockPos(), Blocks.AIR.defaultBlockState()));
+			ItemStack book = craft(level, "BW", Map.of('B', Items.BOOK, 'W', Items.WHEAT));
+			var pages = book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+			t.check(book.is(Items.WRITTEN_BOOK) && pages != null && pages.pages().size() == 10, "the cookbook can be crafted", book);
+			t.done(helper);
+		});
 	}
 
 	/** All but the old fridge and freezer. */

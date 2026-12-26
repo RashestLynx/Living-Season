@@ -1,0 +1,12 @@
+{
+  "parent": "living_furniture:block/template/kitchen_sink",
+  "textures": {
+    "particle": "minecraft:block/crimson_planks",
+    "dark": "minecraft:block/dark_oak_planks",
+    "drawer": "minecraft:block/stripped_crimson_stem",
+    "metal": "living_furniture:block/fridge_handle",
+    "stone": "minecraft:block/polished_andesite",
+    "water": "living_furniture:block/room_water",
+    "wood": "minecraft:block/crimson_planks"
+  }
+}

@@ -50,7 +50,7 @@ export function initWorld() {
     if (/leaves(_flowered)?$/.test(id) && id !== LEAF) leafSet.add(id);
     if (/(_log|_wood)$/.test(id)) logSet.add(id);
     if (/door$|chest$|planks$|torch$|lantern$|bed$|furnace$|crafting_table|glass|campfire|rail$|fence|ladder|bricks$|_sign$|farmland|grass_path|^ls:(fridge|freezer|heater)|^lf:/.test(id)) homeTypes.push(id);
-    if (/^minecraft:(torch|lantern|copper_torch|.*copper_lantern|campfire|glowstone|sea_lantern|shroomlight|lit_pumpkin|lit_redstone_lamp|lava|flowing_lava|fire|beacon|.*froglight|lit_.*furnace|end_rod|soul_.*nothing)$/.test(id) || id === "ls:heater" || /^lf:(lamp$|.*_chandelier$)/.test(id)) lightTypes.push(id);
+    if (/^minecraft:(torch|lantern|copper_torch|.*copper_lantern|campfire|glowstone|sea_lantern|shroomlight|lit_pumpkin|lit_redstone_lamp|lava|flowing_lava|fire|beacon|.*froglight|lit_.*furnace|end_rod|soul_.*nothing)$/.test(id) || id === "ls:heater" || /^lf:(lamp$|floor_lamp$|.*_chandelier$)/.test(id)) lightTypes.push(id);
   }
   leafTypes = [LEAF, ...leafSet];
   logTypes = [...logSet];

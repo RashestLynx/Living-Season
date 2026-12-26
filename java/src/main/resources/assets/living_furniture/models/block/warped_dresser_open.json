@@ -1,0 +1,10 @@
+{
+  "parent": "living_furniture:block/template/dresser_open",
+  "textures": {
+    "particle": "minecraft:block/warped_planks",
+    "dark": "minecraft:block/dark_oak_planks",
+    "drawer": "minecraft:block/stripped_warped_stem",
+    "metal": "living_furniture:block/fridge_handle",
+    "wood": "minecraft:block/warped_planks"
+  }
+}

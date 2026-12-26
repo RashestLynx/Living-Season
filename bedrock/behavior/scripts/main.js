@@ -14,6 +14,7 @@ import { ate, tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
 import * as Heater from "./heater.js";
 import * as Furniture from "./furniture/main.js";
+import { read } from "./cookbook.js";
 import * as Reindeer from "./reindeer.js";
 import { tickWinter, tooCold, lookAgain } from "./winter.js";
 import * as Survive from "./survive.js";
@@ -175,3 +176,7 @@ function walkOnIce() {
     Ice.crack(Math.floor(x), Math.floor(y - 0.1), Math.floor(z));
   }
 }
+
+world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+  if (itemStack?.typeId === "lf:cookbook") read(source);
+});

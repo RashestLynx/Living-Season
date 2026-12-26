@@ -1,20 +1,25 @@
 import { system, ItemStack } from "@minecraft/server";
 import * as Food from "../food.js";
+import { cook } from "./stove.js";
 
 /**
- * Fridges, freezers and nightstands. A block of our own cannot hold things on Bedrock, so the blocks are only what people see: what
+ * Fridges, freezers, nightstands and everything else with room inside. A block of our own cannot hold things on Bedrock, so the blocks are only what people see: what
  * is inside belongs to an unseen helper standing in them, which is also what people touch. A fridge is two blocks tall
  * and two freezers side by side make a large one; either way there is one helper for both blocks.
  */
 const FRIDGE = "lf:fridge", FREEZER = "lf:freezer";
 const WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped"];
+/** The one-block kinds that are not cold, and the helper of each. */
+const HOME = { "lf:stove": "lf:stove_store", "lf:trash_can": "lf:trash_can_store" };
+for (const kind of ["nightstand", "desk", "dresser", "bookcase", "kitchen_counter", "wall_cabinet"]) for (const w of WOODS) HOME[`lf:${w}_${kind}`] = `lf:${kind}_store`;
 /** Everything that holds things, and how many times slower food ages in it. */
-const SLOWER = { [FRIDGE]: 12, [FREEZER]: 30, ...Object.fromEntries(WOODS.map((w) => [`lf:${w}_nightstand`, 1])) };
+const SLOWER = { [FRIDGE]: 12, [FREEZER]: 30, ...Object.fromEntries(Object.keys(HOME).map((id) => [id, 1])) };
 const HELPER = { "lf:fridge_store": FRIDGE, "lf:freezer_store": FREEZER, "lf:large_freezer_store_x": FREEZER, "lf:large_freezer_store_z": FREEZER };
-const STAND = "lf:nightstand_store";
-/** Whether this helper belongs to this kind of block. All nightstands share one kind of helper. */
-const belongs = (entity, id) => (entity.typeId === STAND ? SLOWER[id] === 1 : HELPER[entity.typeId] === id);
-const isHelper = (entity) => entity.typeId === STAND || entity.typeId in HELPER;
+const PLAIN = new Set(Object.values(HOME)), TRASH = "lf:trash_can_store";
+/** Whether this helper belongs to this kind of block. All nightstands share one kind of helper, and so on. */
+const belongs = (entity, id) => (PLAIN.has(entity.typeId) ? HOME[id] === entity.typeId : HELPER[entity.typeId] === id);
+const isHelper = (entity) => PLAIN.has(entity.typeId) || entity.typeId in HELPER;
+const isWood = (entity) => PLAIN.has(entity.typeId) && !/stove|trash/.test(entity.typeId);
 const TOP = "lf:top", OPEN = "lf:open", SIDE = "lf:side", FACING = "minecraft:cardinal_direction";
 /** For each way a freezer can face, where the other half of a left one is. A right one has it on the other side. */
 const LEFT = 1, RIGHT = 2, BESIDE = { north: [1, 0], east: [0, 1], south: [-1, 0], west: [0, -1] };
@@ -52,7 +57,7 @@ function cells(p, perm) {
 /** Which helper belongs in these blocks, and where it stands. */
 function post(id, all) {
   if (id === FRIDGE) return { type: "lf:fridge_store", location: middle(all[0]) };
-  if (id !== FREEZER) return { type: STAND, location: middle(all[0]) };
+  if (id !== FREEZER) return { type: HOME[id], location: middle(all[0]) };
   if (all.length === 1) return { type: "lf:freezer_store", location: middle(all[0]) };
   const [a, b] = all;
   return { type: `lf:large_freezer_store_${a.x === b.x ? "z" : "x"}`, location: { x: (a.x + b.x + 1) / 2, y: a.y, z: (a.z + b.z + 1) / 2 } };
@@ -116,7 +121,10 @@ export function register(registry) {
     },
     onTick({ block }) {
       // Left open with nobody at it: it falls shut.
-      if (!block.permutation.getState(OPEN)) return;
+      if (!block.permutation.getState(OPEN)) {
+        if (block.typeId === "lf:stove") cook(block, find(block.dimension, block.typeId, [cell(block)]));
+        return;
+      }
       const all = cells(block, block.permutation);
       if (!inUse(block.dimension, all)) door(block.dimension, all, false);
     },
@@ -210,7 +218,10 @@ export function closed(player, entity) {
   if (!u || u.entity.id !== entity?.id) return;
   using.delete(player.id);
   if (u.entity.isValid) Food.settle(u.entity, u.slower);
-  if (!inUse(u.dim, u.all)) door(u.dim, u.all, false);
+  if (inUse(u.dim, u.all)) return;
+  // What lies in a trash can is gone once the last one closes it.
+  if (u.entity.isValid && u.entity.typeId === TRASH) inside(u.entity).clearAll();
+  door(u.dim, u.all, false);
 }
 
 /** Touching the block itself only happens when its helper is gone. */
@@ -229,11 +240,11 @@ export function struck(player, entity) {
   const h = hits.get(entity.id), n = h && t - h.t < 40 ? h.n + 1 : 1;
   if (mode === "Survival" && n < 3) {
     hits.set(entity.id, { t, n });
-    dim.playSound(entity.typeId === STAND ? "hit.wood" : "hit.iron", entity.location);
+    dim.playSound(isWood(entity) ? "hit.wood" : "hit.iron", entity.location);
     return;
   }
   hits.delete(entity.id);
-  dim.playSound(entity.typeId === STAND ? "dig.wood" : "dig.stone", entity.location);
+  dim.playSound(isWood(entity) ? "dig.wood" : "dig.stone", entity.location);
   const foot = footOf(entity), b = at(dim, foot), id = b?.typeId;
   if (!belongs(entity, id)) return empty(entity);
   const all = cells(foot, b.permutation);

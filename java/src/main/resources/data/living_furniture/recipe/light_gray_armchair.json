@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "armchair",
+  "key": {
+    "W": "minecraft:light_gray_wool",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "W ",
+    "WW",
+    "PP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:light_gray_armchair"
+  }
+}

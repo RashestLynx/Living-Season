@@ -264,5 +264,362 @@
   },
   "lf:freezer": {
     "sound": "iron"
+  },
+  "lf:oak_stool": {
+    "sound": "wood"
+  },
+  "lf:oak_bench": {
+    "sound": "wood"
+  },
+  "lf:oak_desk": {
+    "sound": "wood"
+  },
+  "lf:oak_dresser": {
+    "sound": "wood"
+  },
+  "lf:oak_bookcase": {
+    "sound": "wood"
+  },
+  "lf:oak_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:oak_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:oak_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:spruce_stool": {
+    "sound": "wood"
+  },
+  "lf:spruce_bench": {
+    "sound": "wood"
+  },
+  "lf:spruce_desk": {
+    "sound": "wood"
+  },
+  "lf:spruce_dresser": {
+    "sound": "wood"
+  },
+  "lf:spruce_bookcase": {
+    "sound": "wood"
+  },
+  "lf:spruce_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:spruce_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:spruce_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:birch_stool": {
+    "sound": "wood"
+  },
+  "lf:birch_bench": {
+    "sound": "wood"
+  },
+  "lf:birch_desk": {
+    "sound": "wood"
+  },
+  "lf:birch_dresser": {
+    "sound": "wood"
+  },
+  "lf:birch_bookcase": {
+    "sound": "wood"
+  },
+  "lf:birch_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:birch_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:birch_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:jungle_stool": {
+    "sound": "wood"
+  },
+  "lf:jungle_bench": {
+    "sound": "wood"
+  },
+  "lf:jungle_desk": {
+    "sound": "wood"
+  },
+  "lf:jungle_dresser": {
+    "sound": "wood"
+  },
+  "lf:jungle_bookcase": {
+    "sound": "wood"
+  },
+  "lf:jungle_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:jungle_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:jungle_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:acacia_stool": {
+    "sound": "wood"
+  },
+  "lf:acacia_bench": {
+    "sound": "wood"
+  },
+  "lf:acacia_desk": {
+    "sound": "wood"
+  },
+  "lf:acacia_dresser": {
+    "sound": "wood"
+  },
+  "lf:acacia_bookcase": {
+    "sound": "wood"
+  },
+  "lf:acacia_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:acacia_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:acacia_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_stool": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_bench": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_desk": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_dresser": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_bookcase": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:mangrove_stool": {
+    "sound": "wood"
+  },
+  "lf:mangrove_bench": {
+    "sound": "wood"
+  },
+  "lf:mangrove_desk": {
+    "sound": "wood"
+  },
+  "lf:mangrove_dresser": {
+    "sound": "wood"
+  },
+  "lf:mangrove_bookcase": {
+    "sound": "wood"
+  },
+  "lf:mangrove_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:mangrove_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:mangrove_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:cherry_stool": {
+    "sound": "wood"
+  },
+  "lf:cherry_bench": {
+    "sound": "wood"
+  },
+  "lf:cherry_desk": {
+    "sound": "wood"
+  },
+  "lf:cherry_dresser": {
+    "sound": "wood"
+  },
+  "lf:cherry_bookcase": {
+    "sound": "wood"
+  },
+  "lf:cherry_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:cherry_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:cherry_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_stool": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_bench": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_desk": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_dresser": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_bookcase": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:bamboo_stool": {
+    "sound": "wood"
+  },
+  "lf:bamboo_bench": {
+    "sound": "wood"
+  },
+  "lf:bamboo_desk": {
+    "sound": "wood"
+  },
+  "lf:bamboo_dresser": {
+    "sound": "wood"
+  },
+  "lf:bamboo_bookcase": {
+    "sound": "wood"
+  },
+  "lf:bamboo_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:bamboo_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:bamboo_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:crimson_stool": {
+    "sound": "wood"
+  },
+  "lf:crimson_bench": {
+    "sound": "wood"
+  },
+  "lf:crimson_desk": {
+    "sound": "wood"
+  },
+  "lf:crimson_dresser": {
+    "sound": "wood"
+  },
+  "lf:crimson_bookcase": {
+    "sound": "wood"
+  },
+  "lf:crimson_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:crimson_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:crimson_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:warped_stool": {
+    "sound": "wood"
+  },
+  "lf:warped_bench": {
+    "sound": "wood"
+  },
+  "lf:warped_desk": {
+    "sound": "wood"
+  },
+  "lf:warped_dresser": {
+    "sound": "wood"
+  },
+  "lf:warped_bookcase": {
+    "sound": "wood"
+  },
+  "lf:warped_kitchen_counter": {
+    "sound": "wood"
+  },
+  "lf:warped_wall_cabinet": {
+    "sound": "wood"
+  },
+  "lf:warped_kitchen_sink": {
+    "sound": "wood"
+  },
+  "lf:white_armchair": {
+    "sound": "cloth"
+  },
+  "lf:light_gray_armchair": {
+    "sound": "cloth"
+  },
+  "lf:gray_armchair": {
+    "sound": "cloth"
+  },
+  "lf:black_armchair": {
+    "sound": "cloth"
+  },
+  "lf:brown_armchair": {
+    "sound": "cloth"
+  },
+  "lf:red_armchair": {
+    "sound": "cloth"
+  },
+  "lf:orange_armchair": {
+    "sound": "cloth"
+  },
+  "lf:yellow_armchair": {
+    "sound": "cloth"
+  },
+  "lf:lime_armchair": {
+    "sound": "cloth"
+  },
+  "lf:green_armchair": {
+    "sound": "cloth"
+  },
+  "lf:cyan_armchair": {
+    "sound": "cloth"
+  },
+  "lf:light_blue_armchair": {
+    "sound": "cloth"
+  },
+  "lf:blue_armchair": {
+    "sound": "cloth"
+  },
+  "lf:purple_armchair": {
+    "sound": "cloth"
+  },
+  "lf:magenta_armchair": {
+    "sound": "cloth"
+  },
+  "lf:pink_armchair": {
+    "sound": "cloth"
+  },
+  "lf:trash_can": {
+    "sound": "iron"
+  },
+  "lf:toilet": {
+    "sound": "stone"
+  },
+  "lf:bathroom_sink": {
+    "sound": "stone"
+  },
+  "lf:bathtub": {
+    "sound": "stone"
+  },
+  "lf:tv": {
+    "sound": "iron"
+  },
+  "lf:stove": {
+    "sound": "iron"
+  },
+  "lf:floor_lamp": {
+    "sound": "wood"
   }
 }

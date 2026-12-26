@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:spruce_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:spruce_slab"
+      }
+    ],
+    "pattern": [
+      "LLL",
+      "S S"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:spruce_slab"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:spruce_bench",
+      "count": 2
+    }
+  }
+}

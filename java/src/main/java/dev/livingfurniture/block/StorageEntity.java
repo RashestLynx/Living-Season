@@ -36,6 +36,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 		@Override
 		protected void onClose(Level level, BlockPos pos, BlockState s) {
 			door(s, false, slower() > 1 ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.BARREL_CLOSE);
+			if (s.getBlock() instanceof TrashCanBlock) clearContent();
 		}
 
 		@Override
@@ -51,7 +52,11 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 	};
 
 	public StorageEntity(BlockPos pos, BlockState s) {
-		super(ModBlocks.STORAGE, pos, s);
+		this(ModBlocks.STORAGE, pos, s);
+	}
+
+	protected StorageEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState s) {
+		super(type, pos, s);
 	}
 
 	/** With Living Seasons, food inside ages this many times slower. */
@@ -153,7 +158,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 
 	@Override
 	protected Component getDefaultName() {
-		return getBlockState().getBlock().getName();
+		return getBlockState().getBlock() instanceof TrashCanBlock ? Component.translatable("container.living_furniture.trash_can") : getBlockState().getBlock().getName();
 	}
 
 	@Override

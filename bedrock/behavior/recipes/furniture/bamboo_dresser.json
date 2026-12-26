@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:bamboo_dresser"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:bamboo_planks"
+      }
+    ],
+    "pattern": [
+      "PPP",
+      "CPC",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:bamboo_planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "result": {
+      "item": "lf:bamboo_dresser",
+      "count": 1
+    }
+  }
+}

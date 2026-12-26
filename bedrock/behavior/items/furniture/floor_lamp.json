@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "lf:floor_lamp",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "lf_floor_lamp",
+      "minecraft:display_name": {
+        "value": "tile.lf:floor_lamp.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:block_placer": {
+        "block": "lf:floor_lamp",
+        "replace_block_item": true
+      }
+    }
+  }
+}

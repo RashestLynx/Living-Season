@@ -1,0 +1,11 @@
+{
+  "parent": "living_furniture:block/template/kitchen_counter_open",
+  "textures": {
+    "particle": "minecraft:block/pale_oak_planks",
+    "dark": "minecraft:block/dark_oak_planks",
+    "drawer": "minecraft:block/stripped_pale_oak_log",
+    "metal": "living_furniture:block/fridge_handle",
+    "stone": "minecraft:block/polished_andesite",
+    "wood": "minecraft:block/pale_oak_planks"
+  }
+}

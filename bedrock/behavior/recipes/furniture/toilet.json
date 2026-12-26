@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:toilet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:white_concrete"
+      }
+    ],
+    "pattern": [
+      "C  ",
+      "CBC",
+      " C "
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:white_concrete"
+      },
+      "B": {
+        "item": "minecraft:bucket"
+      }
+    },
+    "result": {
+      "item": "lf:toilet",
+      "count": 1
+    }
+  }
+}

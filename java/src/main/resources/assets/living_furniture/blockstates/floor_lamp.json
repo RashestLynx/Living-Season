@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=lower,lit=false": {
+      "model": "living_furniture:block/floor_lamp_lower"
+    },
+    "half=lower,lit=true": {
+      "model": "living_furniture:block/floor_lamp_lower"
+    },
+    "half=upper,lit=false": {
+      "model": "living_furniture:block/floor_lamp_upper"
+    },
+    "half=upper,lit=true": {
+      "model": "living_furniture:block/floor_lamp_upper_lit"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:spruce_kitchen_counter"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:spruce_planks"
+      }
+    ],
+    "pattern": [
+      "AAA",
+      "PCP",
+      "PPP"
+    ],
+    "key": {
+      "A": {
+        "item": "minecraft:polished_andesite"
+      },
+      "P": {
+        "item": "minecraft:spruce_planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "result": {
+      "item": "lf:spruce_kitchen_counter",
+      "count": 1
+    }
+  }
+}

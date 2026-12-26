@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:light_gray_armchair"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:light_gray_wool"
+      }
+    ],
+    "pattern": [
+      "W ",
+      "WW",
+      "PP"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:light_gray_wool"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "lf:light_gray_armchair",
+      "count": 1
+    }
+  }
+}

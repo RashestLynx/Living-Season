@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "living_furniture:block/pale_oak_bookcase"
+    },
+    "facing=north,open=true": {
+      "model": "living_furniture:block/pale_oak_bookcase"
+    },
+    "facing=east,open=false": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "living_furniture:block/pale_oak_bookcase",
+      "y": 270
+    }
+  }
+}

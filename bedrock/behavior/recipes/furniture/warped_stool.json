@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:warped_stool"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:warped_planks"
+      }
+    ],
+    "pattern": [
+      "PP",
+      "SS"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:warped_planks"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:warped_stool",
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "wall_cabinet",
+  "key": {
+    "P": "minecraft:mangrove_planks",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:mangrove_wall_cabinet"
+  }
+}

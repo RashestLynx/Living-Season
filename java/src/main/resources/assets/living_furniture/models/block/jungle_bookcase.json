@@ -1,0 +1,12 @@
+{
+  "parent": "living_furniture:block/template/bookcase",
+  "textures": {
+    "particle": "minecraft:block/jungle_planks",
+    "b_blue": "living_furniture:block/room_b_blue",
+    "b_green": "living_furniture:block/room_b_green",
+    "b_purple": "living_furniture:block/room_b_purple",
+    "b_red": "living_furniture:block/room_b_red",
+    "b_yellow": "living_furniture:block/room_b_yellow",
+    "wood": "minecraft:block/jungle_planks"
+  }
+}

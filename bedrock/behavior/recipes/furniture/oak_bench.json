@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:oak_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:oak_slab"
+      }
+    ],
+    "pattern": [
+      "LLL",
+      "S S"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:oak_slab"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:oak_bench",
+      "count": 2
+    }
+  }
+}

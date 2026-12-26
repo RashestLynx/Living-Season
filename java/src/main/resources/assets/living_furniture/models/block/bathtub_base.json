@@ -1,0 +1,8 @@
+{
+  "parent": "living_furniture:block/template/bathtub_base",
+  "textures": {
+    "particle": "living_furniture:block/room_white",
+    "water": "living_furniture:block/room_water",
+    "white": "living_furniture:block/room_white"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:mangrove_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:mangrove_slab"
+      }
+    ],
+    "pattern": [
+      "LLL",
+      "S S"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:mangrove_slab"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:mangrove_bench",
+      "count": 2
+    }
+  }
+}

@@ -151,6 +151,90 @@
     },
     "deermod_reindeer_spawn_egg": {
       "textures": "textures/items/deermod/reindeer_spawn_egg"
+    },
+    "lf_floor_lamp": {
+      "textures": "textures/items/lf_floor_lamp"
+    },
+    "lf_pancakes": {
+      "textures": "textures/items/lf_pancakes"
+    },
+    "lf_bacon_and_eggs": {
+      "textures": "textures/items/lf_bacon_and_eggs"
+    },
+    "lf_steak_and_potatoes": {
+      "textures": "textures/items/lf_steak_and_potatoes"
+    },
+    "lf_chicken_dinner": {
+      "textures": "textures/items/lf_chicken_dinner"
+    },
+    "lf_venison_roast": {
+      "textures": "textures/items/lf_venison_roast"
+    },
+    "lf_fish_and_chips": {
+      "textures": "textures/items/lf_fish_and_chips"
+    },
+    "lf_omelet": {
+      "textures": "textures/items/lf_omelet"
+    },
+    "lf_roasted_vegetables": {
+      "textures": "textures/items/lf_roasted_vegetables"
+    },
+    "lf_burger": {
+      "textures": "textures/items/lf_burger"
+    },
+    "lf_chocolate_cake": {
+      "textures": "textures/items/lf_chocolate_cake"
+    },
+    "lf_carrot_cake": {
+      "textures": "textures/items/lf_carrot_cake"
+    },
+    "lf_pizza": {
+      "textures": "textures/items/lf_pizza"
+    },
+    "lf_apple_pie": {
+      "textures": "textures/items/lf_apple_pie"
+    },
+    "lf_berry_pie": {
+      "textures": "textures/items/lf_berry_pie"
+    },
+    "lf_brownies": {
+      "textures": "textures/items/lf_brownies"
+    },
+    "lf_shepherds_pie": {
+      "textures": "textures/items/lf_shepherds_pie"
+    },
+    "lf_meat_pie": {
+      "textures": "textures/items/lf_meat_pie"
+    },
+    "lf_chicken_pot_pie": {
+      "textures": "textures/items/lf_chicken_pot_pie"
+    },
+    "lf_salmon_rolls": {
+      "textures": "textures/items/lf_salmon_rolls"
+    },
+    "lf_french_toast": {
+      "textures": "textures/items/lf_french_toast"
+    },
+    "lf_berry_muffin": {
+      "textures": "textures/items/lf_berry_muffin"
+    },
+    "lf_glow_berry_muffin": {
+      "textures": "textures/items/lf_glow_berry_muffin"
+    },
+    "lf_chocolate_donut": {
+      "textures": "textures/items/lf_chocolate_donut"
+    },
+    "lf_pumpkin_bread": {
+      "textures": "textures/items/lf_pumpkin_bread"
+    },
+    "lf_chicken_sandwich": {
+      "textures": "textures/items/lf_chicken_sandwich"
+    },
+    "lf_ham_sandwich": {
+      "textures": "textures/items/lf_ham_sandwich"
+    },
+    "lf_cookbook": {
+      "textures": "textures/items/lf_cookbook"
     }
   }
 }

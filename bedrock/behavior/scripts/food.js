@@ -2,6 +2,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { config } from "./config.js";
 import { now } from "./clock.js";
 import { later } from "./later.js";
+import { MEALS } from "./furniture/meals.js";
 
 /**
  * Food goes bad. Every piece carries the moment it spoils, so nothing has to be counted down. It gets that moment when
@@ -18,6 +19,8 @@ const keeps = (days, names) => names.split(" ").forEach((n) => DAYS.set(n.includ
 keeps(3, "beef porkchop chicken mutton rabbit cod salmon tropical_fish pufferfish deermod:venison");
 keeps(5, "sweet_berries glow_berries melon_slice mushroom_stew beetroot_soup rabbit_stew suspicious_stew");
 keeps(8, "cooked_beef cooked_porkchop cooked_chicken cooked_mutton cooked_rabbit cooked_cod cooked_salmon deermod:cooked_venison");
+// The dishes of the stove.
+for (const [dish] of MEALS) DAYS.set(dish, 8);
 keeps(10, "bread baked_potato pumpkin_pie");
 keeps(20, "apple carrot potato beetroot");
 keeps(40, "cookie");

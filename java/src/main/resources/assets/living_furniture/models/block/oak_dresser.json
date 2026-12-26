@@ -1,0 +1,10 @@
+{
+  "parent": "living_furniture:block/template/dresser",
+  "textures": {
+    "particle": "minecraft:block/oak_planks",
+    "dark": "minecraft:block/dark_oak_planks",
+    "drawer": "minecraft:block/stripped_oak_log",
+    "metal": "living_furniture:block/fridge_handle",
+    "wood": "minecraft:block/oak_planks"
+  }
+}

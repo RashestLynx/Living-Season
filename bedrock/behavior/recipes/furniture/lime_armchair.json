@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:lime_armchair"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:lime_wool"
+      }
+    ],
+    "pattern": [
+      "W ",
+      "WW",
+      "PP"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:lime_wool"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "lf:lime_armchair",
+      "count": 1
+    }
+  }
+}

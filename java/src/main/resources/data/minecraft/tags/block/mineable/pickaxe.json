@@ -9,6 +9,12 @@
     "living_furniture:golden_chandelier",
     "living_furniture:copper_chandelier",
     "living_furniture:fridge",
-    "living_furniture:freezer"
+    "living_furniture:freezer",
+    "living_furniture:trash_can",
+    "living_furniture:toilet",
+    "living_furniture:bathroom_sink",
+    "living_furniture:bathtub",
+    "living_furniture:tv",
+    "living_furniture:stove"
   ]
 }

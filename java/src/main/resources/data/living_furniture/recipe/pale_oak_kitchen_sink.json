@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "kitchen_sink",
+  "key": {
+    "A": "minecraft:polished_andesite",
+    "I": "minecraft:iron_ingot",
+    "P": "minecraft:pale_oak_planks",
+    "B": "minecraft:bucket"
+  },
+  "pattern": [
+    "AIA",
+    "PBP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:pale_oak_kitchen_sink"
+  }
+}

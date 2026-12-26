@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "living_furniture:lamp",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "L",
+    "I",
+    "I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:floor_lamp"
+  }
+}

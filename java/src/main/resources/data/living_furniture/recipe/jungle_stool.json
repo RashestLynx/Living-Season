@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stool",
+  "key": {
+    "P": "minecraft:jungle_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PP",
+    "SS"
+  ],
+  "result": {
+    "count": 2,
+    "id": "living_furniture:jungle_stool"
+  }
+}

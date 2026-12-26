@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:cherry_bench"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:cherry_slab"
+      }
+    ],
+    "pattern": [
+      "LLL",
+      "S S"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:cherry_slab"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:cherry_bench",
+      "count": 2
+    }
+  }
+}

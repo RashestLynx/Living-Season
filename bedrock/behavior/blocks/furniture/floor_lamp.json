@@ -1,0 +1,97 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lf:floor_lamp",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lf:lit": [
+          true,
+          false
+        ],
+        "lf:top": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lf.floor_lamp_lower",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "lf_fridge_handle",
+          "render_method": "opaque"
+        },
+        "metal": {
+          "texture": "lf_fridge_handle",
+          "render_method": "opaque"
+        },
+        "shade": {
+          "texture": "lf_shade",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": {
+        "origin": [
+          -3.0,
+          0,
+          -3.0
+        ],
+        "size": [
+          6,
+          16,
+          6
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5.0,
+          0,
+          -5.0
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": false,
+      "lf:tall": {},
+      "lf:switch": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lf:top') == true",
+        "components": {
+          "minecraft:geometry": "geometry.lf.floor_lamp_upper"
+        }
+      },
+      {
+        "condition": "q.block_state('lf:top') == true && q.block_state('lf:lit') == true",
+        "components": {
+          "minecraft:light_emission": 15,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "lf_shade_lit",
+              "render_method": "opaque"
+            },
+            "metal": {
+              "texture": "lf_fridge_handle",
+              "render_method": "opaque"
+            },
+            "shade": {
+              "texture": "lf_shade_lit",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

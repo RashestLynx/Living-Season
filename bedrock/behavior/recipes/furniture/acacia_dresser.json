@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:acacia_dresser"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:acacia_planks"
+      }
+    ],
+    "pattern": [
+      "PPP",
+      "CPC",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:acacia_planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "result": {
+      "item": "lf:acacia_dresser",
+      "count": 1
+    }
+  }
+}

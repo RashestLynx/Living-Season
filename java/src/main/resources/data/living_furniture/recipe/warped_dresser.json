@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "dresser",
+  "key": {
+    "P": "minecraft:warped_planks",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "PPP",
+    "CPC",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:warped_dresser"
+  }
+}

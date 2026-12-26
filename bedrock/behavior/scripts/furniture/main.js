@@ -4,11 +4,13 @@ import * as Joins from "./joins.js";
 import * as Lights from "./lights.js";
 import * as Glow from "./glow.js";
 import * as Storage from "./storage.js";
+import * as Taps from "./taps.js";
+import * as Tall from "./tall.js";
 import * as Overlap from "./overlap.js";
 
-/** Couches, chairs, tables, nightstands, lamps and chandeliers. */
+/** Everything for the house: things to sit on, tables, storage, lights, a kitchen and a bathroom. */
 export function register(registry) {
-  for (const part of [Seats, Joins, Lights, Glow, Storage]) part.register(registry);
+  for (const part of [Seats, Joins, Lights, Glow, Storage, Taps, Tall]) part.register(registry);
 }
 
 function every(run) {

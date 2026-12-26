@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/desk",
+  "textures": {
+    "particle": "minecraft:block/bamboo_planks",
+    "drawer": "minecraft:block/stripped_bamboo_block",
+    "metal": "living_furniture:block/fridge_handle",
+    "wood": "minecraft:block/bamboo_planks"
+  }
+}

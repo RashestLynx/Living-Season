@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "bench",
+  "key": {
+    "L": "minecraft:pale_oak_slab",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "LLL",
+    "S S"
+  ],
+  "result": {
+    "count": 2,
+    "id": "living_furniture:pale_oak_bench"
+  }
+}

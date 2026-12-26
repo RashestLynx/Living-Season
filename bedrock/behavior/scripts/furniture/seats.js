@@ -3,7 +3,7 @@ import { world, system, BlockPermutation } from "@minecraft/server";
 /** Chairs and couches. Nobody can sit on a block, so a click puts an unseen seat there and the player on it. */
 const SEAT = "lf:seat", FACING = "minecraft:cardinal_direction";
 const FORWARD = { north: [0, -1, 180], south: [0, 1, 0], west: [-1, 0, 90], east: [1, 0, -90] };
-const SIT_ON = /^lf:.*_(chair|couch)$/;
+const SIT_ON = /^lf:(.*_(chair|couch|armchair|stool|bench)|toilet|bathtub)$/;
 
 /** The couch color in this player's hand, if it is a dye. */
 const dye = (player) => player.getComponent("minecraft:equippable")?.getEquipment("Mainhand")?.typeId.match(/^minecraft:(.+)_dye$/)?.[1];
@@ -15,7 +15,7 @@ export function register(registry) {
     onPlayerInteract({ block, player, dimension }, { params }) {
       if (!player) return;
       // One click does one thing: whoever holds a dye colors the couch and does not sit down.
-      if (/_couch$/.test(block.typeId) && dye(player)) return color(block, player);
+      if (/_(couch|armchair)$/.test(block.typeId) && dye(player)) return color(block, player);
       if (player.isSneaking || player.getComponent("minecraft:riding")) return;
       const { x, y, z } = block;
       const taken = dimension.getEntities({ type: SEAT, location: { x: x + 0.5, y: y + 0.5, z: z + 0.5 }, maxDistance: 0.6 });
@@ -29,9 +29,9 @@ export function register(registry) {
   });
 }
 
-/** A click with a dye colors a couch. */
+/** A click with a dye colors a couch or an armchair. */
 function color(block, player) {
-  const c = dye(player), id = `lf:${c}_couch`;
+  const c = dye(player), id = `lf:${c}_${block.typeId.endsWith("_couch") ? "couch" : "armchair"}`;
   if (!c || block.typeId === id) return;
   block.setPermutation(BlockPermutation.resolve(id, block.permutation.getAllStates()));
   block.dimension.playSound("dig.cloth", block.center());

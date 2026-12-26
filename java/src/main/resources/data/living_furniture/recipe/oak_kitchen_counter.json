@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "kitchen_counter",
+  "key": {
+    "A": "minecraft:polished_andesite",
+    "P": "minecraft:oak_planks",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "AAA",
+    "PCP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:oak_kitchen_counter"
+  }
+}

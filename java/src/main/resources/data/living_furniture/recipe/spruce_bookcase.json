@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "bookcase",
+  "key": {
+    "P": "minecraft:spruce_planks",
+    "B": "minecraft:book"
+  },
+  "pattern": [
+    "PBP",
+    "P P",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:spruce_bookcase"
+  }
+}

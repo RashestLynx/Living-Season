@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "stool",
+  "key": {
+    "P": "minecraft:acacia_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PP",
+    "SS"
+  ],
+  "result": {
+    "count": 2,
+    "id": "living_furniture:acacia_stool"
+  }
+}

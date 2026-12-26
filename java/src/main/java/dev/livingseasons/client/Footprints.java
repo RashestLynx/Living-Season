@@ -47,7 +47,7 @@ public class Footprints {
 	private static double top(ClientLevel level, double x, double y, double z) {
 		BlockPos p = BlockPos.containing(x, y + 0.05, z);
 		BlockState s = level.getBlockState(p);
-		if (s.hasProperty(SnowLayerBlock.LAYERS)) return p.getY() + s.getValue(SnowLayerBlock.LAYERS) / 8.0;
+		if (s.getBlock() instanceof SnowLayerBlock) return p.getY() + s.getValue(SnowLayerBlock.LAYERS) / 8.0;
 		return s.isAir() && level.getBlockState(p.below()).is(Blocks.SNOW_BLOCK) ? p.getY() : Double.NaN;
 	}
 
