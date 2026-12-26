@@ -1,0 +1,338 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ls:heater",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "ls:lit": [
+          false,
+          true
+        ],
+        "ls:side": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.ls.heater",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ls_heater_side",
+          "render_method": "opaque"
+        },
+        "heater_foot": {
+          "texture": "ls_heater_foot",
+          "render_method": "opaque"
+        },
+        "heater_front": {
+          "texture": "ls_heater_front",
+          "render_method": "opaque"
+        },
+        "heater_knob": {
+          "texture": "ls_heater_knob",
+          "render_method": "opaque"
+        },
+        "heater_side": {
+          "texture": "ls_heater_side",
+          "render_method": "opaque"
+        },
+        "heater_top": {
+          "texture": "ls_heater_top",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:display_name": "tile.ls:heater.name",
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -6
+        ],
+        "size": [
+          16,
+          16,
+          12
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -6
+        ],
+        "size": [
+          16,
+          16,
+          12
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:map_color": "#4b4f55",
+      "ls:heater": {},
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ls:lit') == false && q.block_state('ls:side') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front": {
+              "texture": "ls_heater_front",
+              "render_method": "opaque"
+            },
+            "heater_knob": {
+              "texture": "ls_heater_knob",
+              "render_method": "opaque"
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top": {
+              "texture": "ls_heater_top",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:lit') == false && q.block_state('ls:side') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater_left",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front_left": {
+              "texture": "ls_heater_front_left",
+              "render_method": "opaque"
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top_left": {
+              "texture": "ls_heater_top_right",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:lit') == false && q.block_state('ls:side') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater_right",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front_right": {
+              "texture": "ls_heater_front_right",
+              "render_method": "opaque"
+            },
+            "heater_knob": {
+              "texture": "ls_heater_knob",
+              "render_method": "opaque"
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top_right": {
+              "texture": "ls_heater_top_left",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('ls:lit') == true && q.block_state('ls:side') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front": {
+              "texture": "ls_heater_front_lit",
+              "render_method": "opaque",
+              "face_dimming": false
+            },
+            "heater_knob": {
+              "texture": "ls_heater_knob",
+              "render_method": "opaque"
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top": {
+              "texture": "ls_heater_top",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 14
+        }
+      },
+      {
+        "condition": "q.block_state('ls:lit') == true && q.block_state('ls:side') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater_left",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front_left": {
+              "texture": "ls_heater_front_left_lit",
+              "render_method": "opaque",
+              "face_dimming": false
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top_left": {
+              "texture": "ls_heater_top_right",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 14
+        }
+      },
+      {
+        "condition": "q.block_state('ls:lit') == true && q.block_state('ls:side') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.ls.heater_right",
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_foot": {
+              "texture": "ls_heater_foot",
+              "render_method": "opaque"
+            },
+            "heater_front_right": {
+              "texture": "ls_heater_front_right_lit",
+              "render_method": "opaque",
+              "face_dimming": false
+            },
+            "heater_knob": {
+              "texture": "ls_heater_knob",
+              "render_method": "opaque"
+            },
+            "heater_side": {
+              "texture": "ls_heater_side",
+              "render_method": "opaque"
+            },
+            "heater_top_right": {
+              "texture": "ls_heater_top_left",
+              "render_method": "opaque"
+            }
+          },
+          "minecraft:light_emission": 14
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

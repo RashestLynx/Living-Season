@@ -12,7 +12,8 @@ const SLOWER = { [FRIDGE]: 12, [FREEZER]: 30 };
 const HELPER = { "ls:fridge_store": FRIDGE, "ls:freezer_store": FREEZER, "ls:large_freezer_store_x": FREEZER, "ls:large_freezer_store_z": FREEZER };
 const TOP = "ls:top", OPEN = "ls:open", SIDE = "ls:side", FACING = "minecraft:cardinal_direction";
 /** For each way a freezer can face, where the other half of a left one is. A right one has it on the other side. */
-const LEFT = 1, RIGHT = 2, BESIDE = { north: [1, 0], east: [0, 1], south: [-1, 0], west: [0, -1] };
+export const LEFT = 1, RIGHT = 2;
+const BESIDE = { north: [1, 0], east: [0, 1], south: [-1, 0], west: [0, -1] };
 const using = new Map(), hits = new Map();
 
 const at = (dim, p) => {
@@ -26,7 +27,7 @@ const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
 const cell = ({ x, y, z }) => ({ x, y, z });
 const middle = ({ x, y, z }) => ({ x: x + 0.5, y, z: z + 0.5 });
 
-function beside({ x, y, z }, facing, side) {
+export function beside({ x, y, z }, facing, side) {
   const [dx, dz] = BESIDE[facing] ?? BESIDE.north, s = side === LEFT ? 1 : -1;
   return { x: x + dx * s, y, z: z + dz * s };
 }

@@ -46,3 +46,4 @@ entity.ls:large_freezer_store_x.name=Large Freezer
 entity.ls:large_freezer_store_z.name=Large Freezer
 pack.name=Living Seasons
 pack.description=Seasons that change the world.
+tile.ls:heater.name=Heater

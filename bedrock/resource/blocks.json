@@ -45,5 +45,8 @@
   },
   "ls:glacier": {
     "sound": "glass"
+  },
+  "ls:heater": {
+    "sound": "iron"
   }
 }

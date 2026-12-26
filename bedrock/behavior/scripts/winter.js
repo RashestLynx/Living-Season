@@ -1,3 +1,4 @@
+import { saveHeaters } from "./heater.js";
 import { system } from "@minecraft/server";
 import { now } from "./clock.js";
 import * as W from "./world.js";
@@ -31,7 +32,10 @@ export function tooCold(block, item) {
 export function tickWinter() {
   const here = players();
   if (!here.length) return;
-  if (system.currentTick % 600 === 0) Survive.saveFires();
+  if (system.currentTick % 1200 === 0) {
+    Survive.saveFires();
+    saveHeaters();
+  }
   if (!now.clock.dormant(319) && wintry) {
     wintry = false;
     Survive.springFires();

@@ -213,6 +213,42 @@
     },
     "ls_glacier_top": {
       "textures": "textures/blocks/ls_glacier_top"
+    },
+    "ls_heater_side": {
+      "textures": "textures/blocks/ls_heater_side"
+    },
+    "ls_heater_top": {
+      "textures": "textures/blocks/ls_heater_top"
+    },
+    "ls_heater_foot": {
+      "textures": "textures/blocks/ls_heater_foot"
+    },
+    "ls_heater_knob": {
+      "textures": "textures/blocks/ls_heater_knob"
+    },
+    "ls_heater_front": {
+      "textures": "textures/blocks/ls_heater_front"
+    },
+    "ls_heater_front_lit": {
+      "textures": "textures/blocks/ls_heater_front_lit"
+    },
+    "ls_heater_front_right": {
+      "textures": "textures/blocks/ls_heater_front_right"
+    },
+    "ls_heater_front_left": {
+      "textures": "textures/blocks/ls_heater_front_left"
+    },
+    "ls_heater_front_right_lit": {
+      "textures": "textures/blocks/ls_heater_front_right_lit"
+    },
+    "ls_heater_front_left_lit": {
+      "textures": "textures/blocks/ls_heater_front_left_lit"
+    },
+    "ls_heater_top_left": {
+      "textures": "textures/blocks/ls_heater_top_left"
+    },
+    "ls_heater_top_right": {
+      "textures": "textures/blocks/ls_heater_top_right"
     }
   }
 }

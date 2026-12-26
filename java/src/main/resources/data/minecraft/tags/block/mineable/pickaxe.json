@@ -3,6 +3,7 @@
   "values": [
     "living_seasons:fridge",
     "living_seasons:freezer",
-    "living_seasons:glacier"
+    "living_seasons:glacier",
+    "living_seasons:heater"
   ]
 }

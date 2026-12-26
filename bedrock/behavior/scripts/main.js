@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import * as W from "./world.js";
 import * as Engine from "./engine.js";
 import * as Avalanche from "./avalanche.js";
@@ -12,6 +12,7 @@ import { later } from "./later.js";
 import * as Frost from "./frost.js";
 import { ate, tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
+import * as Heater from "./heater.js";
 import { tickWinter, tooCold, lookAgain } from "./winter.js";
 import * as Survive from "./survive.js";
 
@@ -20,6 +21,7 @@ const overworld = (d) => d.id === "minecraft:overworld";
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRegistry }) => {
   Fire.registerFire(blockComponentRegistry);
   Fridge.register(blockComponentRegistry);
+  Heater.register(blockComponentRegistry);
   registerCommands(customCommandRegistry);
 });
 
@@ -46,6 +48,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 });
 system.beforeEvents.shutdown.subscribe(() => {
   Survive.saveFires();
+  Heater.saveHeaters();
   Engine.stop();
 });
 
@@ -98,7 +101,7 @@ world.afterEvents.itemCompleteUse.subscribe(({ source, itemStack }) => ate(sourc
 /** Nothing takes root in frozen ground. */
 world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
   const { player, block, itemStack } = e;
-  if (Survive.tendFire(e)) return void (e.cancel = true);
+  if (Survive.tendFire(e) || Heater.tend(e)) return void (e.cancel = true);
   if (!itemStack || !tooCold(block, itemStack.typeId)) return;
   e.cancel = true;
   later(0, () => player.isValid && player.onScreenDisplay.setActionBar("The ground is frozen. Nothing grows until spring."));
@@ -118,6 +121,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(({ block, itemStack }) => {
 /** Anything built or dug changes what the seasons see there. */
 world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
   Fridge.placed(block);
+  Heater.placedHeater(block);
   if (block.typeId === Survive.CAMPFIRE && overworld(block.dimension)) {
     Survive.forgetFire(block);
     lookAgain(block.x, block.z);
@@ -127,6 +131,8 @@ world.afterEvents.playerPlaceBlock.subscribe(({ block }) => {
 world.afterEvents.playerBreakBlock.subscribe(({ player, block, brokenBlockPermutation }) => {
   broken(block);
   Fridge.broken(player, block, brokenBlockPermutation);
+  const coal = Heater.brokenHeater(block, brokenBlockPermutation);
+  if (coal > 0) block.dimension.spawnItem(new ItemStack("minecraft:coal", coal), block.center());
   if (!overworld(block.dimension)) return;
   if (brokenBlockPermutation.type.id === Survive.CAMPFIRE) Survive.forgetFire(block);
   W.forgetNear(block.x, block.z, 2);

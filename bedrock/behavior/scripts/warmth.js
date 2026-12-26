@@ -4,6 +4,7 @@ import * as W from "./world.js";
 import { perm, AIR } from "./world.js";
 import { players } from "./engine.js";
 import * as Survive from "./survive.js";
+import * as Heater from "./heater.js";
 
 /**
  * Works like breath under water: a blizzard uses it up, and once it is gone the cold starts to hurt.
@@ -75,7 +76,7 @@ function outside(p) {
 
 function byFire(p) {
   const { x, y, z } = p.location, a = Math.floor(x), b = Math.floor(y), c = Math.floor(z);
-  return W.hearth(a - 3, b - 1, c - 3, a + 3, b + 2, c + 3);
+  return Heater.warms(p.location, () => underRoof(p)) || W.hearth(a - 3, b - 1, c - 3, a + 3, b + 2, c + 3);
 }
 
 /** Called every tick. The cold itself is worked out five times a second. */

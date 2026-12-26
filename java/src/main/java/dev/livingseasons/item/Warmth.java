@@ -2,6 +2,7 @@ package dev.livingseasons.item;
 
 import com.mojang.serialization.Codec;
 import dev.livingseasons.LivingSeasons;
+import dev.livingseasons.block.HeaterEntity;
 import dev.livingseasons.world.SeasonEngine;
 import dev.livingseasons.world.Winter;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -78,6 +79,7 @@ public class Warmth {
 	}
 
 	private static boolean byFire(ServerLevel level, ServerPlayer p) {
+		if (HeaterEntity.warms(level, p.getX(), p.getY(), p.getZ(), !level.canSeeSky(BlockPos.containing(p.getEyePosition())))) return true;
 		BlockPos at = p.blockPosition();
 		for (BlockPos q : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, 2, 3))) {
 			BlockState s = level.getBlockState(q);

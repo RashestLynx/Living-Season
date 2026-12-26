@@ -49,8 +49,8 @@ export function initWorld() {
   for (const { id } of BlockTypes.getAll()) {
     if (/leaves(_flowered)?$/.test(id) && id !== LEAF) leafSet.add(id);
     if (/(_log|_wood)$/.test(id)) logSet.add(id);
-    if (/door$|chest$|planks$|torch$|lantern$|bed$|furnace$|crafting_table|glass|campfire|rail$|fence|ladder|bricks$|_sign$|farmland|grass_path|^ls:(fridge|freezer)/.test(id)) homeTypes.push(id);
-    if (/^minecraft:(torch|lantern|copper_torch|.*copper_lantern|campfire|glowstone|sea_lantern|shroomlight|lit_pumpkin|lit_redstone_lamp|lava|flowing_lava|fire|beacon|.*froglight|lit_.*furnace|end_rod|soul_.*nothing)$/.test(id)) lightTypes.push(id);
+    if (/door$|chest$|planks$|torch$|lantern$|bed$|furnace$|crafting_table|glass|campfire|rail$|fence|ladder|bricks$|_sign$|farmland|grass_path|^ls:(fridge|freezer|heater)/.test(id)) homeTypes.push(id);
+    if (/^minecraft:(torch|lantern|copper_torch|.*copper_lantern|campfire|glowstone|sea_lantern|shroomlight|lit_pumpkin|lit_redstone_lamp|lava|flowing_lava|fire|beacon|.*froglight|lit_.*furnace|end_rod|soul_.*nothing)$/.test(id) || id === "ls:heater") lightTypes.push(id);
   }
   leafTypes = [LEAF, ...leafSet];
   logTypes = [...logSet];
@@ -259,7 +259,7 @@ export function warm(x, z) {
       const area = new BlockVolume({ x: x - 2, y: c.g - 1, z: z - 2 }, { x: x + 2, y: c.g + 2, z: z + 2 });
       if (dim.containsBlock(area, { includeTypes: lightTypes }, true))
         for (const p of dim.getBlocks(area, { includeTypes: lightTypes }, true).getBlockLocationIterator())
-          if (Math.abs(p.x - x) + Math.abs(p.y - c.g) + Math.abs(p.z - z) <= 3) c.warm = true;
+          if (Math.abs(p.x - x) + Math.abs(p.y - c.g) + Math.abs(p.z - z) <= 3 && dim.getBlock(p)?.permutation.getState("ls:lit") !== false) c.warm = true;
     } catch (e) {
       /* the edge of the loaded world */
     }

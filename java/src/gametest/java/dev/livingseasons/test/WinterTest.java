@@ -231,6 +231,78 @@ public class WinterTest {
 			check(UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, hit) == InteractionResult.PASS, "switched off: a log is only a log", "");
 			SeasonConfig.INSTANCE.winterSurvival = 2;
 
+			BlockPos stove = at.south();
+			level.setBlockAndUpdate(stove, dev.livingseasons.block.ModBlocks.HEATER.defaultBlockState());
+			level.setBlockAndUpdate(stove.above(3), Blocks.GLASS.defaultBlockState());
+			var heater = (dev.livingseasons.block.HeaterEntity) level.getBlockEntity(stove);
+			var on = new BlockHitResult(Vec3.atCenterOf(stove), Direction.UP, stove, false);
+			java.util.function.BooleanSupplier lit = () -> level.getBlockState(stove).getValue(dev.livingseasons.block.HeaterBlock.LIT);
+			java.util.function.Consumer<ItemStack> use = held -> {
+				player.setItemInHand(InteractionHand.MAIN_HAND, held);
+				if (held.isEmpty()) level.getBlockState(stove).useWithoutItem(level, player, on);
+				else level.getBlockState(stove).useItemOn(held, level, player, InteractionHand.MAIN_HAND, on);
+			};
+			use.accept(ItemStack.EMPTY);
+			check(!lit.getAsBoolean(), "an empty heater stays off", "");
+			ItemStack coal = new ItemStack(Items.COAL, 12);
+			for (int i = 0; i < 12; i++) use.accept(coal);
+			check(lit.getAsBoolean() && coal.getCount() == 3 && heater.fuel() == 9 * 24000, "coal lights a heater, and nine fit", coal + ", " + heater.fuel());
+			var ticker = level.getBlockState(stove).getTicker(level, dev.livingseasons.block.ModBlocks.HEATER_ENTITY);
+			for (int i = 0; i < 10; i++) ticker.tick(level, stove, level.getBlockState(stove), heater);
+			check(heater.fuel() == 9 * 24000 - 10, "and burns", heater.fuel());
+			dev.livingseasons.block.HeaterEntity.glow(level, stove);
+			double sx = stove.getX() + 0.5, sy = stove.getY(), sz = stove.getZ() + 0.5;
+			java.util.function.BiPredicate<Double, Boolean> warm = (d, in) -> dev.livingseasons.block.HeaterEntity.warms(level, sx + d, sy, sz, in);
+			check(warm.test(8.0, true) && !warm.test(9.5, true) && !warm.test(6.0, false) && warm.test(3.0, false), "warms eight blocks around it indoors, three for somebody outside", "");
+			check(dev.livingseasons.block.HeaterEntity.warms(level, sx, sy + 4, sz, true) && !dev.livingseasons.block.HeaterEntity.warms(level, sx, sy + 6, sz, true), "the floor above as well", "");
+			// The test arena has a lid nobody sees.
+			BlockPos lid = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, stove).below();
+			level.setBlockAndUpdate(stove.above(3), Blocks.AIR.defaultBlockState());
+			if (lid.getY() > stove.getY()) level.setBlockAndUpdate(lid, Blocks.AIR.defaultBlockState());
+			dev.livingseasons.block.HeaterEntity.glow(level, stove);
+			check(!warm.test(6.0, true) && warm.test(3.0, true), "without a roof over it only as far as a campfire", "");
+			use.accept(ItemStack.EMPTY);
+			check(!lit.getAsBoolean() && heater.fuel() == 9 * 24000 - 10, "an empty hand turns it off and keeps the fuel", heater.fuel());
+			level.setBlockAndUpdate(stove, Blocks.AIR.defaultBlockState());
+			int fell = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(stove).inflate(2)).stream().filter(e -> e.getItem().is(Items.COAL)).mapToInt(e -> e.getItem().getCount()).sum();
+			check(fell == 8, "taken away, its unburned coal falls out", fell);
+
+			var type = dev.livingseasons.block.HeaterBlock.TYPE;
+			var single = net.minecraft.world.level.block.state.properties.ChestType.SINGLE;
+			BlockPos mate = stove.east();
+			level.setBlockAndUpdate(stove, dev.livingseasons.block.ModBlocks.HEATER.defaultBlockState());
+			use.accept(new ItemStack(Items.COAL, 1));
+			level.setBlockAndUpdate(stove.above(3), Blocks.GLASS.defaultBlockState());
+			var place = new net.minecraft.world.item.context.BlockPlaceContext(level, player, InteractionHand.MAIN_HAND, new ItemStack(dev.livingseasons.block.ModBlocks.HEATER), new BlockHitResult(Vec3.atCenterOf(mate), Direction.UP, mate, false)) {
+				@Override
+				public Direction getHorizontalDirection() {
+					return Direction.SOUTH;
+				}
+
+				@Override
+				public BlockPos getClickedPos() {
+					return mate;
+				}
+			};
+			level.setBlockAndUpdate(mate, dev.livingseasons.block.ModBlocks.HEATER.getStateForPlacement(place));
+			var second = (dev.livingseasons.block.HeaterEntity) level.getBlockEntity(mate);
+			var first = (dev.livingseasons.block.HeaterEntity) level.getBlockEntity(stove);
+			check(level.getBlockState(stove).getValue(type) == level.getBlockState(mate).getValue(type).getOpposite() && level.getBlockState(mate).getValue(type) != single && level.getBlockState(mate).getValue(dev.livingseasons.block.HeaterBlock.LIT), "two side by side join, and the new one burns too", level.getBlockState(stove) + " " + level.getBlockState(mate));
+			for (BlockPos p : List.of(mate, stove)) level.getBlockState(p).getTicker(level, dev.livingseasons.block.ModBlocks.HEATER_ENTITY).tick(level, p, level.getBlockState(p), p == mate ? second : first);
+			check(first.fuel() + second.fuel() == 24000 - 2 && second.fuel() > 11000 && first.lasts() == 11999, "they share the coal", first.fuel() + " + " + second.fuel());
+			dev.livingseasons.block.HeaterEntity.glow(level, stove);
+			dev.livingseasons.block.HeaterEntity.glow(level, mate);
+			check(warm.test(-14.0, true) && !warm.test(-15.5, true) && dev.livingseasons.block.HeaterEntity.warms(level, sx, sy + 6, sz, true), "together they reach 14 blocks and two floors", "");
+			ItemStack lots = new ItemStack(Items.COAL, 20);
+			for (int i = 0; i < 20; i++) use.accept(lots);
+			check(lots.getCount() == 2, "and hold 18 coals", lots);
+			use.accept(ItemStack.EMPTY);
+			check(!lit.getAsBoolean() && !level.getBlockState(mate).getValue(dev.livingseasons.block.HeaterBlock.LIT), "one click turns both off", "");
+			level.setBlockAndUpdate(mate, Blocks.AIR.defaultBlockState());
+			check(level.getBlockState(stove).getValue(type) == single && first.fuel() > 24000, "one taken away leaves a single one with its own coal", first.fuel());
+			level.setBlockAndUpdate(stove, Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(stove.above(3), Blocks.AIR.defaultBlockState());
+
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT, 5));
 			var cow = EntityType.COW.create(level, EntitySpawnReason.COMMAND);
 			cow.snapTo(Vec3.atCenterOf(at.above()));

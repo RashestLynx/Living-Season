@@ -1,0 +1,403 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "heater_foot": "living_seasons:block/heater_foot",
+    "heater_front_right": "living_seasons:block/heater_front_right",
+    "heater_knob": "living_seasons:block/heater_knob",
+    "heater_side": "living_seasons:block/heater_side",
+    "heater_top_right": "living_seasons:block/heater_top_right",
+    "particle": "living_seasons:block/heater_side"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        3
+      ],
+      "to": [
+        15,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            2,
+            16,
+            14
+          ],
+          "texture": "#heater_front_right"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            15,
+            14
+          ],
+          "texture": "#heater_side"
+        },
+        "east": {
+          "uv": [
+            3,
+            2,
+            13,
+            14
+          ],
+          "texture": "#heater_side"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            15,
+            13
+          ],
+          "texture": "#heater_side"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            15,
+            13
+          ],
+          "texture": "#heater_side"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#heater_side"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ],
+          "texture": "#heater_side"
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            2
+          ],
+          "texture": "#heater_side"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "texture": "#heater_top_right"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            14
+          ],
+          "texture": "#heater_side"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        2,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            14,
+            4,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "south": {
+          "uv": [
+            12,
+            14,
+            15,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "west": {
+          "uv": [
+            3,
+            14,
+            6,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "east": {
+          "uv": [
+            10,
+            14,
+            13,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "up": {
+          "uv": [
+            12,
+            3,
+            15,
+            6
+          ],
+          "texture": "#heater_foot"
+        },
+        "down": {
+          "uv": [
+            12,
+            3,
+            15,
+            6
+          ],
+          "texture": "#heater_foot"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        10
+      ],
+      "to": [
+        15,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            14,
+            4,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "south": {
+          "uv": [
+            12,
+            14,
+            15,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "west": {
+          "uv": [
+            10,
+            14,
+            13,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "east": {
+          "uv": [
+            3,
+            14,
+            6,
+            16
+          ],
+          "texture": "#heater_foot"
+        },
+        "up": {
+          "uv": [
+            12,
+            10,
+            15,
+            13
+          ],
+          "texture": "#heater_foot"
+        },
+        "down": {
+          "uv": [
+            12,
+            10,
+            15,
+            13
+          ],
+          "texture": "#heater_foot"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        3,
+        2
+      ],
+      "to": [
+        12,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            12,
+            5,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "south": {
+          "uv": [
+            11,
+            12,
+            12,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "west": {
+          "uv": [
+            2,
+            12,
+            3,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "east": {
+          "uv": [
+            13,
+            12,
+            14,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "up": {
+          "uv": [
+            11,
+            2,
+            12,
+            3
+          ],
+          "texture": "#heater_knob"
+        },
+        "down": {
+          "uv": [
+            11,
+            2,
+            12,
+            3
+          ],
+          "texture": "#heater_knob"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            12,
+            3,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "south": {
+          "uv": [
+            13,
+            12,
+            14,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "west": {
+          "uv": [
+            2,
+            12,
+            3,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "east": {
+          "uv": [
+            13,
+            12,
+            14,
+            13
+          ],
+          "texture": "#heater_knob"
+        },
+        "up": {
+          "uv": [
+            13,
+            2,
+            14,
+            3
+          ],
+          "texture": "#heater_knob"
+        },
+        "down": {
+          "uv": [
+            13,
+            2,
+            14,
+            3
+          ],
+          "texture": "#heater_knob"
+        }
+      }
+    }
+  ]
+}

@@ -47,6 +47,11 @@ public class ModBlocks {
 	public static final BlockEntityType<ColdBoxEntity> COLD_BOX = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, LivingSeasons.id("cold_box"),
 		FabricBlockEntityTypeBuilder.create(ColdBoxEntity::new, FRIDGE, FREEZER).build());
 
+	public static final Block HEATER = register("heater", HeaterBlock::new, Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 6).sound(SoundType.IRON).noOcclusion()
+		.lightLevel(s -> s.getValue(HeaterBlock.LIT) ? 14 : 0).pushReaction(PushReaction.BLOCK));
+	public static final BlockEntityType<HeaterEntity> HEATER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, LivingSeasons.id("heater"),
+		FabricBlockEntityTypeBuilder.create(HeaterEntity::new, HEATER).build());
+
 	/** Leaves that turn and drop in fall. */
 	public static final TagKey<Block> DECIDUOUS = tag("deciduous_leaves");
 	/** Plants that do not grow while it is winter. */
@@ -71,9 +76,11 @@ public class ModBlocks {
 		Items.registerBlock(BURNED_GROUND);
 		Items.registerBlock(FRIDGE);
 		Items.registerBlock(FREEZER);
+		Items.registerBlock(HEATER);
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(e -> {
 			e.accept(FRIDGE);
 			e.accept(FREEZER);
+			e.accept(HEATER);
 		});
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS).register(e -> {
 			e.accept(LEAF_PILE);
