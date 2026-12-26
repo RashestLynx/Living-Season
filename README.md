@@ -14,13 +14,13 @@ spoils, winter is a fight, and storms bring tornadoes. With heaters and furnitur
 
 ## Download
 
-These links always give you the newest version, with everything in it: seasons, food and winter, severe storms and tornadoes, heaters and furniture.
+These links always give you the newest version, with everything in it: seasons, food and winter, severe storms and tornadoes, heaters, furniture, deer and dunes.
 
 | | For | Direct download |
 |---|---|---|
-| **Living Seasons, Java** (1.11.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
+| **Living Seasons, Java** (1.12.0) | Minecraft Java Edition 1.21.11 on Windows, Mac or Linux | **[⬇ living-seasons-java.jar](../../raw/main/download/living-seasons-java.jar)** |
 | **Fabric API** | Needed by the Java version | [⬇ fabric-api-0.141.7+1.21.11.jar](https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.141.7+1.21.11/fabric-api-0.141.7+1.21.11.jar) |
-| **Living Seasons, Bedrock** (1.14.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
+| **Living Seasons, Bedrock** (1.15.0) | Bedrock 1.26.30 (also written 26.30) or newer on Windows, Android, iPhone and iPad. Consoles by joining a world or Realm that has it | **[⬇ living-seasons-bedrock.mcaddon](../../raw/main/download/living-seasons-bedrock.mcaddon)** |
 
 Living Seasons Tornado is now part of Living Seasons. If you had it, or an older Living Seasons, this replaces it. Do not want
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
@@ -29,15 +29,15 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 **Living Furniture is part of it now, too.** On Java, take the old Living Furniture jar out of your `mods` folder. On Bedrock, take
 Living Furniture out of your world's packs when you add this. Furniture that already stands in your world stays.
 
-**Coming in the next version: [deer and reindeer](#deer-and-reindeer).** The Deer Mod is moving in as well. It is already in the
-source here, but not in the downloads above yet. So are the [dunes](#dunes).
+**So is the Deer Mod.** On Java, take the old Deer Mod jar out of your `mods` folder. On Bedrock, take the Deer Mod out of your world's
+packs when you add this. Deer and reindeer that are already in your world stay.
 
 ## What is new
 
 | Java | Bedrock | |
 |---|---|---|
-| Next | Next | [Dunes](#dunes) that wander through the desert. [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
-| **1.11.0** | **1.14.0** | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
+| **1.12.0** | **1.15.0** | [Dunes](#dunes) that wander through the desert. [Deer and reindeer](#deer-and-reindeer): the Deer Mod becomes part of this mod |
+| 1.11.0 | 1.14.0 | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
 | | 1.13.1 | A first try at that warning. It could still come up in big worlds |
 | 1.10.0 | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
 | 1.9.2 | 1.12.1 | Worlds from an older version get their glaciers within minutes of being opened, not hours later |
@@ -55,7 +55,7 @@ source here, but not in the downloads above yet. So are the [dunes](#dunes).
 |---|---|
 | **[Seasons](#what-happens-in-a-year)** | A 12-month calendar. Leaves turn, fall, pile up and grow back. Snow stacks, drifts and slides. Lakes freeze. Meltwater floods, ponds dry up |
 | **[Land](#grass)** | [Grass](#grass) dies in fall and returns in spring, [frost](#frost) in winter, [glaciers](#glaciers) in the mountains, burned forests that grow back |
-| **[Dunes](#dunes)** (next version) | Sand that the wind heaps up in the desert and moves along, over houses too |
+| **[Dunes](#dunes)** | Sand that the wind heaps up in the desert and moves along, over houses too |
 | **[Danger](#avalanches)** | [Avalanches](#avalanches), breaking [roofs](#how-to-keep-your-roof), thin ice, blizzards, wildfires |
 | **[Weather](#weather-and-wind)** | Weather that suits each month, wind you can see, [foggy mornings](#foggy-mornings), [severe storms, tornadoes and waterspouts](#severe-storms-and-tornadoes) |
 | **[Food](#food)** | Food that spoils, food poisoning, storage on ice, [fridges and freezers](#fridge-and-freezer) |
@@ -63,7 +63,7 @@ source here, but not in the downloads above yet. So are the [dunes](#dunes).
 | **[Staying warm](#staying-warm)** | A warmth bar, 24 pieces of [warm armor](#warm-armor), torches that light your way in your hand |
 | **[Heaters](#heaters)** | Coal stoves that warm a whole house. Two side by side join into a long one that reaches farther |
 | **[Furniture](#furniture)** | Couches that join up, chairs to sit on, tables, nightstands, lamps and chandeliers: 68 pieces |
-| **[Deer and reindeer](#deer-and-reindeer)** (next version) | Shy deer to hunt, venison to cook, and rare reindeer you can tame, saddle and fly |
+| **[Deer and reindeer](#deer-and-reindeer)** | Shy deer to hunt, venison to cook, and rare reindeer you can tame, saddle and fly |
 | **[Footprints](#footprints)** | Different tracks for people, hooves, paws and chickens |
 | **Control** | [Settings](#settings) for all of it inside the game, and [commands](#commands) |
 
@@ -299,7 +299,7 @@ Turn it off in the settings and the ice melts away.
 
 ![Dunes in a desert](docs/dunes.jpg)
 
-*Coming in the next version.* The wind picks up sand, one layer at a time, and drops it five blocks further on. Behind anything that stands up there is no
+The wind picks up sand, one layer at a time, and drops it five blocks further on. Behind anything that stands up there is no
 wind, so sand collects there, and where it gets too steep it slides. That is all it takes: dunes grow nine blocks tall or more, with a long
 slope facing the wind and a steep one behind, and wander the way the wind blows.
 
@@ -419,8 +419,6 @@ The fridge and freezer are the [ones of this mod](#fridge-and-freezer). Those th
 ![The same room at night](docs/furniture-night.jpg)
 
 ## Deer and reindeer
-
-*In the next version, not in the downloads yet.*
 
 ![A reindeer calf, a saddled reindeer with a rider, a fawn, a doe and a buck](docs/deer.jpg)
 
