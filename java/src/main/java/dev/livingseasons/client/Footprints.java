@@ -48,6 +48,8 @@ public class Footprints {
 		BlockPos p = BlockPos.containing(x, y + 0.05, z);
 		BlockState s = level.getBlockState(p);
 		if (s.getBlock() instanceof SnowLayerBlock) return p.getY() + s.getValue(SnowLayerBlock.LAYERS) / 8.0;
+		// A print looks from just below itself, so from inside the block it is on.
+		if (s.is(Blocks.SNOW_BLOCK)) return level.getBlockState(p.above()).isAir() ? p.getY() + 1 : Double.NaN;
 		return s.isAir() && level.getBlockState(p.below()).is(Blocks.SNOW_BLOCK) ? p.getY() : Double.NaN;
 	}
 

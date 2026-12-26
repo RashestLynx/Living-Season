@@ -19,6 +19,7 @@
     "fabric-client-gametest": [
       "dev.livingseasons.test.ScreenshotTest",
       "dev.livingseasons.test.DunesClientTest",
+      "dev.livingseasons.test.FootprintsClientTest",
       "dev.livingdeer.test.FlightClientTest"
     ]
   },
