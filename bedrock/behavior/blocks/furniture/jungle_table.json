@@ -1,0 +1,304 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lf:jungle_table",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "lf:north": [
+          false,
+          true
+        ],
+        "lf:east": [
+          false,
+          true
+        ],
+        "lf:south": [
+          false,
+          true
+        ],
+        "lf:west": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lf.table",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "lf_wood_jungle",
+          "render_method": "opaque"
+        },
+        "wood": {
+          "texture": "lf_wood_jungle",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": {
+        "origin": [
+          -8.0,
+          0,
+          -8.0
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8.0,
+          0,
+          -8.0
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 20
+      },
+      "lf:joins": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == false && q.block_state('lf:south') == false && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": true,
+              "leg_ne": true,
+              "leg_sw": true,
+              "leg_se": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == false && q.block_state('lf:south') == false && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": true,
+              "leg_se": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == true && q.block_state('lf:south') == false && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": true,
+              "leg_ne": false,
+              "leg_sw": true,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == true && q.block_state('lf:south') == false && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": true,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == false && q.block_state('lf:south') == true && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": true,
+              "leg_ne": true,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == false && q.block_state('lf:south') == true && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == true && q.block_state('lf:south') == true && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": true,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == true && q.block_state('lf:south') == true && q.block_state('lf:west') == false",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == false && q.block_state('lf:south') == false && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": true,
+              "leg_sw": false,
+              "leg_se": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == false && q.block_state('lf:south') == false && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == true && q.block_state('lf:south') == false && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == true && q.block_state('lf:south') == false && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == false && q.block_state('lf:south') == true && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": true,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == false && q.block_state('lf:south') == true && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == false && q.block_state('lf:east') == true && q.block_state('lf:south') == true && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:north') == true && q.block_state('lf:east') == true && q.block_state('lf:south') == true && q.block_state('lf:west') == true",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.table",
+            "bone_visibility": {
+              "leg_nw": false,
+              "leg_ne": false,
+              "leg_sw": false,
+              "leg_se": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

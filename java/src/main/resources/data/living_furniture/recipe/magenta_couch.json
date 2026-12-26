@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "couch",
+  "key": {
+    "W": "minecraft:magenta_wool",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "W W",
+    "WWW",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:magenta_couch"
+  }
+}

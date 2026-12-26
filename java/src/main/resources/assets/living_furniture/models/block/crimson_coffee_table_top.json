@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/coffee_table_top",
+  "textures": {
+    "particle": "minecraft:block/crimson_planks",
+    "wood": "minecraft:block/crimson_planks"
+  }
+}

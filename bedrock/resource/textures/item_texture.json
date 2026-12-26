@@ -85,6 +85,60 @@
     },
     "ls_freezer": {
       "textures": "textures/items/ls_freezer"
+    },
+    "lf_fridge": {
+      "textures": "textures/items/lf_fridge"
+    },
+    "lf_freezer": {
+      "textures": "textures/items/lf_freezer"
+    },
+    "lf_white_couch": {
+      "textures": "textures/items/lf_white_couch"
+    },
+    "lf_light_gray_couch": {
+      "textures": "textures/items/lf_light_gray_couch"
+    },
+    "lf_gray_couch": {
+      "textures": "textures/items/lf_gray_couch"
+    },
+    "lf_black_couch": {
+      "textures": "textures/items/lf_black_couch"
+    },
+    "lf_brown_couch": {
+      "textures": "textures/items/lf_brown_couch"
+    },
+    "lf_red_couch": {
+      "textures": "textures/items/lf_red_couch"
+    },
+    "lf_orange_couch": {
+      "textures": "textures/items/lf_orange_couch"
+    },
+    "lf_yellow_couch": {
+      "textures": "textures/items/lf_yellow_couch"
+    },
+    "lf_lime_couch": {
+      "textures": "textures/items/lf_lime_couch"
+    },
+    "lf_green_couch": {
+      "textures": "textures/items/lf_green_couch"
+    },
+    "lf_cyan_couch": {
+      "textures": "textures/items/lf_cyan_couch"
+    },
+    "lf_light_blue_couch": {
+      "textures": "textures/items/lf_light_blue_couch"
+    },
+    "lf_blue_couch": {
+      "textures": "textures/items/lf_blue_couch"
+    },
+    "lf_purple_couch": {
+      "textures": "textures/items/lf_purple_couch"
+    },
+    "lf_magenta_couch": {
+      "textures": "textures/items/lf_magenta_couch"
+    },
+    "lf_pink_couch": {
+      "textures": "textures/items/lf_pink_couch"
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "living_furniture:block/lamp"
+    },
+    "lit=true": {
+      "model": "living_furniture:block/lamp_lit"
+    }
+  }
+}

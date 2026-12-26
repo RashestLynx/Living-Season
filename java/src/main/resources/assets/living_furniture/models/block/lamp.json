@@ -1,0 +1,8 @@
+{
+  "parent": "living_furniture:block/template/lamp",
+  "textures": {
+    "particle": "living_furniture:block/shade",
+    "metal": "living_furniture:block/fridge_handle",
+    "shade": "living_furniture:block/shade"
+  }
+}

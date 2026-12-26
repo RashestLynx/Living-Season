@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:yellow_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:yellow_wool"
+      }
+    ],
+    "pattern": [
+      "W W",
+      "WWW",
+      "P P"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:yellow_wool"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "result": {
+      "item": "lf:yellow_couch",
+      "count": 1
+    }
+  }
+}

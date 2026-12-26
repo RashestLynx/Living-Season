@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "chair",
+  "key": {
+    "P": "minecraft:jungle_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "P  ",
+    "PPP",
+    "S S"
+  ],
+  "result": {
+    "count": 2,
+    "id": "living_furniture:jungle_chair"
+  }
+}

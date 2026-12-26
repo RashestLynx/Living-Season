@@ -5,8 +5,20 @@
   "name": "Living Seasons tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.livingseasons.test.VideoClaimsTest", "dev.livingseasons.test.WarmArmorTest", "dev.livingseasons.test.WeatherTest", "dev.livingseasons.test.StraySnowTest", "dev.livingseasons.test.FoodTest", "dev.livingseasons.test.WinterTest"],
-    "fabric-client-gametest": ["dev.livingseasons.test.ScreenshotTest"]
+    "fabric-gametest": [
+      "dev.livingseasons.test.VideoClaimsTest",
+      "dev.livingseasons.test.WarmArmorTest",
+      "dev.livingseasons.test.WeatherTest",
+      "dev.livingseasons.test.StraySnowTest",
+      "dev.livingseasons.test.FoodTest",
+      "dev.livingseasons.test.WinterTest",
+      "dev.livingfurniture.test.FurnitureTest"
+    ],
+    "fabric-client-gametest": [
+      "dev.livingseasons.test.ScreenshotTest"
+    ]
   },
-  "depends": { "living_seasons": "*" }
+  "depends": {
+    "living_seasons": "*"
+  }
 }

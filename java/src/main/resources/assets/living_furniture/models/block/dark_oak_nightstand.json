@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/nightstand",
+  "textures": {
+    "particle": "minecraft:block/dark_oak_planks",
+    "wood": "minecraft:block/dark_oak_planks",
+    "drawer": "minecraft:block/stripped_dark_oak_log",
+    "metal": "living_furniture:block/fridge_handle"
+  }
+}

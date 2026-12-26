@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "nightstand",
+  "key": {
+    "P": "minecraft:mangrove_planks",
+    "C": "minecraft:chest",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "PCP",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:mangrove_nightstand"
+  }
+}

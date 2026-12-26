@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:mangrove_coffee_table"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:mangrove_planks"
+      }
+    ],
+    "pattern": [
+      "PPP",
+      "S S"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:mangrove_planks"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:mangrove_coffee_table",
+      "count": 2
+    }
+  }
+}

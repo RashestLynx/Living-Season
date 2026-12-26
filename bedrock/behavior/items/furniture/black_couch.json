@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "lf:black_couch",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "lf_black_couch",
+      "minecraft:display_name": {
+        "value": "tile.lf:black_couch.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "lf:couches"
+        ]
+      },
+      "minecraft:block_placer": {
+        "block": "lf:black_couch",
+        "replace_block_item": true
+      }
+    }
+  }
+}

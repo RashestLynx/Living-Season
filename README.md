@@ -2,10 +2,10 @@
 
 A Minecraft mod where the seasons change the world, not just its colors. Fall rolls down the mountain, snow piles up,
 slides and breaks roofs, spring floods the valley, and summer drought catches fire. Glaciers creep down the mountains, food
-spoils, winter is a fight, and storms bring tornadoes. For Java and Bedrock.
+spoils, winter is a fight, and storms bring tornadoes. With heaters and furniture for the house you sit it out in. For Java and Bedrock.
 
 **[Download](#download)** · [Install on Java](#install-java) · [Install on Bedrock](#install-bedrock) · [What is new](#what-is-new) · [Everything in it](#everything-in-it) ·
-[The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) ·
+[The year](#what-happens-in-a-year) · [Storms](#severe-storms-and-tornadoes) · [Food](#food) · [Winter](#winter) · [Heaters](#heaters) · [Furniture](#furniture) ·
 [Settings](#settings) · [Commands](#commands) · [Old versions](download/README.md)
 
 ![A year in the mod: summer, fall, snowstorms, a blizzard, an avalanche, spring floods, wildfire](docs/year.jpg)
@@ -14,7 +14,7 @@ spoils, winter is a fight, and storms bring tornadoes. For Java and Bedrock.
 
 ## Download
 
-These links always give you the newest version, with everything in it: seasons, food and winter, severe storms and tornadoes.
+These links always give you the newest version, with everything in it: seasons, food and winter, severe storms and tornadoes, heaters and furniture.
 
 | | For | Direct download |
 |---|---|---|
@@ -26,12 +26,16 @@ Living Seasons Tornado is now part of Living Seasons. If you had it, or an older
 tornadoes? Switch them off in the settings. Every older version, with and without tornadoes, is on the
 **[old versions page](download/README.md)**.
 
+**Living Furniture is part of it now, too.** On Java, take the old Living Furniture jar out of your `mods` folder. On Bedrock, take
+Living Furniture out of your world's packs when you add this. Furniture that already stands in your world stays.
+
 ## What is new
 
 | Java | Bedrock | |
 |---|---|---|
-| | **1.13.1** | Fixes the "MB of dynamic properties were saved" warning. The mod now saves far less at a time |
-| **1.10.0** | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
+| **1.11.0** | **1.14.0** | [Heaters](#heaters), and two side by side make a long one. [Furniture](#furniture): Living Furniture is part of this mod now. Snow and leaves pile up against the side of a house the wind hits. On Bedrock, the "MB of dynamic properties were saved" warning is really gone: what the mod remembers is packed five times smaller and saved once a minute |
+| | 1.13.1 | A first try at that warning. It could still come up in big worlds |
+| 1.10.0 | 1.13.0 | Twelve stages in a year, [each with its own weather](#weather-and-wind). Snow showers in March and November, [light frost](#light-frost) at night, and [wildfires](#wildfires) mostly in August |
 | 1.9.2 | 1.12.1 | Worlds from an older version get their glaciers within minutes of being opened, not hours later |
 | 1.9.1 | | The settings screen fits in small windows again |
 | 1.9.0 | 1.12.0 | [Glaciers](#glaciers) on high mountains. Snow starts melting on the first day of spring, and none is left behind by summer |
@@ -52,6 +56,8 @@ tornadoes? Switch them off in the settings. Every older version, with and withou
 | **[Food](#food)** | Food that spoils, food poisoning, storage on ice, [fridges and freezers](#fridge-and-freezer) |
 | **[Winter](#winter)** | No farming, snow that kills crops, and a [harsh winter](#harsh-winter) with cold, firewood and scarce animals |
 | **[Staying warm](#staying-warm)** | A warmth bar, 24 pieces of [warm armor](#warm-armor), torches that light your way in your hand |
+| **[Heaters](#heaters)** | Coal stoves that warm a whole house. Two side by side join into a long one that reaches farther |
+| **[Furniture](#furniture)** | Couches that join up, chairs to sit on, tables, nightstands, lamps and chandeliers: 68 pieces |
 | **[Footprints](#footprints)** | Different tracks for people, hooves, paws and chickens |
 | **Control** | [Settings](#settings) for all of it inside the game, and [commands](#commands) |
 
@@ -90,11 +96,11 @@ only to land nobody has explored yet, so a new world shows the mod at its best.
 ## What happens in a year
 
 **Fall** starts at the top of the mountain and rolls down. Leaves turn, drop, ride the wind and pile up under
-the trees and behind walls, deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and azalea end
+the trees and against the side of a house the wind hits, deep enough to jump in without getting hurt. Oak, birch, dark oak, cherry and azalea end
 up bare. Spruce stays green.
 
 **Winter** snow keeps stacking past one layer.
-- Too steep a pile slides, and wind strips one side of a wall bare while it buries the other.
+- Too steep a pile slides. Wind drifts snow up against the side of a house it hits, and keeps the ground behind it clearer.
 - Flat roofs break under eight layers. Steep roofs dump their snow at your front door.
 - A line of torches keeps a path open.
 - Lakes freeze from the shore. Thin ice holds you if you walk and cracks if you sprint. Later it is thick enough to build on.
@@ -290,6 +296,7 @@ Turn it off in the settings and the ice melts away.
 Winter is something to get ready for.
 
 - **The cold bites every day**, not only in blizzards. Outside, your flames burn down slowly. Under a roof they stay where they are, and only a fire fills them up. Warm armor and a torch make them last longer. When they are gone, you get hurt.
+- **[Heaters](#heaters) need coal** and warm a whole house.
 - **Campfires need wood.** Click one with a log to feed it. It holds eight. With an empty hand you see how long it will burn. One that went out needs flint and steel. Soul campfires burn for good.
 - **Animals are scarce** and have no young. Those already around stay.
 - **Berry bushes are bare**, and being out in the cold makes you hungry sooner.
@@ -336,6 +343,58 @@ X X X    X W X        X X X      W . W
 X W X    X X X        X W X      X . X
 . . .    X X X        X W X      X . X
 ```
+
+## Heaters
+
+![A furnished room with a long heater burning](docs/furniture-room.jpg)
+
+A heater burns coal and warms far more of a house than a campfire does. It gives light, has no smoke and never burns you.
+
+| Iron | Iron | Iron |
+|---|---|---|
+| **Iron** | **Campfire** | **Iron** |
+| **Iron** | **Redstone** | **Iron** |
+
+- **Fill it** by clicking it with coal, charcoal or a block of coal. It lights by itself.
+- **Turn it off** with an empty hand to save fuel, and on again the same way. It tells you how many minutes are left.
+- **Two side by side**, facing the same way, join into one long heater. They share their coal and both burn it.
+
+| | Warms, indoors | Up and down | Out in the open | Holds | Burns, on normal |
+|---|---|---|---|---|---|
+| **Heater** | 8 blocks around it | 4 | 3 blocks | 9 coal | 3 hours |
+| **Long heater** | 14 blocks | 6 | 5 blocks | 18 coal | 3 hours |
+
+It needs a roof over it, and over you, to reach that far. On easy a coal lasts twice as long, on hard half as long. Take a heater
+down and the coal it has not burned yet drops out.
+
+## Furniture
+
+![All the furniture](docs/furniture.png)
+
+- **Couches** in 16 colors. Side by side they become one long couch, of any colors. Put one in front of another, facing
+  sideways, and you get a corner couch. Use a dye on a couch to recolor it.
+- **Chairs, tables, coffee tables and nightstands** in all 12 kinds of wood. Tables of the same kind join into one big table.
+- **Sitting:** click a chair or couch with an empty hand. Sneak to get up.
+- **Nightstands** have a drawer with 27 slots.
+- **Lamps and chandeliers** turn on and off with a click. Chandeliers are iron, gold or copper and hang from the ceiling.
+  A chandelier lights a whole room, about 17 blocks across, but not past its walls.
+
+| | Top row | Middle row | Bottom row | Makes |
+|---|---|---|---|---|
+| Couch | wool, –, wool | wool, wool, wool | planks, –, planks | 1 |
+| Chair | planks, –, – | planks, planks, planks | stick, –, stick | 2 |
+| Table | planks, planks, planks | stick, –, stick | stick, –, stick | 2 |
+| Coffee table | planks, planks, planks | stick, –, stick | | 2 |
+| Nightstand | planks, planks, planks | planks, chest, planks | stick, –, stick | 1 |
+| Lamp | wool, wool, wool | wool, torch, wool | –, stick, – | 1 |
+| Chandelier | –, ingot, – | torch, ingot, torch | ingot, ingot, ingot | 1 |
+
+A couch and a dye together also make a couch of that color. Chandelier ingots are iron, gold or copper. On Bedrock, hit a nightstand
+three times to take it down.
+
+The fridge and freezer are the [ones of this mod](#fridge-and-freezer). Those that Living Furniture put in your world keep working.
+
+![The same room at night](docs/furniture-night.jpg)
 
 ## How to keep your roof
 

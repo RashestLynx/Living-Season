@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "lf:dye_magenta_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:magenta_dye"
+      }
+    ],
+    "ingredients": [
+      {
+        "tag": "lf:couches"
+      },
+      {
+        "item": "minecraft:magenta_dye"
+      }
+    ],
+    "result": {
+      "item": "lf:magenta_couch",
+      "count": 1
+    }
+  }
+}

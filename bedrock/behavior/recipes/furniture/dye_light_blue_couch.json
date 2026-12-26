@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "lf:dye_light_blue_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:light_blue_dye"
+      }
+    ],
+    "ingredients": [
+      {
+        "tag": "lf:couches"
+      },
+      {
+        "item": "minecraft:light_blue_dye"
+      }
+    ],
+    "result": {
+      "item": "lf:light_blue_couch",
+      "count": 1
+    }
+  }
+}

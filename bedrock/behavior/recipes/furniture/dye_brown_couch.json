@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "lf:dye_brown_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:brown_dye"
+      }
+    ],
+    "ingredients": [
+      {
+        "tag": "lf:couches"
+      },
+      {
+        "item": "minecraft:brown_dye"
+      }
+    ],
+    "result": {
+      "item": "lf:brown_couch",
+      "count": 1
+    }
+  }
+}

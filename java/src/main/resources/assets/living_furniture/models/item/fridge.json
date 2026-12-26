@@ -1,0 +1,590 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "living_furniture:block/fridge_white",
+    "fridge_badge": "living_furniture:block/fridge_badge",
+    "fridge_door": "living_furniture:block/fridge_door",
+    "fridge_foot": "living_furniture:block/fridge_foot",
+    "fridge_handle": "living_furniture:block/fridge_handle",
+    "fridge_white": "living_furniture:block/fridge_white"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        3
+      ],
+      "to": [
+        16,
+        32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "down": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#fridge_foot"
+        },
+        "south": {
+          "uv": [
+            1,
+            15,
+            15,
+            16
+          ],
+          "texture": "#fridge_foot"
+        },
+        "west": {
+          "uv": [
+            4,
+            15,
+            15,
+            16
+          ],
+          "texture": "#fridge_foot"
+        },
+        "east": {
+          "uv": [
+            1,
+            15,
+            12,
+            16
+          ],
+          "texture": "#fridge_foot"
+        },
+        "up": {
+          "uv": [
+            1,
+            4,
+            15,
+            15
+          ],
+          "texture": "#fridge_foot"
+        },
+        "down": {
+          "uv": [
+            1,
+            4,
+            15,
+            15
+          ],
+          "texture": "#fridge_foot"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        1
+      ],
+      "to": [
+        16,
+        20,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            3,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            15,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        21,
+        1
+      ],
+      "to": [
+        16,
+        32,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#fridge_badge"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            3,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            15,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        20,
+        2
+      ],
+      "to": [
+        16,
+        21,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            13,
+            11,
+            14,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        11,
+        0
+      ],
+      "to": [
+        14,
+        19,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            8,
+            3,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            13,
+            8,
+            14,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            15,
+            8,
+            16,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        22,
+        0
+      ],
+      "to": [
+        14,
+        28,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            4,
+            3,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            13,
+            4,
+            14,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            15,
+            4,
+            16,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        -3.4,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "fixed": {
+      "translation": [
+        0,
+        -3.4,
+        0
+      ],
+      "scale": [
+        0.336,
+        0.336,
+        0.336
+      ]
+    },
+    "head": {
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    }
+  }
+}

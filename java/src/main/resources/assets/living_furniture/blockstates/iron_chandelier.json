@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "living_furniture:block/iron_chandelier"
+    },
+    "lit=true": {
+      "model": "living_furniture:block/iron_chandelier_lit"
+    }
+  }
+}

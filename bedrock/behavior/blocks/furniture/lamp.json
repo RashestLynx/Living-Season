@@ -1,0 +1,97 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lf:lamp",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "lf:lit": [
+          true,
+          false
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lf.lamp",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "lf_shade_lit",
+          "render_method": "opaque"
+        },
+        "metal": {
+          "texture": "lf_fridge_handle",
+          "render_method": "opaque"
+        },
+        "shade": {
+          "texture": "lf_shade_lit",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": {
+        "origin": [
+          -5.0,
+          0,
+          -5.0
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -5.0,
+          0,
+          -5.0
+        ],
+        "size": [
+          10,
+          16,
+          10
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 20
+      },
+      "lf:switch": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lf:lit') == true",
+        "components": {
+          "minecraft:light_emission": 15
+        }
+      },
+      {
+        "condition": "q.block_state('lf:lit') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "lf_shade",
+              "render_method": "opaque"
+            },
+            "metal": {
+              "texture": "lf_fridge_handle",
+              "render_method": "opaque"
+            },
+            "shade": {
+              "texture": "lf_shade",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

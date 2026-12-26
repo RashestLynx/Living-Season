@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "lf:dye_red_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:red_dye"
+      }
+    ],
+    "ingredients": [
+      {
+        "tag": "lf:couches"
+      },
+      {
+        "item": "minecraft:red_dye"
+      }
+    ],
+    "result": {
+      "item": "lf:red_couch",
+      "count": 1
+    }
+  }
+}

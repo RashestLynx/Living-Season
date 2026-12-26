@@ -424,7 +424,7 @@ function winterIsComing() {
   if (was === undefined || stage === was || stage === 3 || (!stage && !(over && harsh))) return;
   if (over) return world.sendMessage("The ground has thawed. You made it through the winter!");
   const days = Math.max(1, Math.round(((2.88 - y) / 4) * config.daysPerYear));
-  if (harsh) return world.sendMessage(stage === 2 ? "Winter is here. Nothing grows until spring. Stay near a fire, keep it fed with logs, and dress warmly to go out."
+  if (harsh) return world.sendMessage(stage === 2 ? "Winter is here. Nothing grows until spring. Stay near a fire or a heater, keep it fed, and dress warmly to go out."
     : `Winter is about ${days} days away. Bring in the harvest before the snow kills it. Gather food that keeps, firewood and warm armor: nothing grows, animals are scarce and the cold bites until spring.`);
   world.sendMessage(stage === 2 ? "Winter is here. The ground is frozen and nothing grows until spring." : `Winter is about ${days} days away. Bring in the harvest and stock up: nothing grows until spring, and snow kills crops left in the field.`);
 }

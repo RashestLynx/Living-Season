@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/couch_back_right",
+  "textures": {
+    "particle": "minecraft:block/white_wool",
+    "wool": "minecraft:block/white_wool"
+  }
+}

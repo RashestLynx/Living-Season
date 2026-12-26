@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/nightstand",
+  "textures": {
+    "particle": "minecraft:block/warped_planks",
+    "wood": "minecraft:block/warped_planks",
+    "drawer": "minecraft:block/stripped_warped_stem",
+    "metal": "living_furniture:block/fridge_handle"
+  }
+}

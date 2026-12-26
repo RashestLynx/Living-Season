@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "living_furniture:block/dark_oak_nightstand"
+    },
+    "facing=north,open=true": {
+      "model": "living_furniture:block/dark_oak_nightstand_open"
+    },
+    "facing=east,open=false": {
+      "model": "living_furniture:block/dark_oak_nightstand",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "living_furniture:block/dark_oak_nightstand_open",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "living_furniture:block/dark_oak_nightstand",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "living_furniture:block/dark_oak_nightstand_open",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "living_furniture:block/dark_oak_nightstand",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "living_furniture:block/dark_oak_nightstand_open",
+      "y": 270
+    }
+  }
+}

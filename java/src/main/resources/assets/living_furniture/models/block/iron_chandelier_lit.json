@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/chandelier_lit",
+  "textures": {
+    "particle": "minecraft:block/iron_block",
+    "metal": "minecraft:block/iron_block",
+    "candle": "living_furniture:block/candle",
+    "flame": "living_furniture:block/flame"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "lf:nightstand_store",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/blocks/lf_fridge_white"
+      },
+      "geometry": {
+        "default": "geometry.lf.unseen"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

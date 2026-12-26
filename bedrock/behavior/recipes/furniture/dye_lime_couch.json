@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "lf:dye_lime_couch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:lime_dye"
+      }
+    ],
+    "ingredients": [
+      {
+        "tag": "lf:couches"
+      },
+      {
+        "item": "minecraft:lime_dye"
+      }
+    ],
+    "result": {
+      "item": "lf:lime_couch",
+      "count": 1
+    }
+  }
+}

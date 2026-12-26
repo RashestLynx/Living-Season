@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "lf:large_freezer_store_x",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/lf_cold_doors"
+      },
+      "geometry": {
+        "default": "geometry.lf.large_freezer_lid"
+      },
+      "animations": {
+        "swing": "animation.lf.freezer_lid"
+      },
+      "scripts": {
+        "initialize": [
+          "v.moved = 0;",
+          "v.swing = 0;"
+        ],
+        "pre_animation": [
+          "v.moved = math.clamp(v.moved + (q.property('lf:open') ? 2 : -2) * q.delta_time, 0, 1);",
+          "v.swing = 1 - math.pow(1 - v.moved, 3);"
+        ],
+        "animate": [
+          "swing"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

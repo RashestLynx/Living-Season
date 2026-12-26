@@ -1,0 +1,263 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lf:yellow_couch",
+      "menu_category": {
+        "category": "none"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "lf:left": [
+          0,
+          1,
+          2
+        ],
+        "lf:right": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lf.couch",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "lf_wool_yellow",
+          "render_method": "opaque"
+        },
+        "wool": {
+          "texture": "lf_wool_yellow",
+          "render_method": "opaque"
+        },
+        "foot": {
+          "texture": "lf_wood_dark_oak",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": {
+        "origin": [
+          -8.0,
+          0,
+          -8.0
+        ],
+        "size": [
+          16,
+          9,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8.0,
+          0,
+          -8.0
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:flammable": {
+        "catch_chance_modifier": 5,
+        "destroy_chance_modifier": 20
+      },
+      "lf:joins": {},
+      "lf:sit": {
+        "height": 9
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lf:left') == 0 && q.block_state('lf:right') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": true,
+              "back_left": false,
+              "arm_right": true,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 0 && q.block_state('lf:right') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": true,
+              "back_left": false,
+              "arm_right": false,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 0 && q.block_state('lf:right') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": true,
+              "back_left": false,
+              "arm_right": false,
+              "back_right": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 1 && q.block_state('lf:right') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": false,
+              "arm_right": true,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 1 && q.block_state('lf:right') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": false,
+              "arm_right": false,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 1 && q.block_state('lf:right') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": false,
+              "arm_right": false,
+              "back_right": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 2 && q.block_state('lf:right') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": true,
+              "arm_right": true,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 2 && q.block_state('lf:right') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": true,
+              "arm_right": false,
+              "back_right": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lf:left') == 2 && q.block_state('lf:right') == 2",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.lf.couch",
+            "bone_visibility": {
+              "arm_left": false,
+              "back_left": true,
+              "arm_right": false,
+              "back_right": true
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

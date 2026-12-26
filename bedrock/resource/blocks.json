@@ -48,5 +48,218 @@
   },
   "ls:heater": {
     "sound": "iron"
+  },
+  "lf:white_couch": {
+    "sound": "cloth"
+  },
+  "lf:light_gray_couch": {
+    "sound": "cloth"
+  },
+  "lf:gray_couch": {
+    "sound": "cloth"
+  },
+  "lf:black_couch": {
+    "sound": "cloth"
+  },
+  "lf:brown_couch": {
+    "sound": "cloth"
+  },
+  "lf:red_couch": {
+    "sound": "cloth"
+  },
+  "lf:orange_couch": {
+    "sound": "cloth"
+  },
+  "lf:yellow_couch": {
+    "sound": "cloth"
+  },
+  "lf:lime_couch": {
+    "sound": "cloth"
+  },
+  "lf:green_couch": {
+    "sound": "cloth"
+  },
+  "lf:cyan_couch": {
+    "sound": "cloth"
+  },
+  "lf:light_blue_couch": {
+    "sound": "cloth"
+  },
+  "lf:blue_couch": {
+    "sound": "cloth"
+  },
+  "lf:purple_couch": {
+    "sound": "cloth"
+  },
+  "lf:magenta_couch": {
+    "sound": "cloth"
+  },
+  "lf:pink_couch": {
+    "sound": "cloth"
+  },
+  "lf:oak_chair": {
+    "sound": "wood"
+  },
+  "lf:oak_table": {
+    "sound": "wood"
+  },
+  "lf:oak_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:spruce_chair": {
+    "sound": "wood"
+  },
+  "lf:spruce_table": {
+    "sound": "wood"
+  },
+  "lf:spruce_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:birch_chair": {
+    "sound": "wood"
+  },
+  "lf:birch_table": {
+    "sound": "wood"
+  },
+  "lf:birch_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:jungle_chair": {
+    "sound": "wood"
+  },
+  "lf:jungle_table": {
+    "sound": "wood"
+  },
+  "lf:jungle_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:acacia_chair": {
+    "sound": "wood"
+  },
+  "lf:acacia_table": {
+    "sound": "wood"
+  },
+  "lf:acacia_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_chair": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_table": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:mangrove_chair": {
+    "sound": "wood"
+  },
+  "lf:mangrove_table": {
+    "sound": "wood"
+  },
+  "lf:mangrove_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:cherry_chair": {
+    "sound": "wood"
+  },
+  "lf:cherry_table": {
+    "sound": "wood"
+  },
+  "lf:cherry_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_chair": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_table": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:bamboo_chair": {
+    "sound": "wood"
+  },
+  "lf:bamboo_table": {
+    "sound": "wood"
+  },
+  "lf:bamboo_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:crimson_chair": {
+    "sound": "wood"
+  },
+  "lf:crimson_table": {
+    "sound": "wood"
+  },
+  "lf:crimson_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:warped_chair": {
+    "sound": "wood"
+  },
+  "lf:warped_table": {
+    "sound": "wood"
+  },
+  "lf:warped_coffee_table": {
+    "sound": "wood"
+  },
+  "lf:lamp": {
+    "sound": "wood"
+  },
+  "lf:iron_chandelier": {
+    "sound": "iron"
+  },
+  "lf:golden_chandelier": {
+    "sound": "iron"
+  },
+  "lf:copper_chandelier": {
+    "sound": "iron"
+  },
+  "lf:glow": {
+    "sound": "cloth"
+  },
+  "lf:oak_nightstand": {
+    "sound": "wood"
+  },
+  "lf:spruce_nightstand": {
+    "sound": "wood"
+  },
+  "lf:birch_nightstand": {
+    "sound": "wood"
+  },
+  "lf:jungle_nightstand": {
+    "sound": "wood"
+  },
+  "lf:acacia_nightstand": {
+    "sound": "wood"
+  },
+  "lf:dark_oak_nightstand": {
+    "sound": "wood"
+  },
+  "lf:mangrove_nightstand": {
+    "sound": "wood"
+  },
+  "lf:cherry_nightstand": {
+    "sound": "wood"
+  },
+  "lf:pale_oak_nightstand": {
+    "sound": "wood"
+  },
+  "lf:bamboo_nightstand": {
+    "sound": "wood"
+  },
+  "lf:crimson_nightstand": {
+    "sound": "wood"
+  },
+  "lf:warped_nightstand": {
+    "sound": "wood"
+  },
+  "lf:fridge": {
+    "sound": "iron"
+  },
+  "lf:freezer": {
+    "sound": "iron"
   }
 }

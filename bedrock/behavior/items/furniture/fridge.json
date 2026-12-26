@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "lf:fridge",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": "lf_fridge",
+      "minecraft:display_name": {
+        "value": "tile.lf:fridge.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:block_placer": {
+        "block": "lf:fridge",
+        "replace_block_item": true
+      }
+    }
+  }
+}

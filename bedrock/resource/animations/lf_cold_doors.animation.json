@@ -1,0 +1,43 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.lf.fridge_door": {
+      "loop": true,
+      "bones": {
+        "box": {
+          "rotation": [
+            0,
+            "q.property('lf:facing') * 90 - q.body_y_rotation",
+            0
+          ]
+        },
+        "door": {
+          "rotation": [
+            0,
+            "-90 * v.swing",
+            0
+          ]
+        }
+      }
+    },
+    "animation.lf.freezer_lid": {
+      "loop": true,
+      "bones": {
+        "box": {
+          "rotation": [
+            0,
+            "q.property('lf:facing') * 90 - q.body_y_rotation",
+            0
+          ]
+        },
+        "door": {
+          "rotation": [
+            "-90 * v.swing",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

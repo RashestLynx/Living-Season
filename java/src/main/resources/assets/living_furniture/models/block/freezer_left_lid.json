@@ -1,0 +1,129 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "living_furniture:block/fridge_blue",
+    "fridge_blue": "living_furniture:block/fridge_blue",
+    "fridge_handle": "living_furniture:block/fridge_handle",
+    "fridge_inside": "living_furniture:block/fridge_inside"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#fridge_blue"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ],
+          "texture": "#fridge_blue"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            16,
+            3
+          ],
+          "texture": "#fridge_blue"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ],
+          "texture": "#fridge_blue"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            16
+          ],
+          "texture": "#fridge_inside"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        13,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            5,
+            3
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            11,
+            2,
+            16,
+            3
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            1,
+            3
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            11,
+            0,
+            16,
+            1
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            11,
+            0,
+            16,
+            1
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    }
+  ]
+}

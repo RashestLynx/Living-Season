@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/nightstand_open",
+  "textures": {
+    "particle": "minecraft:block/cherry_planks",
+    "wood": "minecraft:block/cherry_planks",
+    "drawer": "minecraft:block/stripped_cherry_log",
+    "metal": "living_furniture:block/fridge_handle"
+  }
+}

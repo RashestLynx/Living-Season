@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/couch_arm_right",
+  "textures": {
+    "particle": "minecraft:block/pink_wool",
+    "wool": "minecraft:block/pink_wool"
+  }
+}

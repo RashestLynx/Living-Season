@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:copper_chandelier"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ],
+    "pattern": [
+      " I ",
+      "TIT",
+      "III"
+    ],
+    "key": {
+      "I": {
+        "item": "minecraft:copper_ingot"
+      },
+      "T": {
+        "item": "minecraft:torch"
+      }
+    },
+    "result": {
+      "item": "lf:copper_chandelier",
+      "count": 1
+    }
+  }
+}

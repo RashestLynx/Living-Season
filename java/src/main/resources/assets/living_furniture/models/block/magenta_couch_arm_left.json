@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/couch_arm_left",
+  "textures": {
+    "particle": "minecraft:block/magenta_wool",
+    "wool": "minecraft:block/magenta_wool"
+  }
+}

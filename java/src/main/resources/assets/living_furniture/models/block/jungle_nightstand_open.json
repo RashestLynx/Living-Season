@@ -1,0 +1,9 @@
+{
+  "parent": "living_furniture:block/template/nightstand_open",
+  "textures": {
+    "particle": "minecraft:block/jungle_planks",
+    "wood": "minecraft:block/jungle_planks",
+    "drawer": "minecraft:block/stripped_jungle_log",
+    "metal": "living_furniture:block/fridge_handle"
+  }
+}

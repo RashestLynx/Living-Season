@@ -1,0 +1,27 @@
+{
+  "format_version": "1.21.120",
+  "minecraft:item": {
+    "description": {
+      "identifier": "lf:red_couch",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "lf_red_couch",
+      "minecraft:display_name": {
+        "value": "tile.lf:red_couch.name"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "lf:couches"
+        ]
+      },
+      "minecraft:block_placer": {
+        "block": "lf:red_couch",
+        "replace_block_item": true
+      }
+    }
+  }
+}

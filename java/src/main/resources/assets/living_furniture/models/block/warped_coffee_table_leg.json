@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/coffee_table_leg",
+  "textures": {
+    "particle": "minecraft:block/warped_planks",
+    "wood": "minecraft:block/warped_planks"
+  }
+}

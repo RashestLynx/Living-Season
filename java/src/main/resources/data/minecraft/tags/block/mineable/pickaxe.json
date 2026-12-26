@@ -4,6 +4,11 @@
     "living_seasons:fridge",
     "living_seasons:freezer",
     "living_seasons:glacier",
-    "living_seasons:heater"
+    "living_seasons:heater",
+    "living_furniture:iron_chandelier",
+    "living_furniture:golden_chandelier",
+    "living_furniture:copper_chandelier",
+    "living_furniture:fridge",
+    "living_furniture:freezer"
   ]
 }

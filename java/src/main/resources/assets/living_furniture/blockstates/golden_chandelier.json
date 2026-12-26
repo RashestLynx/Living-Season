@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "living_furniture:block/golden_chandelier"
+    },
+    "lit=true": {
+      "model": "living_furniture:block/golden_chandelier_lit"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "couch_dye",
+  "ingredients": [
+    "#living_furniture:couches",
+    "minecraft:brown_dye"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:brown_couch"
+  }
+}

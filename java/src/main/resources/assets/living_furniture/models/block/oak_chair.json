@@ -1,0 +1,7 @@
+{
+  "parent": "living_furniture:block/template/chair",
+  "textures": {
+    "particle": "minecraft:block/oak_planks",
+    "wood": "minecraft:block/oak_planks"
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "living_furniture:block/fridge_white",
+    "fridge_badge": "living_furniture:block/fridge_badge",
+    "fridge_door": "living_furniture:block/fridge_door",
+    "fridge_handle": "living_furniture:block/fridge_handle",
+    "fridge_white": "living_furniture:block/fridge_white"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            13,
+            16
+          ],
+          "texture": "#fridge_white"
+        },
+        "up": {
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "texture": "#fridge_white"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "south": {
+          "uv": [
+            0,
+            12,
+            16,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "west": {
+          "uv": [
+            1,
+            12,
+            3,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "east": {
+          "uv": [
+            13,
+            12,
+            15,
+            16
+          ],
+          "texture": "#fridge_door"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#fridge_badge"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            3,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "east": {
+          "uv": [
+            13,
+            0,
+            15,
+            11
+          ],
+          "texture": "#fridge_door"
+        },
+        "up": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            16,
+            3
+          ],
+          "texture": "#fridge_door"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        2
+      ],
+      "to": [
+        16,
+        5,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            16,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            2,
+            11,
+            3,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            13,
+            11,
+            14,
+            12
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            0,
+            2,
+            16,
+            3
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        3,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            13,
+            3,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            13,
+            13,
+            14,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            0,
+            13,
+            1,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            15,
+            13,
+            16,
+            16
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        6,
+        0
+      ],
+      "to": [
+        14,
+        12,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            4,
+            3,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "south": {
+          "uv": [
+            13,
+            4,
+            14,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "east": {
+          "uv": [
+            15,
+            4,
+            16,
+            10
+          ],
+          "texture": "#fridge_handle"
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        },
+        "down": {
+          "uv": [
+            13,
+            0,
+            14,
+            1
+          ],
+          "texture": "#fridge_handle"
+        }
+      }
+    }
+  ]
+}

@@ -12,10 +12,12 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.livingseasons.LivingSeasons"
+      "dev.livingseasons.LivingSeasons",
+      "dev.livingfurniture.LivingFurniture"
     ],
     "client": [
-      "dev.livingseasons.client.LivingSeasonsClient"
+      "dev.livingseasons.client.LivingSeasonsClient",
+      "dev.livingfurniture.client.LivingFurnitureClient"
     ]
   },
   "mixins": [
@@ -26,5 +28,8 @@
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "breaks": {
+    "living_furniture": "*"
   }
 }

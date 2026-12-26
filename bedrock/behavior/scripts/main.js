@@ -13,6 +13,7 @@ import * as Frost from "./frost.js";
 import { ate, tickFood, opened, broken, eating } from "./food.js";
 import * as Fridge from "./fridge.js";
 import * as Heater from "./heater.js";
+import * as Furniture from "./furniture/main.js";
 import { tickWinter, tooCold, lookAgain } from "./winter.js";
 import * as Survive from "./survive.js";
 
@@ -22,6 +23,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry, customCommandRe
   Fire.registerFire(blockComponentRegistry);
   Fridge.register(blockComponentRegistry);
   Heater.register(blockComponentRegistry);
+  Furniture.register(blockComponentRegistry);
   registerCommands(customCommandRegistry);
 });
 

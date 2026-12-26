@@ -249,6 +249,186 @@
     },
     "ls_heater_top_right": {
       "textures": "textures/blocks/ls_heater_top_right"
+    },
+    "lf_clear": {
+      "textures": "textures/blocks/lf_clear"
+    },
+    "lf_fridge_white": {
+      "textures": "textures/blocks/lf_fridge_white"
+    },
+    "lf_fridge_door": {
+      "textures": "textures/blocks/lf_fridge_door"
+    },
+    "lf_fridge_badge": {
+      "textures": "textures/blocks/lf_fridge_badge"
+    },
+    "lf_fridge_inside": {
+      "textures": "textures/blocks/lf_fridge_inside"
+    },
+    "lf_fridge_shelf": {
+      "textures": "textures/blocks/lf_fridge_shelf"
+    },
+    "lf_fridge_handle": {
+      "textures": "textures/blocks/lf_fridge_handle"
+    },
+    "lf_fridge_foot": {
+      "textures": "textures/blocks/lf_fridge_foot"
+    },
+    "lf_fridge_blue": {
+      "textures": "textures/blocks/lf_fridge_blue"
+    },
+    "lf_fridge_blue_door": {
+      "textures": "textures/blocks/lf_fridge_blue_door"
+    },
+    "lf_fridge_frost": {
+      "textures": "textures/blocks/lf_fridge_frost"
+    },
+    "lf_fridge_blue_left": {
+      "textures": "textures/blocks/lf_fridge_blue_left"
+    },
+    "lf_fridge_blue_right": {
+      "textures": "textures/blocks/lf_fridge_blue_right"
+    },
+    "lf_shade": {
+      "textures": "textures/blocks/lf_shade"
+    },
+    "lf_shade_lit": {
+      "textures": "textures/blocks/lf_shade_lit"
+    },
+    "lf_candle": {
+      "textures": "textures/blocks/lf_candle"
+    },
+    "lf_flame": {
+      "textures": "textures/blocks/lf_flame"
+    },
+    "lf_wood_oak": {
+      "textures": "textures/blocks/planks_oak"
+    },
+    "lf_wood_spruce": {
+      "textures": "textures/blocks/planks_spruce"
+    },
+    "lf_wood_birch": {
+      "textures": "textures/blocks/planks_birch"
+    },
+    "lf_wood_jungle": {
+      "textures": "textures/blocks/planks_jungle"
+    },
+    "lf_wood_acacia": {
+      "textures": "textures/blocks/planks_acacia"
+    },
+    "lf_wood_dark_oak": {
+      "textures": "textures/blocks/planks_big_oak"
+    },
+    "lf_wood_mangrove": {
+      "textures": "textures/blocks/mangrove_planks"
+    },
+    "lf_wood_cherry": {
+      "textures": "textures/blocks/cherry_planks"
+    },
+    "lf_wood_pale_oak": {
+      "textures": "textures/blocks/pale_oak_planks"
+    },
+    "lf_wood_bamboo": {
+      "textures": "textures/blocks/bamboo_planks"
+    },
+    "lf_wood_crimson": {
+      "textures": "textures/blocks/huge_fungus/crimson_planks"
+    },
+    "lf_wood_warped": {
+      "textures": "textures/blocks/huge_fungus/warped_planks"
+    },
+    "lf_drawer_oak": {
+      "textures": "textures/blocks/stripped_oak_log"
+    },
+    "lf_drawer_spruce": {
+      "textures": "textures/blocks/stripped_spruce_log"
+    },
+    "lf_drawer_birch": {
+      "textures": "textures/blocks/stripped_birch_log"
+    },
+    "lf_drawer_jungle": {
+      "textures": "textures/blocks/stripped_jungle_log"
+    },
+    "lf_drawer_acacia": {
+      "textures": "textures/blocks/stripped_acacia_log"
+    },
+    "lf_drawer_dark_oak": {
+      "textures": "textures/blocks/stripped_dark_oak_log"
+    },
+    "lf_drawer_mangrove": {
+      "textures": "textures/blocks/stripped_mangrove_log_side"
+    },
+    "lf_drawer_cherry": {
+      "textures": "textures/blocks/stripped_cherry_log_side"
+    },
+    "lf_drawer_pale_oak": {
+      "textures": "textures/blocks/stripped_pale_oak_log_side"
+    },
+    "lf_drawer_bamboo": {
+      "textures": "textures/blocks/stripped_bamboo_block"
+    },
+    "lf_drawer_crimson": {
+      "textures": "textures/blocks/huge_fungus/stripped_crimson_stem_side"
+    },
+    "lf_drawer_warped": {
+      "textures": "textures/blocks/huge_fungus/stripped_warped_stem_side"
+    },
+    "lf_wool_white": {
+      "textures": "textures/blocks/wool_colored_white"
+    },
+    "lf_wool_light_gray": {
+      "textures": "textures/blocks/wool_colored_silver"
+    },
+    "lf_wool_gray": {
+      "textures": "textures/blocks/wool_colored_gray"
+    },
+    "lf_wool_black": {
+      "textures": "textures/blocks/wool_colored_black"
+    },
+    "lf_wool_brown": {
+      "textures": "textures/blocks/wool_colored_brown"
+    },
+    "lf_wool_red": {
+      "textures": "textures/blocks/wool_colored_red"
+    },
+    "lf_wool_orange": {
+      "textures": "textures/blocks/wool_colored_orange"
+    },
+    "lf_wool_yellow": {
+      "textures": "textures/blocks/wool_colored_yellow"
+    },
+    "lf_wool_lime": {
+      "textures": "textures/blocks/wool_colored_lime"
+    },
+    "lf_wool_green": {
+      "textures": "textures/blocks/wool_colored_green"
+    },
+    "lf_wool_cyan": {
+      "textures": "textures/blocks/wool_colored_cyan"
+    },
+    "lf_wool_light_blue": {
+      "textures": "textures/blocks/wool_colored_light_blue"
+    },
+    "lf_wool_blue": {
+      "textures": "textures/blocks/wool_colored_blue"
+    },
+    "lf_wool_purple": {
+      "textures": "textures/blocks/wool_colored_purple"
+    },
+    "lf_wool_magenta": {
+      "textures": "textures/blocks/wool_colored_magenta"
+    },
+    "lf_wool_pink": {
+      "textures": "textures/blocks/wool_colored_pink"
+    },
+    "lf_metal_iron": {
+      "textures": "textures/blocks/iron_block"
+    },
+    "lf_metal_golden": {
+      "textures": "textures/blocks/gold_block"
+    },
+    "lf_metal_copper": {
+      "textures": "textures/blocks/copper_block"
     }
   }
 }

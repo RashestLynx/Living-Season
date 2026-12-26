@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "living_furniture:block/copper_chandelier"
+    },
+    "lit=true": {
+      "model": "living_furniture:block/copper_chandelier_lit"
+    }
+  }
+}

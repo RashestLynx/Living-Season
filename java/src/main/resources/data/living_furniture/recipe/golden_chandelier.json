@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "chandelier",
+  "key": {
+    "I": "minecraft:gold_ingot",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " I ",
+    "TIT",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "living_furniture:golden_chandelier"
+  }
+}

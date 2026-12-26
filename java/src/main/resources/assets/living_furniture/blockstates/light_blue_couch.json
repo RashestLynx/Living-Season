@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "right": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "right": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "right": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "arm"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_arm_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "right": "back"
+      },
+      "apply": {
+        "model": "living_furniture:block/light_blue_couch_back_right",
+        "y": 270
+      }
+    }
+  ]
+}

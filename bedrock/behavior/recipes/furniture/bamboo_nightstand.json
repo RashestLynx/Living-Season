@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:bamboo_nightstand"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:bamboo_planks"
+      }
+    ],
+    "pattern": [
+      "PPP",
+      "PCP",
+      "S S"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:bamboo_planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:bamboo_nightstand",
+      "count": 1
+    }
+  }
+}

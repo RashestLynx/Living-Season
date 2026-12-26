@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "lf:jungle_nightstand"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:jungle_planks"
+      }
+    ],
+    "pattern": [
+      "PPP",
+      "PCP",
+      "S S"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:jungle_planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "lf:jungle_nightstand",
+      "count": 1
+    }
+  }
+}

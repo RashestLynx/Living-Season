@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "coffee_table",
+  "key": {
+    "P": "minecraft:jungle_planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "S S"
+  ],
+  "result": {
+    "count": 2,
+    "id": "living_furniture:jungle_coffee_table"
+  }
+}
